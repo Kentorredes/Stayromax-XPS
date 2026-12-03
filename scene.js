@@ -494,6 +494,13 @@ function initialize() {
     materials.push(stampMaterial);
     product = new THREE.Group(); scene.add(product);
 
+    // The cutaway chapter fades this overlay in to show the board's cell texture.
+    // Keep it hidden at startup and place it just above the front face in createBoard().
+    cells = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.25, .6),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })
+    );
+
     // Async cell texture generation
     makeCellTextureAsync().then(texture => {
       cells.material.map = texture;
