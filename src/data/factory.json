@@ -1,0 +1,39 @@
+{
+  "factory": {
+    "name": "Al-Sharq Polystyrene Factory Co. Ltd.",
+    "nameAr": "شركة مصنع الشرق للبوليسترين المحدودة",
+    "established": 1981,
+    "location": "Second Industrial City, Dammam, Saudi Arabia",
+    "locationAr": "المدينة الصناعية الثانية، الدمام، المملكة العربية السعودية",
+    "technology": "European extrusion process technology",
+    "description": "SPF manufactures rigid closed-cell XPS insulation using European extrusion process technology. The process integrates recovery and reprocessing of in-house production scrap.",
+    "suitability": "Product suitability and performance are assessed against the intended use and the current approved product documentation."
+  },
+  "corporateStructure": [
+    {
+      "name": "Yousef M. Al-Dossary & Sons Holding Group Co.",
+      "nameAr": "مجموعة يوسف محمد الدوسري وأولاده القابضة",
+      "role": "Holding group",
+      "roleAr": "المجموعة القابضة"
+    },
+    {
+      "name": "Al-Sharq Polystyrene Factory Co. Ltd.",
+      "nameAr": "شركة مصنع الشرق للبوليسترين المحدودة",
+      "role": "Manufacturing company · Established 1981",
+      "roleAr": "الشركة المُصنّعة · تأسست عام 1981"
+    },
+    {
+      "name": "STAYROMAX XPS",
+      "nameAr": "ستايروماكس XPS",
+      "role": "Extruded polystyrene insulation product brand",
+      "roleAr": "علامة منتجات عزل البوليسترين المبثوق"
+    }
+  ],
+  "facts": {
+    "established": 1981,
+    "city": "Dammam",
+    "cityAr": "الدمام",
+    "industrialCity": "Second Industrial City",
+    "industrialCityAr": "المدينة الصناعية الثانية"
+  }
+}

@@ -4,7 +4,7 @@ const pageFiles = {"home":"index","products":"products","product":"product","app
 'use strict';
 const assets={logo:'Logos/stayromax-vector- SVG.svg',spf:'Logos/Al_Sharq_Polystyrene_Factory - SVG.svg',product:'Products/01 - Construction Insulation/XPS Insulation Panel/XPS Insulation Panel.jpg',factory:'Factory Images/Alsharq Factory - AZZ_6891 - JPG 96dpi new.jpg',lab:'Factory Images/Laboratory - PNG 1 - 96dpi.png',register:'Projects/Completed Projects List.pdf'};
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{/* ignore */}};
 let lang=read('stayromax-language','en');if(!['en','ar'].includes(lang))lang='en';
 const defaults={thickness:50,finish:'smooth',edge:'shiplap',grade:'recommend',quantity:10};
 let config={...defaults,...read('stayromax-config',{})};
@@ -13,7 +13,6 @@ const clean=c=>({thickness:thicknesses.includes(Number(c.thickness))?Number(c.th
 config=clean(config);let cart=read('stayromax-cart',[]);if(!Array.isArray(cart))cart=[];cart=cart.slice(0,100).filter(x=>x&&typeof x==='object').map(clean);
 let route='home',application='roof',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,inspect=false,toastTimer;
 const t=(en,ar)=>lang==='ar'?ar:en;
-const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=(name='arrow')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',cart:'<path d="M3 4h2l2 12h12l2-9H6M9 20h.01M18 20h.01"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',check:'<path d="m5 12 4 4L19 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/>',layers:'<path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 18l9 5 9-5"/>'})[name]}</svg>`;
 const names={home:['Home','الرئيسية'],products:['Products','المنتجات'],product:['XPS insulation board','لوح العزل XPS'],applications:['Applications','التطبيقات'],manufacturing:['Manufacturing','التصنيع'],quality:['Quality & documentation','الجودة والوثائق'],resources:['Technical resources','الموارد الفنية'],projects:['Projects','المشاريع'],about:['About SPF','عن المصنع'],careers:['Careers','الوظائف'],contact:['Contact','تواصل معنا'],cart:['Your selection','اختياراتك'],quote:['Request a quote','طلب عرض سعر']};
 const n=k=>t(...names[k]);

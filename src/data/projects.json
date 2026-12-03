@@ -1,0 +1,29 @@
+{
+  "projects": [
+    {
+      "name": "Royal Diriyah Opera House",
+      "nameAr": "دار الأوبرا الملكية بالدرعية",
+      "scope": "DG2 · Boulevard Southwest",
+      "scopeAr": "DG2 · البوليفارد الجنوبي الغربي"
+    },
+    {
+      "name": "Qiddiya Resort Core",
+      "nameAr": "القدية — منطقة المنتجع",
+      "scope": "District cooling plant",
+      "scopeAr": "محطة التبريد المركزي"
+    },
+    {
+      "name": "King Salman Park",
+      "nameAr": "حديقة الملك سلمان",
+      "scope": "CP-6.00 · Landscape works",
+      "scopeAr": "CP-6.00 · أعمال تنسيق المواقع"
+    },
+    {
+      "name": "NEOM · Sindalah",
+      "nameAr": "نيوم · سندالة",
+      "scope": "Landscape works",
+      "scopeAr": "أعمال تنسيق المواقع"
+    }
+  ],
+  "note": "The following references appear in SPF's supplied completed-project register. Product scope should be confirmed for each project."
+}
