@@ -132,7 +132,9 @@ async function loadGLTFModel() {
       gltfModel.traverse(child => {
         if (child.isMesh) {
           child.castShadow = true;
-          child.receiveShadow = true;
+          // The imported board has layered faces. Receiving its own directional
+          // shadow makes those internal edges appear as dark flicker while rotating.
+          child.receiveShadow = false;
         }
       });
       gltfLoaded = true;
@@ -153,31 +155,14 @@ function applyConfigToGLTF(model) {
   const thickness = config.thickness / 1000;
   const material = materials[config.finish === 'rough' ? 1 : 0];
   const clone = model.clone(true);
+  // The GLB already contains both offset skins that form its stepped edge.
+  // Scale the complete model for thickness options; do not split and duplicate it.
+  clone.scale.set(1, 1, thickness / .05);
   clone.traverse(child => {
     if (child.isMesh) {
       child.material = material;
-      if (config.edge === 'square') {
-        child.scale.set(1, 1, thickness / (child.userData.originalThickness || thickness));
-      }
     }
   });
-  if (config.edge === 'shiplap') {
-    const lap = .012;
-    const bottom = clone.clone();
-    const top = clone.clone();
-    bottom.scale.set(1, 1, 0.5);
-    top.scale.set(1, 1, 0.5);
-    bottom.position.set(-lap / 2, -lap / 2, -thickness / 4);
-    top.position.set(lap / 2, lap / 2, thickness / 4);
-    const group = new THREE.Group();
-    group.add(bottom, top);
-    if (stampMaterial) {
-      const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
-      stamp.position.set(.29, -.125, thickness / 2 + .0008);
-      group.add(stamp);
-    }
-    return group;
-  }
   if (stampMaterial) {
     const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
     stamp.position.set(.29, -.125, thickness / 2 + .0008);
@@ -483,8 +468,8 @@ function initialize() {
     key.shadow.camera.left = -6; key.shadow.camera.right = 6; key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
     key.shadow.normalBias = .02; scene.add(key);
     const fill = new THREE.DirectionalLight(0xe4faff, .45); fill.position.set(5, -.5, 2); scene.add(fill);
-    const foamColor = '#397fb4';
-    materials = [false, true].map(rough => new THREE.MeshStandardMaterial({ color: foamColor, metalness: 0, roughness: rough ? .97 : .87, bumpMap: makeFoamTexture(rough), bumpScale: rough ? .0024 : .0006 }));
+    const foamColor = '#58a9dc';
+    materials = [false, true].map(rough => new THREE.MeshStandardMaterial({ color: foamColor, metalness: 0, roughness: rough ? .94 : .82, bumpMap: makeFoamTexture(rough), bumpScale: rough ? .0007 : .0002 }));
     const stampTexture = new THREE.TextureLoader().load('Logos/stayromax-vector- SVG.svg', () => { dirty = true; }, undefined, () => {
       stampMaterial.visible = false;
     });
