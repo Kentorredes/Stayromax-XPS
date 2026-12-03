@@ -1,0 +1,35 @@
+{
+  "board": {
+    "dimensions": {
+      "width": 600,
+      "length": 1250,
+      "unit": "mm"
+    },
+    "thicknessRange": {
+      "min": 25,
+      "max": 200,
+      "unit": "mm"
+    },
+    "availableThicknesses": [25, 30, 40, 50, 60, 70, 75, 100, 150, 200],
+    "defaultThickness": 50,
+    "edgeProfiles": ["shiplap", "square"],
+    "defaultEdge": "shiplap",
+    "surfaceFinishes": ["smooth", "rough"],
+    "defaultFinish": "smooth",
+    "grades": ["recommend", "IV", "VI", "VII", "V"],
+    "defaultGrade": "recommend",
+    "boardArea": 0.75,
+    "areaUnit": "m²",
+    "maxQuantity": 9999,
+    "defaultQuantity": 10
+  },
+  "configLabels": {
+    "mm": "mm",
+    "m2": "m²",
+    "smooth": "Smooth",
+    "rough": "Rough",
+    "shiplap": "Shiplap",
+    "square": "Square",
+    "recommend": "Grade to be advised"
+  }
+}

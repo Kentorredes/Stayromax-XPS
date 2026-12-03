@@ -1,0 +1,354 @@
+{
+  "common": {
+    "mm": "mm",
+    "m2": "m²",
+    "boards": "boards",
+    "nominal": "nominal"
+  },
+  "navigation": {
+    "home": "Home",
+    "products": "Products",
+    "product": "XPS insulation board",
+    "applications": "Applications",
+    "manufacturing": "Manufacturing",
+    "quality": "Quality & documentation",
+    "resources": "Technical resources",
+    "projects": "Projects",
+    "about": "About SPF",
+    "careers": "Careers",
+    "contact": "Contact",
+    "cart": "Your selection",
+    "quote": "Request a quote",
+    "company": "Company",
+    "explore": "Explore",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Mobile navigation",
+    "switchToArabic": "Switch to Arabic",
+    "switchToEnglish": "Switch to English",
+    "openQuotationBasket": "Open quotation basket",
+    "openNavigationMenu": "Open navigation menu",
+    "skipToContent": "Skip to content"
+  },
+  "hero": {
+    "meta": "Made in Dammam. Built into tomorrow.",
+    "title": "Engineered for<br>performance.<br>Built for what<br>comes next.",
+    "description": "High-performance XPS thermal insulation manufactured in Dammam, Saudi Arabia.",
+    "exploreProducts": "Explore products",
+    "requestAQuote": "Request a quote",
+    "materialSpec": {
+      "dimensions": "600 × 1250",
+      "dimensionsLabel": "Nominal dimensions · mm",
+      "thicknessRange": "25–200",
+      "thicknessRangeLabel": "Thickness range · mm",
+      "material": "XPS",
+      "materialLabel": "Closed-cell insulation"
+    },
+    "scrollHint": "Scroll to explore the material"
+  },
+  "engineering": {
+    "title": "Every detail.<br>A purpose.",
+    "description": "A rigid, closed-cell board designed to become part of the building envelope. Explore what the material brings to a project.",
+    "features": {
+      "thermalInsulation": {
+        "title": "Thermal insulation",
+        "description": "A dedicated insulation layer for an integrated building-envelope design."
+      },
+      "moistureResistance": {
+        "title": "Moisture resistance",
+        "description": "A closed-cell structure supports resistance to moisture uptake."
+      },
+      "compressivePerformance": {
+        "title": "Compressive performance",
+        "description": "Match the product grade to the loading conditions and approved design."
+      }
+    },
+    "annotation": "Continuous edge overlap"
+  },
+  "cells": {
+    "title": "The difference<br>is within.",
+    "description": "An extrusion process forms a rigid board with a fine, closed-cell structure. The cellular material contributes to thermal insulation and resistance to moisture uptake.",
+    "note": "Illustrative material cutaway. Cell size and arrangement are representative, not microscopy or a measured scan.",
+    "link": "Understand the specifications"
+  },
+  "edges": {
+    "title": "Precision at<br>the meeting point.",
+    "description": "Shiplap edges create an overlapping joint between adjacent boards. Inspect the profile, then explore the surface finish.",
+    "exploreSurface": "Explore the surface",
+    "smoothFinish": "Smooth finish",
+    "roughFinish": "Rough finish",
+    "inspectEdgeDetail": "Inspect the edge detail",
+    "note": "Procedural product model. Final edge and finish availability must be confirmed for the selected grade."
+  },
+  "applications": {
+    "title": "An inverted roof, layer by layer.",
+    "description": "Explore the position of XPS above the waterproofing layer in an illustrative inverted-roof assembly.",
+    "tabs": {
+      "roof": "Inverted roof",
+      "wall": "Cavity wall",
+      "floor": "Floor"
+    },
+    "assemblies": {
+      "roof": [
+        "Protective finish / ballast",
+        "Separation layer",
+        "STAYROMAX XPS insulation",
+        "Waterproofing membrane",
+        "Structural roof slab"
+      ],
+      "wall": [
+        "Outer masonry leaf",
+        "Drainage cavity",
+        "STAYROMAX XPS insulation",
+        "Inner structural wall"
+      ],
+      "floor": [
+        "Floor finish",
+        "Screed / load distribution layer",
+        "STAYROMAX XPS insulation",
+        "Moisture protection",
+        "Structural slab"
+      ]
+    },
+    "note": "Illustrative assembly, not a construction detail. Consult the project designer and current technical documentation.",
+    "startWithApplication": "Start with the application.",
+    "disclaimer": "Roof, wall and floor assemblies shown here are explanatory concepts. Foundations, below-grade conditions, block inserts and higher-load applications require a review of the selected grade and the project design.",
+    "doNotBuild": "Do not build directly from this illustration. Fire, moisture, structural and waterproofing requirements remain project-specific.",
+    "discussApplication": "Discuss an application"
+  },
+  "products": {
+    "title": "Make it fit<br>your project.",
+    "description": "Explore a board specification. Build a selection for the technical team to review.",
+    "productGrade": "Product grade",
+    "helpChooseGrade": "Help me choose the right grade",
+    "typeIV": "Type IV — confirm specification",
+    "typeVI": "Type VI — confirm specification",
+    "typeVII": "Type VII — confirm specification",
+    "typeV": "Type V — confirm specification",
+    "thickness": "Thickness",
+    "numberOfBoards": "Number of boards",
+    "surfaceFinish": "Surface finish",
+    "smooth": "Smooth",
+    "rough": "Rough",
+    "edgeProfile": "Edge profile",
+    "shiplap": "Shiplap",
+    "squareConfirm": "Square · confirm",
+    "dimensions": "600 × 1250 mm",
+    "coverage": "m² nominal",
+    "addToQuote": "Add to quote",
+    "inspect360": "Inspect in 360°",
+    "exit360": "Exit 360° view",
+    "inspectionNote": "Drag the board in 360° view. Prices and availability are confirmed by the sales team.",
+    "technicalDetails": "Dimensions & technical details",
+    "specTable": {
+      "boardSize": "Board size",
+      "selectedThickness": "Selected thickness",
+      "nominalBoardArea": "Nominal board area",
+      "edgeProfile": "Edge profile",
+      "surfaceFinish": "Surface finish",
+      "gradePerformance": "Grade & performance",
+      "standardsReports": "Standards & reports"
+    },
+    "specValues": {
+      "boardSize": "600 × 1250 mm",
+      "nominalBoardArea": "0.75 m²",
+      "edgeProfileShiplap": "Shiplap",
+      "edgeProfileSquare": "Square — confirmation required",
+      "surfaceFinishSmooth": "Smooth",
+      "surfaceFinishRough": "Rough",
+      "gradePerformance": "Project-specific. Request the approved datasheet.",
+      "standardsReports": "Provided after technical review; not asserted in this prototype."
+    },
+    "nominalNote": "Nominal dimensions and options shown for specification planning. Availability and performance must be confirmed by SPF.",
+    "searchProducts": "Search products",
+    "searchPlaceholder": "XPS insulation",
+    "filterByFinish": "Surface finish",
+    "allFinishes": "All finishes",
+    "configureBoard": "Configure the board",
+    "noProducts": "No matching products. Try “XPS” or clear the search.",
+    "insulationSpecified": "Insulation, specified with purpose.",
+    "exploreBoards": "Explore STAYROMAX XPS boards. Select a finish and prepare a specification for review."
+  },
+  "manufacturing": {
+    "title": "Manufacturing<br>with a long view.",
+    "description": "Established in 1981, Al-Sharq Polystyrene Factory brings decades of manufacturing experience to the built environment. STAYROMAX XPS is produced in Dammam's Second Industrial City using European extrusion process technology.",
+    "factoryCaption": "Al-Sharq Polystyrene Factory · Dammam, Saudi Arabia",
+    "factoryAlt": "Al-Sharq Polystyrene Factory exterior in Dammam",
+    "facts": {
+      "established": "1981",
+      "establishedLabel": "Established",
+      "location": "Dammam",
+      "locationLabel": "Second Industrial City"
+    },
+    "insideFactory": "Inside the factory",
+    "pageTitle": "Made in Dammam.<br>With purpose.",
+    "pageSubtitle": "Al-Sharq Polystyrene Factory Co. Ltd. · Second Industrial City, Dammam, Saudi Arabia.",
+    "factoryAltPage": "SPF manufacturing facility",
+    "experienceTitle": "Experience built since 1981.",
+    "experienceDescription": "SPF manufactures rigid closed-cell XPS insulation using European extrusion process technology. The process integrates recovery and reprocessing of in-house production scrap.",
+    "suitability": "Product suitability and performance are assessed against the intended use and the current approved product documentation.",
+    "qualityTitle": "Quality, in the process.",
+    "labAlt": "Laboratory photograph supplied by SPF",
+    "labCaption": "Genuine company photographs supplied in the project assets.",
+    "qualityDocs": "Quality & documentation"
+  },
+  "quality": {
+    "title": "Confidence starts<br>with the details.",
+    "description": "Make specification decisions with the right documents. Request current technical data and project-specific evidence from SPF.",
+    "pageTitle": "Evidence for every decision.",
+    "pageSubtitle": "Current documents matter. Certification scope and technical test results must be checked against the exact product and application.",
+    "disclaimer": "This prototype does not claim ISO, UL, EPD or HPD certification. Logos in an asset folder are not proof of a current certificate or its scope.",
+    "whatToRequest": "What to request",
+    "requestItems": [
+      "Current product technical datasheet and grade identification.",
+      "Relevant independent test reports and their test conditions.",
+      "Valid certificates with scope and dates, where applicable.",
+      "Project-specific specification and application guidance."
+    ],
+    "note": "A test report is not equivalent to product certification. Current approved documents have not been supplied for this website.",
+    "requestDocumentation": "Request documentation",
+    "browseResources": "Browse resources",
+    "resources": {
+      "technicalDatasheets": "Technical datasheets",
+      "requestCurrentSpec": "Request the current approved specification",
+      "qualityTestDocs": "Quality & test documentation",
+      "confirmScope": "Confirm the applicable scope with SPF",
+      "projectReferences": "Project references",
+      "exploreRegister": "Explore the supplied project register"
+    }
+  },
+  "resources": {
+    "title": "The detail behind the material.",
+    "description": "Review the available project reference document and prepare a request for current technical information.",
+    "completedProjectsRegister": "Completed projects register",
+    "suppliedPdf": "Supplied PDF · 3 pages · open preview",
+    "downloadProjectRegister": "Download project register",
+    "xpsTechnicalDatasheet": "XPS technical datasheet",
+    "currentApprovedFile": "Current approved file needed. Request from SPF.",
+    "qualityCertificates": "Quality certificates & test reports",
+    "confirmScopeValidity": "Current scope and validity require confirmation.",
+    "request": "Request",
+    "details": "Details",
+    "formNote": "Technical numbers are intentionally not substituted with estimates. Confirm performance, installation details and product availability before specification."
+  },
+  "projects": {
+    "title": "Selected project references.",
+    "description": "The following references appear in SPF's supplied completed-project register. Product scope should be confirmed for each project.",
+    "projects": [
+      {
+        "name": "Royal Diriyah Opera House",
+        "scope": "DG2 · Boulevard Southwest"
+      },
+      {
+        "name": "Qiddiya Resort Core",
+        "scope": "District cooling plant"
+      },
+      {
+        "name": "King Salman Park",
+        "scope": "CP-6.00 · Landscape works"
+      },
+      {
+        "name": "NEOM · Sindalah",
+        "scope": "Landscape works"
+      }
+    ],
+    "viewSourceRegister": "View the source register"
+  },
+  "about": {
+    "title": "A product brand.<br>A manufacturing foundation.",
+    "description": "STAYROMAX is the XPS product brand of Al-Sharq Polystyrene Factory Co. Ltd.",
+    "corporateStructure": "The corporate structure",
+    "holdingGroup": "Yousef M. Al-Dossary & Sons Holding Group Co.",
+    "holdingGroupDesc": "Holding group",
+    "spf": "Al-Sharq Polystyrene Factory Co. Ltd.",
+    "spfDesc": "Manufacturing company · Established 1981",
+    "stayromax": "STAYROMAX XPS",
+    "stayromaxDesc": "Extruded polystyrene insulation product brand",
+    "locationDescription": "Located in Dammam's Second Industrial City, SPF combines extrusion technology and manufacturing experience to produce rigid closed-cell insulation boards.",
+    "exploreManufacturing": "Explore manufacturing"
+  },
+  "careers": {
+    "title": "Build what comes next.",
+    "description": "Explore a future in manufacturing, technical service and the built environment.",
+    "opportunities": "Opportunities at SPF",
+    "noVacancies": "No current vacancies have been supplied for this prototype. This page does not represent an active job advertisement.",
+    "prepareInquiry": "Prepare a careers inquiry through the contact form. No résumé or personal information is uploaded by this prototype.",
+    "prepareInquiryBtn": "Prepare an inquiry"
+  },
+  "contact": {
+    "title": "Start a conversation.",
+    "subtitle": "Second Industrial City, Dammam, Saudi Arabia.",
+    "name": "Name",
+    "email": "Email",
+    "company": "Company",
+    "phone": "Phone",
+    "message": "Project / inquiry details",
+    "placeholder": "Application, location, quantity and required documents…",
+    "formNote": "Prototype: this form prepares a local text file. It does not send email or submit a quotation. Your contact details are not saved in browser storage.",
+    "prepareRequest": "Prepare request",
+    "howWeCanHelp": "How we can help",
+    "productSelection": "Product selection",
+    "productSelectionDesc": "Grades, thicknesses and application guidance.",
+    "technicalDocuments": "Technical documents",
+    "technicalDocumentsDesc": "Current datasheets, test evidence and certificates.",
+    "projectQuotations": "Project quotations",
+    "projectQuotationsDesc": "A specification-based request for review.",
+    "verifiedContactNote": "Verified sales email, telephone and WhatsApp details must be connected before this site is launched."
+  },
+  "quote": {
+    "title": "Let's specify the next step.",
+    "subtitle": "Prepare a clear request for the technical and sales team.",
+    "yourSpecification": "Your specification",
+    "noBoardsSelected": "No boards selected. You can still request help choosing a specification.",
+    "prepareQuotationRequest": "Prepare quotation request",
+    "continueExploring": "Continue exploring",
+    "viewSelection": "View selection"
+  },
+  "cart": {
+    "title": "Your selection",
+    "yourSavedConfigs": "Your saved product configurations.",
+    "emptyTitle": "Your project starts here.",
+    "emptyDescription": "Add a configured board to build your quotation request.",
+    "configureBoard": "Configure a board",
+    "quantity": "Quantity",
+    "removeItem": "Remove item",
+    "summary": {
+      "boards": "boards",
+      "coverage": "m² nominal · before waste allowance",
+      "priceOnQuotation": "Price on quotation"
+    },
+    "formNote": "This is a quotation selection, not a paid order. No prices, inventory or delivery dates are assumed.",
+    "closeSelection": "Close selection"
+  },
+  "footer": {
+    "brandDescription": "XPS insulation by Al-Sharq Polystyrene Factory Co. Ltd. Engineered in Dammam, Saudi Arabia.",
+    "explore": "Explore",
+    "factory": "Al-Sharq Polystyrene Factory",
+    "endorsement": "STAYROMAX is a product brand of Al-Sharq Polystyrene Factory Co. Ltd., a member of Yousef M. Al-Dossary & Sons Holding Group Co.",
+    "copyright": "© 2026 Al-Sharq Polystyrene Factory Co. Ltd.",
+    "prototypeNote": "Interactive website prototype · Quotations prepared locally",
+    "technicalInformation": "Technical information"
+  },
+  "form": {
+    "draftTitle": "STAYROMAX — Request draft (not sent)",
+    "preparedLocally": "Request prepared locally. Nothing has been sent. Download the text and share it through your verified sales contact.",
+    "downloadRequest": "Download request (.txt)"
+  },
+  "motion": {
+    "pause": "Pause motion",
+    "resume": "Resume motion"
+  },
+  "units": {
+    "mm": "mm",
+    "m2": "m²"
+  },
+  "specLabels": {
+    "boardSize": "Board size",
+    "selectedThickness": "Selected thickness",
+    "nominalBoardArea": "Nominal board area",
+    "edgeProfile": "Edge profile",
+    "surfaceFinish": "Surface finish",
+    "gradePerformance": "Grade & performance",
+    "standardsReports": "Standards & reports",
+    "dimensionsTechnicalDetails": "Dimensions & technical details"
+  }
+}

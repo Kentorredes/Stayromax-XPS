@@ -1,0 +1,30 @@
+{
+  "name": "stayromax-website",
+  "version": "10.0.0",
+  "private": true,
+  "description": "STAYROMAX XPS insulation website by Al-Sharq Polystyrene Factory",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "lint": "eslint . --ext .js",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "glob": "^15.0.0",
+    "terser": "^5.51.4",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.0.0",
+    "vite": "^6.0.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

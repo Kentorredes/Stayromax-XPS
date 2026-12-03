@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // Procedural model adapter: scene choreography depends on this group, not on
 // its geometry. A verified GLTF can replace createBoard without changing it.
@@ -20,6 +21,10 @@ const euler = new THREE.Euler();
 const textures = [];
 let materials = [];
 const diagnostics = { state: 'loading', thickness: 50, finish: 'smooth', edge: 'shiplap', chapter: 'hero', mode: 'story', application: 'roof', reducedMotion: motionQuery.matches, frames: 0 };
+
+let gltfModel = null;
+let gltfLoaded = false;
+let gltfLoadPromise = null;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = v => v * v * (3 - 2 * v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -68,30 +73,41 @@ function makeFoamTexture(rough = false) {
   return texture;
 }
 
-function makeCellTexture() {
-  // An illustrative closed-cell section. The cells form continuous walls,
-  // unlike EPS beads; this is not a microscopic measurement or material scan.
-  const source = document.createElement('canvas'); source.width = 1024; source.height = 512;
-  const ctx = source.getContext('2d');
-  ctx.fillStyle = '#bbdfe2'; ctx.fillRect(0, 0, 1024, 512);
-  const random = seededRandom(42), size = 42;
-  for (let row = -1; row < 15; row++) {
-    for (let col = -1; col < 28; col++) {
-      const x = col * size * 1.5, y = row * size * 1.73 + (col % 2) * size * .865;
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = i * Math.PI / 3, radius = size * (.93 + random() * .08);
-        const px = x + Math.cos(a) * radius, py = y + Math.sin(a) * radius;
-        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+function makeCellTextureAsync() {
+  return new Promise(resolve => {
+    // Generate in chunks to avoid blocking main thread
+    const source = document.createElement('canvas'); source.width = 1024; source.height = 512;
+    const ctx = source.getContext('2d');
+    ctx.fillStyle = '#bbdfe2'; ctx.fillRect(0, 0, 1024, 512);
+    const random = seededRandom(42), size = 42;
+    const rows = 16, cols = 30;
+    let row = 0;
+    function drawChunk() {
+      const endRow = Math.min(row + 2, rows);
+      for (; row < endRow; row++) {
+        for (let col = -1; col < cols; col++) {
+          const x = col * size * 1.5, y = row * size * 1.73 + (col % 2) * size * .865;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = i * Math.PI / 3, radius = size * (.93 + random() * .08);
+            const px = x + Math.cos(a) * radius, py = y + Math.sin(a) * radius;
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.closePath();
+          const tint = 176 + Math.floor(random() * 22);
+          ctx.fillStyle = `rgb(${tint},${tint + 31},${tint + 36})`;
+          ctx.fill(); ctx.strokeStyle = '#e0f1f0'; ctx.lineWidth = 3; ctx.stroke();
+        }
       }
-      ctx.closePath();
-      const tint = 176 + Math.floor(random() * 22);
-      ctx.fillStyle = `rgb(${tint},${tint + 31},${tint + 36})`;
-      ctx.fill(); ctx.strokeStyle = '#e0f1f0'; ctx.lineWidth = 3; ctx.stroke();
+      if (row < rows) {
+        requestAnimationFrame(drawChunk);
+      } else {
+        const texture = new THREE.CanvasTexture(source); texture.colorSpace = THREE.SRGBColorSpace;
+        textures.push(texture); resolve(texture);
+      }
     }
-  }
-  const texture = new THREE.CanvasTexture(source); texture.encoding = THREE.sRGBEncoding;
-  textures.push(texture); return texture;
+    drawChunk();
+  });
 }
 
 function disposeGroup(group) {
@@ -106,13 +122,89 @@ function makeSlab(width, height, depth, material, z = 0) {
   return mesh;
 }
 
-function createBoard() {
+async function loadGLTFModel() {
+  if (gltfLoadPromise) return gltfLoadPromise;
+  gltfLoadPromise = (async () => {
+    try {
+      const loader = new GLTFLoader();
+      const gltf = await loader.loadAsync('models/board.glb');
+      gltfModel = gltf.scene;
+      gltfModel.traverse(child => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+      gltfLoaded = true;
+      diagnostics.geometry = 'gltf';
+      return gltfModel;
+    } catch (error) {
+      console.warn('GLTF model not loaded, using procedural fallback:', error.message);
+      diagnostics.geometry = 'procedural';
+      gltfLoaded = false;
+      return null;
+    }
+  })();
+  return gltfLoadPromise;
+}
+
+function applyConfigToGLTF(model) {
+  if (!model) return null;
+  const thickness = config.thickness / 1000;
+  const material = materials[config.finish === 'rough' ? 1 : 0];
+  const clone = model.clone(true);
+  clone.traverse(child => {
+    if (child.isMesh) {
+      child.material = material;
+      if (config.edge === 'square') {
+        child.scale.set(1, 1, thickness / (child.userData.originalThickness || thickness));
+      }
+    }
+  });
+  if (config.edge === 'shiplap') {
+    const lap = .012;
+    const bottom = clone.clone();
+    const top = clone.clone();
+    bottom.scale.set(1, 1, 0.5);
+    top.scale.set(1, 1, 0.5);
+    bottom.position.set(-lap / 2, -lap / 2, -thickness / 4);
+    top.position.set(lap / 2, lap / 2, thickness / 4);
+    const group = new THREE.Group();
+    group.add(bottom, top);
+    if (stampMaterial) {
+      const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
+      stamp.position.set(.29, -.125, thickness / 2 + .0008);
+      group.add(stamp);
+    }
+    return group;
+  }
+  if (stampMaterial) {
+    const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
+    stamp.position.set(.29, -.125, thickness / 2 + .0008);
+    clone.add(stamp);
+  }
+  return clone;
+}
+
+async function createBoard() {
   disposeGroup(board);
   board = new THREE.Group();
+  if (gltfLoaded && gltfModel) {
+    const gltfBoard = applyConfigToGLTF(gltfModel);
+    if (gltfBoard) {
+      board.add(gltfBoard);
+      product.add(board);
+      if (cells) cells.position.z = config.thickness / 1000 / 2 + .001;
+      diagnostics.thickness = config.thickness; diagnostics.edge = config.edge; diagnostics.finish = config.finish;
+      canvas.dataset.thickness = String(config.thickness); canvas.dataset.edge = config.edge; canvas.dataset.finish = config.finish;
+      dirty = true;
+      return;
+    }
+  }
+  // Procedural fallback
   const thickness = config.thickness / 1000;
   const material = materials[config.finish === 'rough' ? 1 : 0];
   if (config.edge === 'shiplap') {
-    // Two half-thickness skins offset 12 mm make opposing lapped shoulders.
     const lap = .012;
     const bottom = makeSlab(1.25 - lap, .6 - lap, thickness / 2, material, -thickness / 4);
     const top = makeSlab(1.25 - lap, .6 - lap, thickness / 2, material, thickness / 4);
@@ -365,16 +457,30 @@ function frame(now) {
 function initialize() {
   if (!canvas) return;
   try {
+    // WebGL2 detection for better performance
+    const gl = canvas.getContext('webgl2');
+    const isWebGL2 = !!gl;
+    if (gl) gl.getExtension('EXT_color_buffer_float');
+
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     renderer.setClearColor(0xf4f7f8, 0);
-    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .84;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // Mobile GPU optimizations
+    const isMobile = mobile();
+    if (isMobile) {
+      renderer.shadowMap.enabled = false; // Disable shadows on mobile for performance
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+    }
+
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .1, 40); camera.position.set(0, 0, 8);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x91a5a8, .8));
     const key = new THREE.DirectionalLight(0xffffff, 1.45); key.position.set(-3, 5, 6); key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = -6; key.shadow.camera.right = 6; key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+    key.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+    key.shadow.camera.left = -6; key.shadow.camera.right = 6; key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
     key.shadow.normalBias = .02; scene.add(key);
     const fill = new THREE.DirectionalLight(0xe4faff, .45); fill.position.set(5, -.5, 2); scene.add(fill);
     const foamColor = '#397fb4';
@@ -382,20 +488,31 @@ function initialize() {
     const stampTexture = new THREE.TextureLoader().load('Logos/stayromax-vector- SVG.svg', () => { dirty = true; }, undefined, () => {
       stampMaterial.visible = false;
     });
-    stampTexture.encoding = THREE.sRGBEncoding;
+    stampTexture.colorSpace = THREE.SRGBColorSpace;
     textures.push(stampTexture);
     stampMaterial = new THREE.MeshBasicMaterial({ map: stampTexture, transparent: true, opacity: .75, depthWrite: false, toneMapped: false });
     materials.push(stampMaterial);
     product = new THREE.Group(); scene.add(product);
-    cells = new THREE.Mesh(new THREE.PlaneGeometry(1.23, .58), new THREE.MeshStandardMaterial({ map: makeCellTexture(), roughness: 1, metalness: 0, transparent: true, opacity: 0, depthWrite: false }));
-    product.add(cells); createBoard(); createAssembly(); makeShadow();
+
+    // Async cell texture generation
+    makeCellTextureAsync().then(texture => {
+      cells.material.map = texture;
+      cells.material.needsUpdate = true;
+      dirty = true;
+    });
+
+    product.add(cells);
+    loadGLTFModel().then(() => { if (initialized) createBoard(); });
+    createBoard(); createAssembly(); makeShadow();
     resize();
     quaternion.setFromEuler(new THREE.Euler(poses.hero.rx, poses.hero.ry, poses.hero.rz));
     initialized = true;
+    diagnostics.webgl2 = isWebGL2;
+    diagnostics.mobile = isMobile;
     try {
       if (sessionStorage.getItem('stayromax-intro-played')) entryStart = performance.now() - 2000;
       sessionStorage.setItem('stayromax-intro-played', '1');
-    } catch {}
+    } catch { /* ignore */ }
     diagnostics.state = 'ready'; document.body.dataset.webgl = 'ready'; canvas.dataset.state = 'ready';
     raf = requestAnimationFrame(frame);
     document.dispatchEvent(new CustomEvent('stayromax:scene-ready'));
@@ -429,7 +546,7 @@ const api = {
   },
   pause(value) { paused = Boolean(value); dirty = true; },
   replay() { entryStart = performance.now(); paused = motionQuery.matches; dirty = true; },
-  getState() { return { ...diagnostics, paused, reducedMotion: motionQuery.matches, dimensionsMM: [1250, 600, config.thickness], geometry: 'procedural-replaceable', pixelRatio: renderer?.getPixelRatio() || 0 }; }
+  getState() { return { ...diagnostics, paused, reducedMotion: motionQuery.matches, dimensionsMM: [1250, 600, config.thickness], geometry: gltfLoaded ? 'gltf' : 'procedural-replaceable', pixelRatio: renderer?.getPixelRatio() || 0, webgl2: diagnostics.webgl2, mobile: diagnostics.mobile }; }
 };
 window.StayromaxScene = api;
 document.addEventListener('stayromax:config', event => api.setConfig(event.detail));
