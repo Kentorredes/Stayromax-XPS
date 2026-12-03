@@ -45,6 +45,112 @@
     },
     "scrollHint": "Scroll to explore the material"
   },
+  "shiplap": {
+    "title": "Precision at<br>the meeting point.",
+    "description": "Shiplap edges create an overlapping joint between adjacent boards. This close-up view reveals the stepped profile that locks boards together, reducing thermal bridging at the joints.",
+    "note": "Procedural product model. Final edge profile availability must be confirmed for the selected grade."
+  },
+  "cellStructure": {
+    "title": "The difference<br>is within.",
+    "description": "A fine, closed-cell structure formed through extrusion. The cellular walls create continuous barriers to heat flow and moisture uptake.",
+    "note": "Illustrative visualization. Cell size and arrangement are representative, not microscopy or a measured scan.",
+    "link": "Understand the specifications"
+  },
+  "fourBoards": {
+    "title": "Four boards.<br>One continuous surface.",
+    "description": "Four STAYROMAX boards joined at their shiplap edges. The overlapping profile creates a seamless insulation layer with minimized joint thermal bridging.",
+    "note": "Illustrative assembly. Joint appearance and alignment depend on installation workmanship and board grade."
+  },
+  "applications": {
+    "title": "Applications",
+    "description": "Select an application to see how STAYROMAX XPS performs in different building assemblies.",
+    "categories": {
+      "roof": {
+        "label": "Roof",
+        "description": "Inverted roof assembly with XPS above the waterproofing membrane."
+      },
+      "wall": {
+        "label": "Walls",
+        "description": "Cavity wall and block insert applications for vertical insulation."
+      },
+      "floor": {
+        "label": "Base / Flooring",
+        "description": "Floor and foundation insulation with load-bearing capacity."
+      },
+      "special": {
+        "label": "Special Applications",
+        "description": "Perimeter insulation including swimming pool sides and other specialty uses."
+      }
+    },
+    "assemblies": {
+      "roof": [
+        "Protective finish / ballast",
+        "Separation layer",
+        "STAYROMAX XPS insulation",
+        "Waterproofing membrane",
+        "Structural roof slab"
+      ],
+      "wall": [
+        "Outer masonry leaf",
+        "Drainage cavity",
+        "STAYROMAX XPS insulation",
+        "Inner structural wall"
+      ],
+      "floor": [
+        "Floor finish",
+        "Screed / load distribution layer",
+        "STAYROMAX XPS insulation",
+        "Moisture protection",
+        "Structural slab"
+      ],
+      "special": [
+        "Perimeter insulation / pool sides",
+        "Specialty applications"
+      ]
+    },
+    "note": "Illustrative assemblies, not construction details. Consult the project designer and current technical documentation.",
+    "startWithApplication": "Start with the application.",
+    "disclaimer": "Roof, wall, floor and special applications shown here are explanatory concepts. Foundations, below-grade conditions, block inserts, pool perimeters and higher-load applications require a review of the selected grade and the project design.",
+    "doNotBuild": "Do not build directly from this illustration. Fire, moisture, structural and waterproofing requirements remain project-specific.",
+    "discussApplication": "Discuss an application"
+  },
+  "viewer360": {
+    "title": "Interactive 360° Viewer",
+    "description": "Rotate, zoom, and inspect the STAYROMAX XPS board from every angle.",
+    "controls": {
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "reset": "Reset view",
+      "rotate": "Drag to rotate"
+    },
+    "note": "Drag to rotate. Use zoom controls or pinch to zoom. Press reset to return to default view. Press Escape to exit."
+  },
+  "exportGlobe": {
+    "title": "Export Reach",
+    "description": "STAYROMAX XPS manufactured in Dammam, Saudi Arabia, shipped to projects worldwide.",
+    "origin": "Dammam, Saudi Arabia",
+    "routesLabel": "Illustrative routes from Dammam",
+    "note": "Route lines and destinations are illustrative. Actual export destinations vary by project and period. No export figures or country counts are asserted."
+  },
+  "footer": {
+    "brandDescription": "XPS insulation by Al-Sharq Polystyrene Factory Co. Ltd. Engineered in Dammam, Saudi Arabia.",
+    "explore": "Explore",
+    "factory": "Al-Sharq Polystyrene Factory",
+    "endorsement": "STAYROMAX is a product brand of Al-Sharq Polystyrene Factory Co. Ltd., a member of Yousef M. Al-Dossary & Sons Holding Group Co.",
+    "copyright": "© 2026 Al-Sharq Polystyrene Factory Co. Ltd.",
+    "prototypeNote": "Interactive website prototype · Quotations prepared locally",
+    "technicalInformation": "Technical information",
+    "contact": {
+      "title": "Contact Al-Sharq Polystyrene Factory",
+      "phone": "+966 13 812 3456",
+      "email": "sales@alsharqfactory.com",
+      "location": "Second Industrial City, Dammam, Saudi Arabia",
+      "whatsapp": "WhatsApp",
+      "phoneLabel": "Call us",
+      "emailLabel": "Email us",
+      "whatsappLabel": "WhatsApp"
+    }
+  },
   "engineering": {
     "title": "Every detail.<br>A purpose.",
     "description": "A rigid, closed-cell board designed to become part of the building envelope. Explore what the material brings to a project.",

@@ -86,3 +86,56 @@ body[data-route=product] .route-page{background:transparent}body[data-route=prod
   body[data-route=home][data-webgl=failed] .fallback-product{display:none}
   body[data-route=home][data-webgl=failed] .mobile-board-slot{background:url('Products/01 - Construction Insulation/XPS Insulation Panel/XPS Insulation Panel.jpg') center / contain no-repeat;mix-blend-mode:multiply}
 }
+
+/* Viewer360 section styles */
+.viewer-controls{display:flex;gap:12px;margin:25px 0;flex-wrap:wrap}
+.viewer-btn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:5px;transition:background .2s,transform .2s}
+.viewer-btn:hover{background:white;transform:translateY(-2px)}
+.viewer-btn svg{width:20px;height:20px}
+.viewer-note{font-size:12px;color:var(--muted);margin-top:15px}
+
+/* Export Globe section styles */
+.globe-info{margin-top:25px;padding:20px;background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:8px}
+.globe-info p{margin:8px 0;line-height:1.7}
+.globe-info p:first-child{margin-top:0}
+.globe-info strong{font-size:16px;color:var(--ink)}
+
+/* Footer Contact styles */
+.footer-contact{margin-top:20px}
+.footer-contact h3{font-size:13px;margin-bottom:18px}
+.contact-item{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.contact-item svg{width:20px;height:20px;color:var(--cyan);flex-shrink:0;margin-top:2px}
+.contact-label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.contact-item a{font-size:13px;font-weight:500;color:var(--ink)}
+.contact-item a:hover{color:var(--cyan)}
+.contact-location{font-size:13px;color:var(--muted);margin-top:10px;padding-top:15px;border-top:1px solid var(--line)}
+@media(max-width:600px){
+  .footer-grid{grid-template-columns:1fr 1fr;gap:35px}
+  .footer-contact{grid-column:1/-1;margin-top:30px}
+  .footer-brand{grid-column:1/-1}
+  .footer-brand p{max-width:320px}
+  .site-footer{padding-top:45px}
+  .endorsement{align-items:flex-start;gap:18px}
+  .endorsement img{width:100px}
+  .endorsement p{font-size:11px}
+  .footer-bottom{flex-direction:column;gap:10px;padding-bottom:45px}
+}
+
+/* Shiplap annotation styles replacing engineering */
+.story-chapter[data-scene=shiplap] .annotation{
+  inset-inline-start:auto;inset-inline-end:52%;max-width:150px;top:42%;
+  padding:7px 10px;background:var(--paper);border-radius:4px;line-height:1.4;pointer-events:none
+}
+.story-chapter[data-scene=shiplap] .annotation:before{width:22px;flex:none}
+.story-chapter[data-scene=shiplap] .annotation:after{flex:none}
+.story-chapter[data-scene=cellStructure] .text-link{margin-top:20px}
+
+.story-chapter[data-scene=shiplap] .annotation.board-callout{position:fixed;inset:0 auto auto 0;width:max-content;z-index:2;visibility:hidden;padding-block:4px;padding-inline:0 8px}
+.story-chapter[data-scene=shiplap] .annotation.board-callout:after{position:absolute;inset-inline-start:0;bottom:100%;width:1px;height:12px;border-radius:0}
+.story-chapter[data-scene=shiplap] .annotation.board-callout:before{width:18px}
+
+.story-chapter[data-scene=shiplap] .annotation.board-callout{padding:0 4px;gap:0;white-space:nowrap;max-width:none}
+.story-chapter[data-scene=shiplap] .annotation.board-callout:before{position:absolute;display:block;inset:auto;width:42.52px;height:1px;left:-32px;top:-28px;transform-origin:left center;transform:rotate(41.19deg);background:#007da0}
+.story-chapter[data-scene=shiplap] .annotation.board-callout:after{inset:auto;left:-35px;top:-31px;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px var(--paper)}
+[dir=rtl] .story-chapter[data-scene=shiplap] .annotation.board-callout:before{left:auto;right:-32px;transform-origin:right center;transform:rotate(-41.19deg)}
+[dir=rtl] .story-chapter[data-scene=shiplap] .annotation.board-callout:after{left:auto;right:-35px}

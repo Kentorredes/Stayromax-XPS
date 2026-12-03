@@ -31,14 +31,12 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const mobile = () => innerWidth <= 850;
 const poses = {
   hero:          { x: 1.48, y: -.18, scale: 2.7, rx: -.48, ry: -.48, rz: -.18, cells: 0, assembly: 0, opacity: 1 },
-  engineering:   { x: -1.55, y: .05, scale: 2.35, rx: -.42, ry: .6, rz: .15, cells: 0, assembly: 0, opacity: 1 },
-  cells:         { x: 1.5, y: -.12, scale: 2.66, rx: -.15, ry: -.25, rz: -.1, cells: 1, assembly: 0, opacity: 1 },
-  edges:         { x: -1.5, y: .05, scale: 2.65, rx: -.62, ry: .72, rz: .08, cells: 0, assembly: 0, opacity: 1 },
+  shiplap:       { x: -1.55, y: .05, scale: 2.35, rx: -.42, ry: .6, rz: .15, cells: 0, assembly: 0, opacity: 1 },
+  cellStructure: { x: 1.5, y: -.12, scale: 2.66, rx: -.15, ry: -.25, rz: -.1, cells: 1, assembly: 0, opacity: 1 },
+  fourBoards:    { x: -1.5, y: .05, scale: 2.65, rx: -.62, ry: .72, rz: .08, cells: 0, assembly: 0, opacity: 1 },
   applications:  { x: 1.48, y: -.1, scale: 2.05, rx: -.9, ry: -.3, rz: -.2, cells: 0, assembly: 1, opacity: 1 },
-  products:      { x: -1.5, y: -.1, scale: 2.45, rx: -.32, ry: -.42, rz: -.13, cells: 0, assembly: 0, opacity: 1 },
-  manufacturing: { x: 2.7, y: -.4, scale: 1.3, rx: -.45, ry: -.6, rz: -.2, cells: 0, assembly: 0, opacity: .15 },
-  quality:       { x: -2.8, y: -.1, scale: 1.35, rx: -.3, ry: .65, rz: .13, cells: 0, assembly: 0, opacity: .12 },
-  final:         { x: 0, y: -1.25, scale: 2.5, rx: -.45, ry: -.45, rz: -.12, cells: 0, assembly: 0, opacity: 1 }
+  viewer360:     { x: 0, y: -.15, scale: 2.2, rx: -.2, ry: 0, rz: 0, cells: 0, assembly: 0, opacity: 1 },
+  exportGlobe:   { x: -2.8, y: -.1, scale: 1.35, rx: -.3, ry: .65, rz: .13, cells: 0, assembly: 0, opacity: .12 }
 };
 
 function seededRandom(seed) {
@@ -291,7 +289,7 @@ function targetPose() {
   if (route !== 'home') {
     const show = route === 'product';
     canvas.style.opacity = show ? '1' : '0';
-    const pose = { ...poses.products, x: -1.65, y: -.5 };
+    const pose = { ...poses.hero, x: -1.65, y: -.5, scale: 2.45 };
     if (/application/.test(route)) Object.assign(pose, poses.applications);
     if (!show) pose.opacity = 0;
     if (mobile()) Object.assign(pose, { x: 0, y: -.25, scale: 1.65 });
@@ -318,24 +316,24 @@ function targetPose() {
     pose.y = lerp(mobileY(a.name), mobileY(b.name), blend);
     pose.scale *= lerp(a.name === 'hero' ? .53 : .58, b.name === 'hero' ? .53 : .58, blend);
     pose.rx *= .8; pose.ry *= .7;
-    const mobileOpacity = name => poses[name].opacity * (name === 'manufacturing' || name === 'quality' ? .3 : .9);
+    const mobileOpacity = name => poses[name].opacity * (name === 'exportGlobe' ? .3 : .9);
     pose.opacity = lerp(mobileOpacity(a.name), mobileOpacity(b.name), blend);
   } else if (innerWidth < 1100) { pose.x *= .7; pose.scale *= .85; }
   pose.explode = a.name === 'applications' ? smooth(clamp((y - a.y) / Math.max(1, a.height * .43), 0, 1)) : b.name === 'applications' ? 0 : 1;
-  // Fade in during arrival, then finish fading before departure starts.
+  // Fade in during arrival for shiplap edge callout, then finish fading before departure starts.
   const fadeDistance = Math.min(viewportHeight * .22, (blendStart - a.y) * .4);
-  pose.edgeCallout = b.name === 'engineering' && a !== b
+  pose.edgeCallout = b.name === 'shiplap' && a !== b
     ? smooth(clamp((blend - .5) / .5, 0, 1))
-    : a.name === 'engineering'
+    : a.name === 'shiplap'
       ? 1 - smooth(clamp((y - (blendStart - fadeDistance)) / Math.max(1, fadeDistance), 0, 1))
       : 0;
-  pose.finalWeight = a.name === 'final' ? 1 : b.name === 'final' ? blend : 0;
+  // No finalWeight - exportGlobe is the last chapter but doesn't need special anchoring
   if (document.documentElement.dir === 'rtl') pose.x *= -1;
   return pose;
 }
 
 function updateEdgeCallout(opacity) {
-  const label = document.querySelector('[data-scene=engineering] .annotation');
+  const label = document.querySelector('[data-scene=shiplap] .annotation');
   if (!label) return;
   label.classList.add('board-callout');
   if (!opacity || config.edge !== 'shiplap' || innerWidth <= 850) {

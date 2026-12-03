@@ -6,14 +6,12 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 const poses = {
   hero:          { x: 1.48, y: -.18, scale: 2.7, rx: -.48, ry: -.48, rz: -.18, cells: 0, assembly: 0, opacity: 1 },
-  engineering:   { x: -1.55, y: .05, scale: 2.35, rx: -.42, ry: .6, rz: .15, cells: 0, assembly: 0, opacity: 1 },
-  cells:         { x: 1.5, y: -.12, scale: 2.66, rx: -.15, ry: -.25, rz: -.1, cells: 1, assembly: 0, opacity: 1 },
-  edges:         { x: -1.5, y: .05, scale: 2.65, rx: -.62, ry: .72, rz: .08, cells: 0, assembly: 0, opacity: 1 },
+  shiplap:       { x: -1.55, y: .05, scale: 2.35, rx: -.42, ry: .6, rz: .15, cells: 0, assembly: 0, opacity: 1 },
+  cellStructure: { x: 1.5, y: -.12, scale: 2.66, rx: -.15, ry: -.25, rz: -.1, cells: 1, assembly: 0, opacity: 1 },
+  fourBoards:    { x: -1.5, y: .05, scale: 2.65, rx: -.62, ry: .72, rz: .08, cells: 0, assembly: 0, opacity: 1 },
   applications:  { x: 1.48, y: -.1, scale: 2.05, rx: -.9, ry: -.3, rz: -.2, cells: 0, assembly: 1, opacity: 1 },
-  products:      { x: -1.5, y: -.1, scale: 2.45, rx: -.32, ry: -.42, rz: -.13, cells: 0, assembly: 0, opacity: 1 },
-  manufacturing: { x: 2.7, y: -.4, scale: 1.3, rx: -.45, ry: -.6, rz: -.2, cells: 0, assembly: 0, opacity: .15 },
-  quality:       { x: -2.8, y: -.1, scale: 1.35, rx: -.3, ry: .65, rz: .13, cells: 0, assembly: 0, opacity: .12 },
-  final:         { x: 0, y: -1.25, scale: 2.5, rx: -.45, ry: -.45, rz: -.12, cells: 0, assembly: 0, opacity: 1 }
+  viewer360:     { x: 0, y: -.15, scale: 2.2, rx: -.2, ry: 0, rz: 0, cells: 0, assembly: 0, opacity: 1 },
+  exportGlobe:   { x: -2.8, y: -.1, scale: 1.35, rx: -.3, ry: .65, rz: .13, cells: 0, assembly: 0, opacity: .12 }
 };
 
 describe('Scene Math Utilities', () => {
@@ -73,13 +71,12 @@ describe('Pose Definitions', () => {
     expect(poses.hero.opacity).toBe(1);
   });
 
-  it('manufacturing and quality poses have reduced opacity', () => {
-    expect(poses.manufacturing.opacity).toBeLessThan(1);
-    expect(poses.quality.opacity).toBeLessThan(1);
+  it('exportGlobe pose has reduced opacity', () => {
+    expect(poses.exportGlobe.opacity).toBeLessThan(1);
   });
 
-  it('cells pose enables cells', () => {
-    expect(poses.cells.cells).toBe(1);
+  it('cellStructure pose enables cells', () => {
+    expect(poses.cellStructure.cells).toBe(1);
   });
 
   it('applications pose enables assembly', () => {
@@ -96,27 +93,27 @@ describe('Pose Blending', () => {
     return result;
   }
 
-  it('blends between hero and engineering at t=0.5', () => {
-    const blended = blendPoses(poses.hero, poses.engineering, 0.5);
-    expect(blended.x).toBeCloseTo((poses.hero.x + poses.engineering.x) / 2);
-    expect(blended.scale).toBeCloseTo((poses.hero.scale + poses.engineering.scale) / 2);
+  it('blends between hero and shiplap at t=0.5', () => {
+    const blended = blendPoses(poses.hero, poses.shiplap, 0.5);
+    expect(blended.x).toBeCloseTo((poses.hero.x + poses.shiplap.x) / 2);
+    expect(blended.scale).toBeCloseTo((poses.hero.scale + poses.shiplap.scale) / 2);
   });
 
   it('returns pose A at t=0', () => {
-    const blended = blendPoses(poses.hero, poses.engineering, 0);
+    const blended = blendPoses(poses.hero, poses.shiplap, 0);
     expect(blended.x).toBe(poses.hero.x);
     expect(blended.y).toBe(poses.hero.y);
   });
 
   it('returns pose B at t=1', () => {
-    const blended = blendPoses(poses.hero, poses.engineering, 1);
-    expect(blended.x).toBeCloseTo(poses.engineering.x);
-    expect(blended.y).toBeCloseTo(poses.engineering.y);
+    const blended = blendPoses(poses.hero, poses.shiplap, 1);
+    expect(blended.x).toBeCloseTo(poses.shiplap.x);
+    expect(blended.y).toBeCloseTo(poses.shiplap.y);
   });
 
   it('smoothstep blending is non-linear', () => {
-    const linear = blendPoses(poses.hero, poses.engineering, 0.5);
-    const smoothBlended = blendPoses(poses.hero, poses.engineering, smooth(0.5));
+    const linear = blendPoses(poses.hero, poses.shiplap, 0.5);
+    const smoothBlended = blendPoses(poses.hero, poses.shiplap, smooth(0.5));
     expect(smoothBlended.x).toBe(linear.x);
   });
 });
@@ -170,8 +167,8 @@ describe('RTL Pose Adjustments', () => {
 describe('Scroll-based Chapter Detection', () => {
   const mockChapters = [
     { name: 'hero', y: 0, height: 1000 },
-    { name: 'engineering', y: 1000, height: 1000 },
-    { name: 'cells', y: 2000, height: 1000 }
+    { name: 'shiplap', y: 1000, height: 1000 },
+    { name: 'cellStructure', y: 2000, height: 1000 }
   ];
 
   function findChapter(scrollY, viewportHeight, chapters) {
@@ -186,19 +183,19 @@ describe('Scroll-based Chapter Detection', () => {
     expect(chapter.name).toBe('hero');
   });
 
-  it('detects engineering when scrolled', () => {
+  it('detects shiplap when scrolled', () => {
     const chapter = findChapter(1200, 800, mockChapters);
-    expect(chapter.name).toBe('engineering');
+    expect(chapter.name).toBe('shiplap');
   });
 
-  it('detects cells when scrolled further', () => {
+  it('detects cellStructure when scrolled further', () => {
     const chapter = findChapter(2200, 800, mockChapters);
-    expect(chapter.name).toBe('cells');
+    expect(chapter.name).toBe('cellStructure');
   });
 
   it('clamps to last chapter at bottom', () => {
     const chapter = findChapter(5000, 800, mockChapters);
-    expect(chapter.name).toBe('cells');
+    expect(chapter.name).toBe('cellStructure');
   });
 });
 
@@ -216,7 +213,7 @@ describe('Damping Calculation', () => {
   });
 
   it('approaches 1 for very slow frames', () => {
-    const dt = 0.1;
+    const dt = 2.0; // 2 second frame (very slow)
     const damping = 1 - Math.exp(-dt * 5.5);
     expect(damping).toBeCloseTo(1, 1);
   });
