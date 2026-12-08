@@ -7,6 +7,7 @@ const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 const config = { thickness: 50, finish: 'smooth', edge: 'shiplap' };
 let renderer, scene, camera, board, product, assembly, cells, shadow, stampMaterial;
 let raf = 0, lastTime = 0, time = 0, dirty = true, initialized = false;
+let boardTemplate = null, boardTemplatePromise = null;
 let paused = motionQuery.matches, mode = 'story', application = 'roof';
 let drag = null, manualX = 0, manualY = 0, entryStart = performance.now();
 let chapters = [], cachedHeight = 0, inspectPose = false, stableFrames = 0;
@@ -96,7 +97,7 @@ function makeCellTexture() {
 
 function disposeGroup(group) {
   if (!group) return;
-  group.traverse(child => child.geometry?.dispose());
+  if (!group.userData.sharedGeometry) group.traverse(child => child.geometry?.dispose());
   group.removeFromParent();
 }
 
@@ -108,28 +109,76 @@ function makeSlab(width, height, depth, material, z = 0) {
 
 function createBoard() {
   disposeGroup(board);
-  board = new THREE.Group();
   const thickness = config.thickness / 1000;
-  const material = materials[config.finish === 'rough' ? 1 : 0];
-  if (config.edge === 'shiplap') {
-    // Two half-thickness skins offset 12 mm make opposing lapped shoulders.
-    const lap = .012;
-    const bottom = makeSlab(1.25 - lap, .6 - lap, thickness / 2, material, -thickness / 4);
-    const top = makeSlab(1.25 - lap, .6 - lap, thickness / 2, material, thickness / 4);
-    bottom.position.x = -lap / 2; bottom.position.y = -lap / 2;
-    top.position.x = lap / 2; top.position.y = lap / 2;
-    board.add(bottom, top);
-  } else board.add(makeSlab(1.25, .6, thickness, material));
-  if (stampMaterial) {
-    const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
-    stamp.position.set(.29, -.125, thickness / 2 + .0008);
-    board.add(stamp);
+  if (boardTemplate && config.edge === 'shiplap') {
+    board = boardTemplate.clone(true);
+    board.userData.sharedGeometry = true;
+    const bounds = new THREE.Box3().setFromObject(board);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    board.scale.set(1.25 / size.x, .6 / size.y, thickness / size.z);
+    board.position.set(-center.x * board.scale.x, -center.y * board.scale.y, -center.z * board.scale.z);
+    board.traverse(child => {
+      if (!child.isMesh) return;
+      child.castShadow = true; child.receiveShadow = true;
+      const list = Array.isArray(child.material) ? child.material : [child.material];
+      list.forEach(material => {
+        if (material && 'roughness' in material) material.roughness = config.finish === 'rough' ? .97 : .87;
+      });
+    });
+  } else {
+    board = new THREE.Group();
+    const material = materials[config.finish === 'rough' ? 1 : 0];
+    if (config.edge === 'shiplap') {
+      // Two half-thickness skins offset 12 mm make opposing lapped shoulders.
+      const lap = .012;
+      const bottom = makeSlab(1.25 - lap, .6 - lap, thickness / 2, material, -thickness / 4);
+      const top = makeSlab(1.25 - lap, .6 - lap, thickness / 2, material, thickness / 4);
+      bottom.position.x = -lap / 2; bottom.position.y = -lap / 2;
+      top.position.x = lap / 2; top.position.y = lap / 2;
+      board.add(bottom, top);
+    } else board.add(makeSlab(1.25, .6, thickness, material));
+    if (stampMaterial) {
+      const stamp = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
+      stamp.position.set(.29, -.125, thickness / 2 + .0008);
+      board.add(stamp);
+    }
   }
   product.add(board);
   if (cells) cells.position.z = thickness / 2 + .001;
   diagnostics.thickness = config.thickness; diagnostics.edge = config.edge; diagnostics.finish = config.finish;
   canvas.dataset.thickness = String(config.thickness); canvas.dataset.edge = config.edge; canvas.dataset.finish = config.finish;
+  canvas.dataset.model = boardTemplate && config.edge === 'shiplap' ? 'gltf-draco' : 'procedural';
   dirty = true;
+}
+
+function loadBoardAsset() {
+  if (boardTemplate) return Promise.resolve(boardTemplate);
+  if (!boardTemplatePromise) {
+    boardTemplatePromise = (async () => {
+      const [gltfModule, dracoModule] = await Promise.all([
+        import('https://unpkg.com/three@0.143.0/examples/jsm/loaders/GLTFLoader.js'),
+        import('https://unpkg.com/three@0.143.0/examples/jsm/loaders/DRACOLoader.js')
+      ]);
+      const draco = new dracoModule.DRACOLoader();
+      draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+      const loader = new gltfModule.GLTFLoader();
+      loader.setDRACOLoader(draco);
+      try {
+        const gltf = await new Promise((resolve, reject) => {
+          loader.load('models/STAYROMAX-XPS-Board-Template1.optimized.glb', resolve, undefined, reject);
+        });
+        gltf.scene.getObjectByName('Preview backdrop (not exported)')?.removeFromParent();
+        return gltf.scene;
+      } finally {
+        draco.dispose();
+      }
+    })().catch(error => {
+      boardTemplatePromise = null;
+      throw error;
+    });
+  }
+  return boardTemplatePromise;
 }
 
 function createAssembly() {
@@ -399,6 +448,13 @@ function initialize() {
     diagnostics.state = 'ready'; document.body.dataset.webgl = 'ready'; canvas.dataset.state = 'ready';
     raf = requestAnimationFrame(frame);
     document.dispatchEvent(new CustomEvent('stayromax:scene-ready'));
+    loadBoardAsset().then(template => {
+      if (!template || !initialized || boardTemplate === template) return;
+      boardTemplate = template;
+      createBoard();
+    }).catch(error => {
+      console.warn('STAYROMAX: GLB unavailable; using procedural board fallback.', error.message);
+    });
   } catch (error) {
     diagnostics.state = 'failed'; document.body.dataset.webgl = 'failed'; canvas.dataset.state = 'failed';
     console.warn('STAYROMAX: 3D unavailable; product-image fallback is active.', error.message);
@@ -429,7 +485,7 @@ const api = {
   },
   pause(value) { paused = Boolean(value); dirty = true; },
   replay() { entryStart = performance.now(); paused = motionQuery.matches; dirty = true; },
-  getState() { return { ...diagnostics, paused, reducedMotion: motionQuery.matches, dimensionsMM: [1250, 600, config.thickness], geometry: 'procedural-replaceable', pixelRatio: renderer?.getPixelRatio() || 0 }; }
+  getState() { return { ...diagnostics, paused, reducedMotion: motionQuery.matches, dimensionsMM: [1250, 600, config.thickness], geometry: canvas?.dataset.model || 'procedural', pixelRatio: renderer?.getPixelRatio() || 0 }; }
 };
 window.StayromaxScene = api;
 document.addEventListener('stayromax:config', event => api.setConfig(event.detail));
