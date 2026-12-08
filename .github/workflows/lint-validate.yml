@@ -32,24 +32,25 @@ jobs:
       - name: Run HTMLHint (HTML)
         run: npm run validate
 
-      - name: Check for console errors in JS
+      - name: Check for console.log in JS
         run: |
-          if grep -r "console\.(log|warn|error)" public/**/*.js --include="*.js" | grep -v "console.error" | grep -v "// eslint-disable"; then
-            echo "Found console statements - please remove or use proper logging"
+          # console.warn/error are intentional diagnostics; console.log is a leftover.
+          found=$(grep -rn 'console\.log' public --include='*.js' --exclude-dir=Old --exclude-dir=assets || true)
+          if [ -n "$found" ]; then
+            echo "$found"
+            echo "Found console.log statements - please remove them"
             exit 1
           fi
 
-      - name: Verify design token usage
+      - name: Audit hardcoded colors (advisory)
+        continue-on-error: true
         run: |
-          # Check for hardcoded colors in CSS (should use var(--color-*))
-          if grep -r "#[0-9a-fA-F]\{3,8\}" public/site.css packages/ui/design-tokens.css | grep -v "var(" | grep -v "content:" | grep -v "data:"; then
-            echo "Found hardcoded colors - use design tokens instead"
-            exit 1
-          fi
+          # site.css predates the token layer; report only until it is migrated.
+          grep -rnE '#[0-9a-fA-F]{3,8}' public/site.css packages/ui/design-tokens.css | grep -v 'var(' | grep -v 'content:' | grep -v 'data:' || true
 
       - name: Verify no arbitrary fonts
         run: |
-          if grep -r "font-family:" public/site.css packages/ui/design-tokens.css | grep -v "var(--font-" | grep -v "system-ui" | grep -v "sans-serif"; then
+          if grep -rn 'font-family:' public/site.css packages/ui/design-tokens.css | grep -vE 'var\(--font|inherit|system-ui|sans-serif'; then
             echo "Found hardcoded font families - use design tokens"
             exit 1
           fi

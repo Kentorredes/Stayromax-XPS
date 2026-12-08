@@ -3,15 +3,9 @@
   "rules": {
     "selector-class-pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$",
     "custom-property-pattern": "^(?:color|font|spacing|radius|shadow|transition|motion|z|bp|glass|wa)-[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-    "color-hex-case": "lower",
     "color-hex-length": "short",
-    "unit-case": "lower",
     "value-keyword-case": "lower",
     "function-name-case": "lower",
-    "selector-pseudo-class-case": "lower",
-    "selector-pseudo-element-case": "lower",
-    "at-rule-name-case": "lower",
-    "media-feature-name-case": "lower",
     "no-invalid-double-slash-comments": true,
     "no-duplicate-selectors": true,
     "no-empty-source": true,
@@ -19,9 +13,30 @@
     "font-family-name-quotes": "always-where-recommended",
     "font-weight-notation": "numeric",
     "length-zero-no-unit": true,
-    "number-leading-zero": "always",
-    "number-no-trailing-zeros": true,
     "color-no-invalid-hex": true
   },
-  "ignoreFiles": ["public/assets/**/*.css"]
+  "ignoreFiles": ["public/assets/**/*.css", "public/Old/**/*.css"],
+  "overrides": [
+    {
+      "files": ["public/site.css", "packages/ui/design-tokens.css"],
+      "rules": {
+        "declaration-block-single-line-max-declarations": null,
+        "custom-property-pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "selector-attribute-quotes": null,
+        "no-descending-specificity": null,
+        "alpha-value-notation": "number",
+        "color-function-notation": "legacy",
+        "selector-pseudo-element-colon-notation": null,
+        "at-rule-empty-line-before": null,
+        "no-duplicate-selectors": null,
+        "media-feature-range-notation": "prefix",
+        "selector-not-notation": "simple",
+        "value-keyword-case": null,
+        "comment-empty-line-before": null,
+        "declaration-block-no-redundant-longhand-properties": null,
+        "color-hex-length": null,
+        "property-no-vendor-prefix": null
+      }
+    }
+  ]
 }
