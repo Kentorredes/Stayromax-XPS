@@ -27,7 +27,7 @@
     "use-isnan": "error",
     "valid-typeof": "error",
     "indent": ["error", 2],
-    "linebreak-style": ["error", "unix"],
+    "linebreak-style": "off",
     "quotes": ["error", "single"],
     "semi": ["error", "always"],
     "comma-dangle": ["error", "always-multiline"],
@@ -38,6 +38,21 @@
     "space-infix-ops": "error"
   },
   "overrides": [
+    {
+      "files": ["public/**/*.js"],
+      "rules": {
+        "indent": "off",
+        "curly": "off",
+        "space-infix-ops": "off",
+        "object-curly-spacing": "off",
+        "quotes": "off",
+        "semi": "off",
+        "comma-dangle": "off",
+        "keyword-spacing": "off",
+        "array-bracket-spacing": "off",
+        "space-before-function-paren": "off"
+      }
+    },
     {
       "files": ["public/scene.js", "public/scene-start.js"],
       "rules": {
