@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+console.log('setup verification: scene.js loaded');
+
 // Procedural model adapter: scene choreography depends on this group, not on
 // its geometry. A verified GLTF can replace createBoard without changing it.
 const canvas = document.querySelector('#product-canvas');
