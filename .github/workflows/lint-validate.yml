@@ -32,6 +32,9 @@ jobs:
       - name: Run HTMLHint (HTML)
         run: npm run validate
 
+      - name: Run tests (JSDOM)
+        run: npm test
+
       - name: Check for console.log in JS
         run: |
           # console.warn/error are intentional diagnostics; console.log is a leftover.

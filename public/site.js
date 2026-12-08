@@ -23,6 +23,7 @@ const storedLang = read('stx-lang', null) || read('stayromax-language', null);
 const paramLang = urlParams().get('lang');
 let lang = ['en', 'ar'].includes(paramLang) ? paramLang : storedLang;
 if (!['en', 'ar'].includes(lang)) { lang = (navigator.language || '').toLowerCase().startsWith('ar') ? 'ar' : 'en'; }
+if (['en', 'ar'].includes(paramLang)) { save('stx-lang', paramLang); }
 const defaults={thickness:50,finish:'smooth',edge:'shiplap',grade:'recommend',quantity:10};
 const CONFIG_KEY = 'stayromax:config:xps-board';
 let config={...defaults,...read(CONFIG_KEY,read('stayromax-config',{}))};
@@ -163,7 +164,7 @@ function validateQuote(data) {
   if (String(data.company || '').length > 100) { errors.company = t('Company must be 100 characters or fewer.', 'يجب ألا يتجاوز اسم الشركة 100 حرف.'); }
   const phone = String(data.phone || '').trim();
   if (!phone) { errors.phone = t('Enter a phone number.', 'أدخل رقم الهاتف.'); }
-  else if (!/^[\d\s+()-]{8,20}$/.test(phone)) { errors.phone = t('Enter a valid phone number (8–20 digits).', 'أدخل رقم هاتف صالحًا (8–20 رقمًا).'); }
+  else if (!/^[\d\s+()-]{8,20}$/.test(phone) || phone.replace(/\D/g, '').length < 8 || phone.replace(/\D/g, '').length > 15) { errors.phone = t('Enter a valid phone number (8–15 digits).', 'أدخل رقم هاتف صالحًا (8–15 رقمًا).'); }
   const email = String(data.email || '').trim();
   if (!email) { errors.email = t('Enter your email.', 'أدخل بريدك الإلكتروني.'); }
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { errors.email = t('Enter a valid email address.', 'أدخل بريدًا إلكترونيًا صالحًا.'); }
@@ -284,14 +285,20 @@ const savedStatus = message => {
 function removeSavedQuote(index) {
   const quotes = readQuotes();
   quotes.splice(index, 1);
-  save('stayromax_quotes', quotes);
+  if (!save('stayromax_quotes', quotes)) {
+    savedStatus(t('The request could not be deleted in this browser.', 'تعذّر حذف الطلب في هذا المتصفح.'));
+    return;
+  }
   renderSavedQuotes();
   savedStatus(t('Saved request deleted.', 'حُذف الطلب المحفوظ.'));
 }
 function clearSavedQuotes() {
   if (!readQuotes().length) { return; }
   if (!window.confirm(t('Delete all saved requests from this browser?', 'حذف كل الطلبات المحفوظة من هذا المتصفح؟'))) { return; }
-  save('stayromax_quotes', []);
+  if (!save('stayromax_quotes', [])) {
+    savedStatus(t('The requests could not be deleted in this browser.', 'تعذّر حذف الطلبات في هذا المتصفح.'));
+    return;
+  }
   renderSavedQuotes();
   savedStatus(t('All saved requests were deleted.', 'حُذفت كل الطلبات المحفوظة.'));
 }
