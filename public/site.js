@@ -11,6 +11,25 @@ let config={...defaults,...read('stayromax-config',{})};
 const thicknesses=[25,30,40,50,60,70,75,100,150,200];
 const clean=c=>({thickness:thicknesses.includes(Number(c.thickness))?Number(c.thickness):50,finish:['smooth','rough'].includes(c.finish)?c.finish:'smooth',edge:['shiplap','square'].includes(c.edge)?c.edge:'shiplap',grade:['recommend','IV','VI','VII','V'].includes(c.grade)?c.grade:'recommend',quantity:Math.min(9999,Math.max(1,Math.round(Number(c.quantity)||1)))});
 config=clean(config);let cart=read('stayromax-cart',[]);if(!Array.isArray(cart))cart=[];cart=cart.slice(0,100).filter(x=>x&&typeof x==='object').map(clean);
+const SALES_WHATSAPP = '966508886726';
+const quoteRoles = ['contractor', 'consultant', 'developer', 'owner', 'architect', 'other'];
+const quoteProducts = [
+  ['xps-board', 'XPS insulation board', 'لوح عزل XPS'],
+  ['hordi', 'HORDI', 'هوردي'],
+  ['geofoam', 'GEOFOAM', 'جيوفوم'],
+  ['eifs', 'EIFS', 'نظام EIFS'],
+  ['eps-insulation', 'EPS insulation', 'عزل EPS'],
+  ['eps-packaging', 'EPS packaging', 'تغليف EPS'],
+  ['epp', 'EPP', 'EPP'],
+  ['ice-boxes', 'Ice boxes', 'صناديق الثلج'],
+  ['shapes', 'Shapes', 'أشكال مخصصة'],
+  ['sheets', 'Sheets', 'ألواح مسطحة'],
+  ['veg-boxes', 'Vegetable boxes', 'صناديق الخضار'],
+  ['industrial', 'Industrial products', 'منتجات صناعية'],
+];
+const saudiCities = [['Riyadh', 'الرياض'], ['Jeddah', 'جدة'], ['Dammam', 'الدمام'], ['Khobar', 'الخبر'], ['Dhahran', 'الظهران'], ['Jubail', 'الجبيل'], ['Qatif', 'القطيف'], ['Al Ahsa', 'الأحساء'], ['Makkah', 'مكة المكرمة'], ['Madinah', 'المدينة المنورة'], ['Taif', 'الطائف'], ['Tabuk', 'تبوك'], ['Abha', 'أبها'], ['Jazan', 'جازان'], ['Najran', 'نجران'], ['Hail', 'حائل'], ['Buraidah', 'بريدة'], ['Yanbu', 'ينبع']];
+const quoteParam = () => new URLSearchParams(location.hash.includes('?') ? location.hash.split('?').slice(1).join('?') : location.search);
+const quoteDraft = { role: '', name: '', company: '', phone: '', email: '', product: quoteParam().get('product') || '', city: '', quantity: '', message: '' };
 let route='home',application='roof',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,inspect=false,toastTimer;
 const t=(en,ar)=>lang==='ar'?ar:en;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,21 +69,166 @@ function aboutPage(){return intro(t('A product brand.<br>A manufacturing foundat
 function careersPage(){return intro(t('Build what comes next.','شارك في بناء المستقبل.'),t('Explore a future in manufacturing, technical service and the built environment.','استكشف مستقبلًا في التصنيع والخدمات الفنية وقطاع البناء.'))+`<div class="article-body"><h2>${t('Opportunities at SPF','فرص لدى المصنع')}</h2><p>${t('No current vacancies have been supplied for this prototype. This page does not represent an active job advertisement.','لم تُرفق شواغر حالية لهذا النموذج. لا تمثل هذه الصفحة إعلانًا وظيفيًا نشطًا.')}</p><p>${t('Prepare a careers inquiry through the contact form. No résumé or personal information is uploaded by this prototype.','جهّز استفسارًا وظيفيًا عبر نموذج التواصل. لا يرفع هذا النموذج سيرة ذاتية أو بيانات شخصية.')}</p>${btn('contact',t('Prepare an inquiry','جهّز استفسارًا'))}</div>`}
 const configLabel=c=>`${c.thickness} ${t('mm','مم')} · ${c.finish==='smooth'?t('Smooth','أملس'):t('Rough','خشن')} · ${c.edge==='shiplap'?t('Shiplap','متراكبة'):t('Square','مستقيمة')} · ${c.grade==='recommend'?t('Grade to be advised','الفئة حسب التوصية'):'Type '+c.grade}`;
 function cartContent(drawer=false){return cart.length?`${cart.map((c,i)=>`<div class="cart-item"><img src="${assets.product}" alt="STAYROMAX XPS" width="100" height="85"><div><h3>STAYROMAX XPS</h3><p>${configLabel(c)}</p><p>${(c.quantity*.75).toLocaleString(lang,{maximumFractionDigits:2})} ${t('m² nominal coverage','م² تغطية اسمية')}</p></div><label><span class="sr-only">${t('Quantity for item','كمية الصنف')} ${i+1}</span><input type="number" min="1" max="9999" value="${c.quantity}" data-cart-quantity="${i}" aria-label="${t('Quantity','الكمية')} ${i+1}"></label><button class="remove-item" data-remove="${i}" aria-label="${t('Remove item','احذف الصنف')} ${i+1}">×</button></div>`).join('')}<div class="cart-summary"><div><strong>${cart.reduce((s,c)=>s+c.quantity,0)} ${t('boards','لوحًا')}</strong><span>${(cart.reduce((s,c)=>s+c.quantity,0)*.75).toLocaleString(lang,{maximumFractionDigits:2})} ${t('m² nominal · before waste allowance','م² اسميًا · قبل احتساب الهدر')}</span></div><span class="small">${t('Price on quotation','السعر حسب عرض السعر')}</span></div><p class="form-note">${t('This is a quotation selection, not a paid order. No prices, inventory or delivery dates are assumed.','هذه اختيارات لطلب سعر وليست طلب شراء مدفوعًا. لا تُفترض أسعار أو مخزون أو مواعيد تسليم.')}</p><div class="actions">${btn('quote',t('Prepare quotation request','جهّز طلب عرض السعر'))}${drawer?link('cart',t('View selection','عرض الاختيارات'),'btn btn-light'):btn('products',t('Continue exploring','متابعة الاستكشاف'),false)}</div>`:`<div class="empty-state"><h3>${t('Your project starts here.','مشروعك يبدأ هنا.')}</h3><p class="muted">${t('Add a configured board to build your quotation request.','أضف لوحًا بمواصفات محددة لتجهيز طلب عرض السعر.')}</p><div class="actions">${btn('product',t('Configure a board','اضبط مواصفات لوح'))}</div></div>`}
-function formPage(quote=false){return intro(quote?t('Let’s specify the next step.','لنحدّد الخطوة التالية.'):t('Start a conversation.','ابدأ حوارًا.'),quote?t('Prepare a clear request for the technical and sales team.','جهّز طلبًا واضحًا للفريق الفني وفريق المبيعات.'):t('Second Industrial City, Dammam, Saudi Arabia.','المدينة الصناعية الثانية، الدمام، المملكة العربية السعودية.'))+`<div class="page-split"><div><form id="request-form" data-kind="${quote?'quote':'contact'}"><div class="form-grid"><div><label class="field-label" for="request-name">${t('Name','الاسم')} *</label><input id="request-name" name="name" required maxlength="120" autocomplete="name"></div><div><label class="field-label" for="request-email">${t('Email','البريد الإلكتروني')} *</label><input id="request-email" type="email" name="email" required maxlength="180" autocomplete="email" dir="ltr"></div><div><label class="field-label" for="request-company">${t('Company','الشركة')}</label><input id="request-company" name="company" maxlength="180" autocomplete="organization"></div><div><label class="field-label" for="request-phone">${t('Phone','الهاتف')}</label><input id="request-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr"></div><div class="wide"><label class="field-label" for="request-message">${t('Project / inquiry details','تفاصيل المشروع / الاستفسار')} *</label><textarea id="request-message" name="message" required minlength="10" maxlength="5000" placeholder="${t('Application, location, quantity and required documents…','التطبيق والموقع والكمية والوثائق المطلوبة…')}"></textarea></div></div><p class="form-note">${t('Prototype: this form prepares a local text file. It does not send email or submit a quotation. Your contact details are not saved in browser storage.','نموذج تجريبي: يجهّز هذا النموذج ملفًا نصيًا محليًا. لا يُرسل بريدًا أو طلب سعر. لا تُحفظ بيانات التواصل في تخزين المتصفح.')}</p><button class="btn btn-primary" type="submit">${t('Prepare request','جهّز الطلب')}${icon()}</button><div class="form-status" id="form-status" role="status"></div><textarea class="request-output" id="request-output" readonly aria-label="${t('Prepared request text','نص الطلب المُجهّز')}"></textarea><div id="request-actions" class="actions"></div></form></div><aside><h2 style="font-size:28px">${quote?t('Your specification','مواصفاتك'):t('How we can help','كيف يمكننا مساعدتك')}</h2>${quote?`<div id="quote-items">${cart.length?cart.map(c=>`<div class="resource-row"><div><h3>STAYROMAX XPS × ${c.quantity}</h3><p>${configLabel(c)}</p></div></div>`).join(''):`<p class="form-note">${t('No boards selected. You can still request help choosing a specification.','لم تُحدد ألواح. يمكنك طلب المساعدة في اختيار المواصفات.')}</p>`}</div>`:`<ul class="feature-list">${feature(t('Product selection','اختيار المنتج'),t('Grades, thicknesses and application guidance.','الفئات والسماكات وإرشادات التطبيق.'))}${feature(t('Technical documents','الوثائق الفنية'),t('Current datasheets, test evidence and certificates.','أوراق البيانات الحالية وأدلة الاختبارات والشهادات.'))}${feature(t('Project quotations','عروض أسعار المشاريع'),t('A specification-based request for review.','طلب قائم على المواصفات للمراجعة.'))}</ul>`}<p class="note" style="margin-top:25px">${t('Verified sales email, telephone and WhatsApp details must be connected before this site is launched.','يجب إضافة البريد والهاتف وواتساب المعتمدة للمبيعات قبل إطلاق الموقع.')}</p></aside></div>`}
-function render(){if(!document.getElementById('site-header')||!document.getElementById('main')||!document.getElementById('site-footer'))return;route=location.hash.replace(/^#\//,'').split('?')[0]||document.body.dataset.page||'home';if(!names[route])route='home';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.dir=document.documentElement.dir;document.body.dataset.route=route;document.title=`${n(route)} — STAYROMAX XPS`;document.querySelector('meta[name=description]').content=t('STAYROMAX XPS insulation by Al-Sharq Polystyrene Factory. Explore products, applications and prepare a quotation.','عزل ستايروماكس XPS من مصنع الشرق للبوليسترين. استكشف المنتجات والتطبيقات وجهّز طلب عرض سعر.');document.getElementById('site-header').innerHTML=header();const pages={products:productsPage,product:productPage,applications:applicationsPage,manufacturing:manufacturingPage,quality:qualityPage,resources:resourcesPage,projects:projectsPage,about:aboutPage,careers:careersPage,contact:()=>formPage(false),quote:()=>formPage(true),cart:()=>intro(n('cart'),t('Your saved product configurations.','مواصفات المنتجات المحفوظة.'))+cartContent()};document.getElementById('main').innerHTML=route==='home'?home():`<section class="route-page"><div class="wrap">${pages[route]()}</div></section>`;document.getElementById('site-footer').innerHTML=footer();document.getElementById('motion-control').textContent=paused?t('Resume motion','استئناف الحركة'):t('Pause motion','إيقاف الحركة');document.getElementById('skip-link').textContent=t('Skip to content','انتقل إلى المحتوى');document.querySelector('.fallback-product').alt=t('STAYROMAX XPS insulation boards','ألواح العزل ستايروماكس XPS');dispatch('config',config);dispatch('route',route);}
+const roleLabels = {
+  contractor: ['Contractor', 'مقاول'],
+  consultant: ['Consultant', 'استشاري'],
+  developer: ['Developer', 'مطوّر'],
+  owner: ['Owner', 'مالك'],
+  architect: ['Architect', 'مهندس معماري'],
+  other: ['Other', 'أخرى'],
+};
+const roleLabel = role => roleLabels[role] ? t(roleLabels[role][0], roleLabels[role][1]) : role;
+const productLabel = id => {
+  const found = quoteProducts.find(p => p[0] === id);
+  return found ? t(found[1], found[2]) : id;
+};
+function styleOnce(id, css) {
+  if (document.getElementById(id)) { return; }
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = css;
+  document.head.appendChild(style);
+}
+const quoteCss = '.field-error{margin:7px 0 0;font-size:12px;line-height:1.5;color:#b3261e}[aria-invalid="true"]{border-color:#b3261e!important}.form-errors{margin-top:18px;padding:12px 14px;border-inline-start:3px solid #b3261e;background:#fff3f2;font-size:13px;line-height:1.6}.form-errors p{font-weight:600;margin-bottom:6px}.form-errors ul{margin:0;padding-inline-start:18px}.toast.show{animation:toast-in .2s ease both}@keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.toast.show{animation:none}}';
+function quoteFields() {
+  const known = quoteProducts.some(p => p[0] === quoteDraft.product);
+  const products = quoteDraft.product && !known ? quoteProducts.concat([[quoteDraft.product, quoteDraft.product, quoteDraft.product]]) : quoteProducts;
+  return `<div class="form-grid">
+    <div><label class="field-label" for="request-role">${t('Your role', 'دورك')} *</label><select id="request-role" name="role" required aria-describedby="request-role-error"><option value="">${t('Select your role', 'اختر دورك')}</option>${quoteRoles.map(r => `<option value="${r}"${r === quoteDraft.role ? ' selected' : ''}>${roleLabel(r)}</option>`).join('')}</select><p class="field-error" id="request-role-error" hidden></p></div>
+    <div><label class="field-label" for="request-name">${t('Name', 'الاسم')} *</label><input id="request-name" name="name" required minlength="2" maxlength="100" autocomplete="name" value="${escape(quoteDraft.name)}" aria-describedby="request-name-error"><p class="field-error" id="request-name-error" hidden></p></div>
+    <div><label class="field-label" for="request-company">${t('Company', 'الشركة')}</label><input id="request-company" name="company" maxlength="100" autocomplete="organization" value="${escape(quoteDraft.company)}" aria-describedby="request-company-error"><p class="field-error" id="request-company-error" hidden></p></div>
+    <div><label class="field-label" for="request-phone">${t('Phone', 'الهاتف')} *</label><input id="request-phone" name="phone" type="tel" required minlength="8" maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr" value="${escape(quoteDraft.phone)}" aria-describedby="request-phone-error"><p class="field-error" id="request-phone-error" hidden></p></div>
+    <div><label class="field-label" for="request-email">${t('Email', 'البريد الإلكتروني')} *</label><input id="request-email" type="email" name="email" required maxlength="180" autocomplete="email" dir="ltr" value="${escape(quoteDraft.email)}" aria-describedby="request-email-error"><p class="field-error" id="request-email-error" hidden></p></div>
+    <div><label class="field-label" for="request-product">${t('Product', 'المنتج')} *</label><select id="request-product" name="product" required aria-describedby="request-product-error"><option value="">${t('Select a product', 'اختر منتجًا')}</option>${products.map(p => `<option value="${escape(p[0])}"${p[0] === quoteDraft.product ? ' selected' : ''}>${t(p[1], p[2])}</option>`).join('')}</select><p class="field-error" id="request-product-error" hidden></p></div>
+    <div><label class="field-label" for="request-city">${t('City', 'المدينة')}</label><input id="request-city" name="city" list="saudi-cities" maxlength="80" autocomplete="address-level2" value="${escape(quoteDraft.city)}" aria-describedby="request-city-error"><datalist id="saudi-cities">${saudiCities.map(c => `<option value="${escape(t(c[0], c[1]))}"></option>`).join('')}</datalist><p class="field-error" id="request-city-error" hidden></p></div>
+    <div><label class="field-label" for="request-quantity">${t('Quantity', 'الكمية')}</label><input id="request-quantity" name="quantity" maxlength="80" placeholder="${t('e.g. 5000 m² or 200 boards', 'مثال: 5000 م² أو 200 لوح')}" value="${escape(quoteDraft.quantity)}" aria-describedby="request-quantity-error"><p class="field-error" id="request-quantity-error" hidden></p></div>
+    <div class="wide"><label class="field-label" for="request-message">${t('Project / inquiry details', 'تفاصيل المشروع / الاستفسار')}</label><textarea id="request-message" name="message" maxlength="2000" placeholder="${t('Application, location, quantity and required documents…', 'التطبيق والموقع والكمية والوثائق المطلوبة…')}" aria-describedby="request-message-error">${escape(quoteDraft.message)}</textarea><p class="field-error" id="request-message-error" hidden></p></div>
+  </div>`;
+}
+function quoteForm() {
+  return `<form id="request-form" data-kind="quote" novalidate>${quoteFields()}<p class="form-note">${t('Your request is saved in this browser only, then a pre-filled WhatsApp message opens. Nothing is sent until you press send in WhatsApp.', 'يُحفظ طلبك في هذا المتصفح فقط، ثم تُفتح رسالة واتساب مُعدّة مسبقًا. لا يُرسل شيء حتى تضغط إرسال في واتساب.')}</p><button class="btn btn-primary" type="submit">${t('Send request via WhatsApp', 'أرسل الطلب عبر واتساب')}${icon()}</button><div class="form-errors" id="form-errors" role="alert" hidden></div><div class="form-status" id="form-status" role="status" tabindex="-1"></div></form>`;
+}
+function contactForm() {
+  return `<form id="request-form" data-kind="contact"><div class="form-grid"><div><label class="field-label" for="request-name">${t('Name', 'الاسم')} *</label><input id="request-name" name="name" required maxlength="120" autocomplete="name"></div><div><label class="field-label" for="request-email">${t('Email', 'البريد الإلكتروني')} *</label><input id="request-email" type="email" name="email" required maxlength="180" autocomplete="email" dir="ltr"></div><div><label class="field-label" for="request-company">${t('Company', 'الشركة')}</label><input id="request-company" name="company" maxlength="180" autocomplete="organization"></div><div><label class="field-label" for="request-phone">${t('Phone', 'الهاتف')}</label><input id="request-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr"></div><div class="wide"><label class="field-label" for="request-message">${t('Project / inquiry details', 'تفاصيل المشروع / الاستفسار')} *</label><textarea id="request-message" name="message" required minlength="10" maxlength="5000" placeholder="${t('Application, location, quantity and required documents…', 'التطبيق والموقع والكمية والوثائق المطلوبة…')}"></textarea></div></div><p class="form-note">${t('Prototype: this form prepares a local text file. It does not send email or submit a quotation. Your contact details are not saved in browser storage.', 'نموذج تجريبي: يجهّز هذا النموذج ملفًا نصيًا محليًا. لا يُرسل بريدًا أو طلب سعر. لا تُحفظ بيانات التواصل في تخزين المتصفح.')}</p><button class="btn btn-primary" type="submit">${t('Prepare request', 'جهّز الطلب')}${icon()}</button><div class="form-status" id="form-status" role="status"></div><textarea class="request-output" id="request-output" readonly aria-label="${t('Prepared request text', 'نص الطلب المُجهّز')}"></textarea><div id="request-actions" class="actions"></div></form>`;
+}
+function validateQuote(data) {
+  const errors = {};
+  if (!quoteRoles.includes(data.role)) { errors.role = t('Choose your role.', 'اختر دورك.'); }
+  const name = String(data.name || '').trim();
+  if (name.length < 2) { errors.name = t('Enter your name (at least 2 characters).', 'أدخل اسمك (حرفان على الأقل).'); }
+  else if (name.length > 100) { errors.name = t('Name must be 100 characters or fewer.', 'يجب ألا يتجاوز الاسم 100 حرف.'); }
+  if (String(data.company || '').length > 100) { errors.company = t('Company must be 100 characters or fewer.', 'يجب ألا يتجاوز اسم الشركة 100 حرف.'); }
+  const phone = String(data.phone || '').trim();
+  if (!phone) { errors.phone = t('Enter a phone number.', 'أدخل رقم الهاتف.'); }
+  else if (!/^[\d\s+()-]{8,20}$/.test(phone)) { errors.phone = t('Enter a valid phone number (8–20 digits).', 'أدخل رقم هاتف صالحًا (8–20 رقمًا).'); }
+  const email = String(data.email || '').trim();
+  if (!email) { errors.email = t('Enter your email.', 'أدخل بريدك الإلكتروني.'); }
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { errors.email = t('Enter a valid email address.', 'أدخل بريدًا إلكترونيًا صالحًا.'); }
+  if (!data.product) { errors.product = t('Choose a product.', 'اختر منتجًا.'); }
+  if (String(data.city || '').length > 80) { errors.city = t('City must be 80 characters or fewer.', 'يجب ألا يتجاوز اسم المدينة 80 حرفًا.'); }
+  if (String(data.quantity || '').length > 80) { errors.quantity = t('Quantity must be 80 characters or fewer.', 'يجب ألا تتجاوز الكمية 80 حرفًا.'); }
+  if (String(data.message || '').length > 2000) { errors.message = t('Message must be 2000 characters or fewer.', 'يجب ألا تتجاوز الرسالة 2000 حرف.'); }
+  return errors;
+}
+function showQuoteErrors(form, errors) {
+  form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  form.querySelectorAll('.field-error').forEach(el => { el.hidden = true; el.textContent = ''; });
+  const keys = Object.keys(errors);
+  keys.forEach(key => {
+    const field = form.elements[key];
+    if (field) { field.setAttribute('aria-invalid', 'true'); }
+    const message = document.getElementById(`request-${key}-error`);
+    if (message) { message.hidden = false; message.textContent = errors[key]; }
+  });
+  const box = document.getElementById('form-errors');
+  if (box) {
+    box.hidden = !keys.length;
+    box.innerHTML = keys.length ? `<p>${t('Please correct the following:', 'يرجى تصحيح ما يلي:')}</p><ul>${keys.map(key => `<li>${errors[key]}</li>`).join('')}</ul>` : '';
+  }
+  if (keys.length) {
+    const first = form.elements[keys[0]];
+    if (first) { first.focus(); }
+  }
+}
+function whatsAppText(request) {
+  const lines = [
+    t('New Quote Request — STAYROMAX XPS', 'طلب عرض سعر جديد — ستايروماكس XPS'),
+    '',
+    `${t('Role', 'الدور')}: ${roleLabel(request.role)}`,
+    `${t('Name', 'الاسم')}: ${request.name}`,
+    `${t('Company', 'الشركة')}: ${request.company || '—'}`,
+    `${t('Phone', 'الهاتف')}: ${request.phone}`,
+    `${t('Email', 'البريد الإلكتروني')}: ${request.email}`,
+    `${t('Product', 'المنتج')}: ${productLabel(request.product)}`,
+    `${t('City', 'المدينة')}: ${request.city || '—'}`,
+    `${t('Quantity', 'الكمية')}: ${request.quantity || '—'}`,
+    `${t('Message', 'الرسالة')}: ${request.message || '—'}`,
+    '',
+    `${t('Lang', 'اللغة')}: ${request.lang.toUpperCase()}`,
+    `${t('Time', 'الوقت')}: ${request.timestamp}`,
+  ];
+  const selection = cart.map((c, i) => `${i + 1}. STAYROMAX XPS — ${configLabel(c)} — ${c.quantity} ${t('boards', 'لوحًا')}`).join('\n');
+  if (selection) { lines.push('', t('Your selection', 'اختياراتك'), selection); }
+  return lines.join('\n');
+}
+function submitQuote(form) {
+  const data = Object.fromEntries(new FormData(form).entries());
+  const errors = validateQuote(data);
+  showQuoteErrors(form, errors);
+  if (Object.keys(errors).length) { return; }
+  const request = {
+    role: data.role,
+    name: String(data.name).trim(),
+    company: String(data.company || '').trim(),
+    phone: String(data.phone).trim(),
+    email: String(data.email).trim(),
+    product: data.product,
+    city: String(data.city || '').trim(),
+    quantity: String(data.quantity || '').trim(),
+    message: String(data.message || '').trim(),
+    lang,
+    timestamp: new Date().toISOString(),
+    userAgent: navigator.userAgent,
+    referrer: document.referrer || '',
+  };
+  const stored = read('stayromax_quotes', []);
+  const requests = (Array.isArray(stored) ? stored : []).concat(request).slice(-50);
+  save('stayromax_quotes', requests);
+  const url = `https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(whatsAppText(request))}`;
+  window.open(url, '_blank', 'noopener');
+  notify(t('Request saved. Opening WhatsApp…', 'حُفظ الطلب. يُفتح واتساب…'));
+  const status = document.getElementById('form-status');
+  status.innerHTML = `${t('Your request is saved in this browser.', 'حُفظ طلبك في هذا المتصفح.')} ${t('If WhatsApp did not open,', 'إذا لم يُفتح واتساب،')} <a class="text-link" href="${url}" target="_blank" rel="noopener">${t('open the message', 'افتح الرسالة')}${icon()}</a>`;
+  form.reset();
+  form.querySelectorAll('input, select, textarea').forEach(el => { el.value = ''; });
+  Object.keys(quoteDraft).forEach(key => { quoteDraft[key] = ''; });
+  status.focus();
+}
+function formPage(quote=false){return intro(quote?t('Let’s specify the next step.','لنحدّد الخطوة التالية.'):t('Start a conversation.','ابدأ حوارًا.'),quote?t('Prepare a clear request for the technical and sales team.','جهّز طلبًا واضحًا للفريق الفني وفريق المبيعات.'):t('Second Industrial City, Dammam, Saudi Arabia.','المدينة الصناعية الثانية، الدمام، المملكة العربية السعودية.'))+`<div class="page-split"><div>${quote?quoteForm():contactForm()}</div><aside><h2 style="font-size:28px">${quote?t('Your specification','مواصفاتك'):t('How we can help','كيف يمكننا مساعدتك')}</h2>${quote?`<div id="quote-items">${cart.length?cart.map(c=>`<div class="resource-row"><div><h3>STAYROMAX XPS × ${c.quantity}</h3><p>${configLabel(c)}</p></div></div>`).join(''):`<p class="form-note">${t('No boards selected. You can still request help choosing a specification.','لم تُحدد ألواح. يمكنك طلب المساعدة في اختيار المواصفات.')}</p>`}</div>`:`<ul class="feature-list">${feature(t('Product selection','اختيار المنتج'),t('Grades, thicknesses and application guidance.','الفئات والسماكات وإرشادات التطبيق.'))}${feature(t('Technical documents','الوثائق الفنية'),t('Current datasheets, test evidence and certificates.','أوراق البيانات الحالية وأدلة الاختبارات والشهادات.'))}${feature(t('Project quotations','عروض أسعار المشاريع'),t('A specification-based request for review.','طلب قائم على المواصفات للمراجعة.'))}</ul>`}<p class="note" style="margin-top:25px">${quote?t('This prepares a WhatsApp message. No price is calculated and no order is placed.','هذا يجهّز رسالة واتساب. لا يُحتسب سعر ولا يُنشأ طلب.'):t('Verified sales email, telephone and WhatsApp details must be connected before this site is launched.','يجب إضافة البريد والهاتف وواتساب المعتمدة للمبيعات قبل إطلاق الموقع.')}</p></aside></div>`}
+function render(){if(!document.getElementById('site-header')||!document.getElementById('main')||!document.getElementById('site-footer'))return;route=location.hash.replace(/^#\//,'').split('?')[0]||document.body.dataset.page||'home';if(!names[route])route='home';if(route==='quote'){const requested=quoteParam().get('product');if(requested&&!quoteDraft.product)quoteDraft.product=requested;}document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.body.dir=document.documentElement.dir;document.body.dataset.route=route;document.title=`${n(route)} — STAYROMAX XPS`;document.querySelector('meta[name=description]').content=t('STAYROMAX XPS insulation by Al-Sharq Polystyrene Factory. Explore products, applications and prepare a quotation.','عزل ستايروماكس XPS من مصنع الشرق للبوليسترين. استكشف المنتجات والتطبيقات وجهّز طلب عرض سعر.');document.getElementById('site-header').innerHTML=header();const pages={products:productsPage,product:productPage,applications:applicationsPage,manufacturing:manufacturingPage,quality:qualityPage,resources:resourcesPage,projects:projectsPage,about:aboutPage,careers:careersPage,contact:()=>formPage(false),quote:()=>formPage(true),cart:()=>intro(n('cart'),t('Your saved product configurations.','مواصفات المنتجات المحفوظة.'))+cartContent()};document.getElementById('main').innerHTML=route==='home'?home():`<section class="route-page"><div class="wrap">${pages[route]()}</div></section>`;document.getElementById('site-footer').innerHTML=footer();document.getElementById('motion-control').textContent=paused?t('Resume motion','استئناف الحركة'):t('Pause motion','إيقاف الحركة');document.getElementById('skip-link').textContent=t('Skip to content','انتقل إلى المحتوى');document.querySelector('.fallback-product').alt=t('STAYROMAX XPS insulation boards','ألواح العزل ستايروماكس XPS');dispatch('config',config);dispatch('route',route);}
 function dispatch(name,detail){document.dispatchEvent(new CustomEvent('stayromax:'+name,{detail}))}
 function sync(){config=clean(config);save('stayromax-config',config);dispatch('config',config);document.querySelectorAll('[data-finish]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.finish===config.finish));document.querySelectorAll('[data-edge]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.edge===config.edge));document.querySelectorAll('[data-coverage]').forEach(e=>e.textContent=(config.quantity*.75).toLocaleString(lang,{maximumFractionDigits:2})+' '+t('m² nominal','م² اسميًا'));document.querySelectorAll('.spec-table').forEach(e=>e.outerHTML=table());}
-function notify(message){clearTimeout(toastTimer);document.getElementById('toast').textContent=message;toastTimer=setTimeout(()=>document.getElementById('toast').textContent='',3500)}
+function notify(message) {
+  clearTimeout(toastTimer);
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.textContent = '';
+    toast.classList.remove('show');
+  }, 3500);
+}
 function persistCart(){save('stayromax-cart',cart);document.querySelectorAll('[data-count]').forEach(e=>e.textContent=cart.reduce((s,c)=>s+c.quantity,0));if(document.getElementById('cart-dialog').open)showCart(false);if(route==='cart')render();}
 function showCart(open=true){const dialog=document.getElementById('cart-dialog');dialog.innerHTML=`<div class="drawer-inner"><div class="drawer-top"><h2>${n('cart')}</h2><button class="drawer-close" data-close-cart aria-label="${t('Close selection','إغلاق الاختيارات')}">×</button></div>${cartContent(true)}</div>`;if(open&&!dialog.open)dialog.showModal()}
 function setInspect(value){inspect=value;document.body.dataset.inspect=String(inspect);dispatch('mode',inspect?'inspect':'story');document.querySelectorAll('[data-inspect]').forEach(b=>b.textContent=inspect?t('Exit 360° view','إنهاء عرض 360°'):t('Inspect in 360°','فحص بزاوية 360°'));if(inspect)notify(t('Drag to rotate. Use the button or Escape to exit.','اسحب للتدوير. استخدم الزر أو Escape للخروج.'))}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;if(b.matches('[data-language]')){const y=scrollY;lang=lang==='en'?'ar':'en';save('stayromax-language',lang);render();if(document.getElementById('cart-dialog').open)showCart(false);scrollTo({top:y,behavior:'instant'})}if(b.matches('[data-menu]')){const panel=document.querySelector('.mobile-panel');const open=panel.classList.toggle('open');b.setAttribute('aria-expanded',open)}if(b.matches('[data-finish]')){config.finish=b.dataset.finish;sync()}if(b.matches('[data-edge]')){config.edge=b.dataset.edge;sync()}if(b.matches('[data-application]')){application=b.dataset.application;document.getElementById('application-copy').innerHTML=applicationContent();dispatch('application',application)}if(b.matches('[data-add]')){const q=document.querySelector('[data-config=quantity]');if(q&&!q.reportValidity())return;sync();const match=cart.find(c=>['thickness','finish','edge','grade'].every(k=>c[k]===config[k]));if(match)match.quantity=Math.min(9999,match.quantity+config.quantity);else cart.push({...config});persistCart();showCart()}if(b.matches('[data-open-cart]'))showCart();if(b.matches('[data-close-cart]'))document.getElementById('cart-dialog').close();if(b.matches('[data-remove]')){cart.splice(Number(b.dataset.remove),1);persistCart()}if(b.matches('[data-inspect]'))setInspect(!inspect);if(b.matches('[data-macro]')){setInspect(!inspect);dispatch('macro',inspect)}if(b.id==='motion-control'){paused=!paused;dispatch('pause',paused);b.textContent=paused?t('Resume motion','استئناف الحركة'):t('Pause motion','إيقاف الحركة');if(window.stayromaxLenis){paused?window.stayromaxLenis.stop():window.stayromaxLenis.start();if(paused){window.stayromaxLenis.destroy();window.stayromaxLenis=null;}}}if(b.matches('a[href^="#/"]')){document.getElementById('cart-dialog').close();setInspect(false);if(location.hash===b.getAttribute('href'))scrollTo({top:0,behavior:'smooth'});} });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setInspect(false);document.querySelector('.mobile-panel')?.classList.remove('open');document.querySelector('[data-menu]')?.setAttribute('aria-expanded','false')}});
-document.addEventListener('change',e=>{if(e.target.matches('[data-config]')){if(!e.target.reportValidity())return;config[e.target.dataset.config]=e.target.value;sync()}if(e.target.matches('[data-cart-quantity]')){if(!e.target.reportValidity())return;cart[Number(e.target.dataset.cartQuantity)].quantity=clean({quantity:e.target.value}).quantity;persistCart()}if(e.target.id==='product-filter'){if(e.target.value!=='all'){config.finish=e.target.value;sync()}}});
-document.addEventListener('input',e=>{if(e.target.id==='product-search'){const match=/xps|stayromax|insulation|ستايروماكس|عزل/.test(e.target.value.toLowerCase())||!e.target.value.trim();document.getElementById('product-result').hidden=!match;document.getElementById('no-products').hidden=match;}});
-document.addEventListener('submit',e=>{if(e.target.id!=='request-form')return;e.preventDefault();if(!e.target.reportValidity())return;const d=new FormData(e.target);const text=[t('STAYROMAX — Request draft (not sent)','ستايروماكس — مسودة طلب (لم تُرسل)'),`${t('Name','الاسم')}: ${d.get('name')}`,`${t('Email','البريد')}: ${d.get('email')}`,`${t('Company','الشركة')}: ${d.get('company')}`,`${t('Phone','الهاتف')}: ${d.get('phone')}`,'',...cart.map((c,i)=>`${i+1}. STAYROMAX XPS — ${configLabel(c)} — ${c.quantity} ${t('boards','لوحًا')} — ${(c.quantity*.75).toFixed(2)} m²`),'',String(d.get('message')),'',nominalNote()].join('\n');const output=document.getElementById('request-output');output.value=text;output.classList.add('visible');document.getElementById('form-status').textContent=t('Request prepared locally. Nothing has been sent. Download the text and share it through your verified sales contact.','تم تجهيز الطلب محليًا. لم يُرسل شيء. نزّل النص وشاركه عبر جهة المبيعات المعتمدة لديك.');document.getElementById('request-actions').innerHTML=`<button type="button" class="btn btn-primary" id="download-request">${t('Download request (.txt)','تنزيل الطلب (.txt)')}${icon('download')}</button>`;document.getElementById('download-request').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='STAYROMAX-request.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};});
+document.addEventListener('change',e=>{if(e.target.closest('#request-form[data-kind=quote]')&&e.target.name)quoteDraft[e.target.name]=e.target.value;if(e.target.matches('[data-config]')){if(!e.target.reportValidity())return;config[e.target.dataset.config]=e.target.value;sync()}if(e.target.matches('[data-cart-quantity]')){if(!e.target.reportValidity())return;cart[Number(e.target.dataset.cartQuantity)].quantity=clean({quantity:e.target.value}).quantity;persistCart()}if(e.target.id==='product-filter'){if(e.target.value!=='all'){config.finish=e.target.value;sync()}}});
+document.addEventListener('input',e=>{if(e.target.closest('#request-form[data-kind=quote]')&&e.target.name)quoteDraft[e.target.name]=e.target.value;if(e.target.id==='product-search'){const match=/xps|stayromax|insulation|ستايروماكس|عزل/.test(e.target.value.toLowerCase())||!e.target.value.trim();document.getElementById('product-result').hidden=!match;document.getElementById('no-products').hidden=match;}});
+document.addEventListener('submit',e=>{if(e.target.id!=='request-form')return;e.preventDefault();if(e.target.dataset.kind==='quote'){submitQuote(e.target);return;}if(!e.target.reportValidity())return;const d=new FormData(e.target);const text=[t('STAYROMAX — Request draft (not sent)','ستايروماكس — مسودة طلب (لم تُرسل)'),`${t('Name','الاسم')}: ${d.get('name')}`,`${t('Email','البريد')}: ${d.get('email')}`,`${t('Company','الشركة')}: ${d.get('company')}`,`${t('Phone','الهاتف')}: ${d.get('phone')}`,'',...cart.map((c,i)=>`${i+1}. STAYROMAX XPS — ${configLabel(c)} — ${c.quantity} ${t('boards','لوحًا')} — ${(c.quantity*.75).toFixed(2)} m²`),'',String(d.get('message')),'',nominalNote()].join('\n');const output=document.getElementById('request-output');output.value=text;output.classList.add('visible');document.getElementById('form-status').textContent=t('Request prepared locally. Nothing has been sent. Download the text and share it through your verified sales contact.','تم تجهيز الطلب محليًا. لم يُرسل شيء. نزّل النص وشاركه عبر جهة المبيعات المعتمدة لديك.');document.getElementById('request-actions').innerHTML=`<button type="button" class="btn btn-primary" id="download-request">${t('Download request (.txt)','تنزيل الطلب (.txt)')}${icon('download')}</button>`;document.getElementById('download-request').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='STAYROMAX-request.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};});
 window.addEventListener('hashchange',()=>{setInspect(false);render();scrollTo({top:0,behavior:'instant'});document.getElementById('main')?.focus({preventScroll:true})});
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{paused=e.matches;dispatch('pause',paused);if(e.matches&&window.stayromaxLenis){window.stayromaxLenis.destroy();window.stayromaxLenis=null}document.getElementById('motion-control').textContent=paused?t('Resume motion','استئناف الحركة'):t('Pause motion','إيقاف الحركة')});
+styleOnce('quote-form-styles',quoteCss);
 render();
-window.StayromaxApp={getConfig:()=>({...config}),getLanguage:()=>lang};
+window.StayromaxApp={getConfig:()=>({...config}),getLanguage:()=>lang,getQuotes:()=>read('stayromax_quotes',[])};
 })();
