@@ -1,159 +1,342 @@
 /**
- * STAYROMAX Shared Types
- * Source of truth for all type definitions across packages.
+ * STAYROMAX XPS — Shared TypeScript Types
+ * Single source of truth for all type definitions.
  * Append-only — never remove or change existing types without coordination.
+ * Owned by Codex agent.
  */
 
-// Branded types for type safety
+// ============================================
+// BRANDED TYPES (Type Safety)
+// ============================================
+
 type Brand<T, B> = T & { __brand: B };
 type ProductId = Brand<string, 'ProductId'>;
-type OrderId = Brand<string, 'OrderId'>;
-type UserId = Brand<string, 'UserId'>;
+type VariantId = Brand<string, 'VariantId'>;
 type CartId = Brand<string, 'CartId'>;
+type QuoteId = Brand<string, 'QuoteId'>;
+type UserId = Brand<string, 'UserId'>;
 
-// Product
+// ============================================
+// PRODUCT CATALOG
+// ============================================
+
+export type ProductCategory =
+  | 'xps-boards'
+  | 'hordi'
+  | 'geofoam'
+  | 'eifs'
+  | 'eps-insulation'
+  | 'eps-packaging'
+  | 'epp'
+  | 'ice-boxes'
+  | 'shapes'
+  | 'sheets'
+  | 'veg-boxes'
+  | 'industrial';
+
+export type ProductGrade =
+  | 'XPS-300' | 'XPS-500' | 'XPS-700'
+  | 'HORDI-STD'
+  | 'GEOFOAM-LW'
+  | 'EIFS-PREMIUM';
+
+export type EdgeProfile = 'shiplap' | 'straight' | 'tongue-groove';
+export type SurfaceFinish = 'smooth' | 'rough';
+export type QuantityUnit = 'boards' | 'sqm';
+
 export interface ProductSpecs {
-  height: string;
-  firmness: 'soft' | 'medium' | 'medium-firm' | 'firm';
-  layers: number;
-  certifications: string[];
-  materials: string[];
-  weight?: string;
+  thermalConductivity: { value: number; unit: 'W/m·K'; standard: string };
+  compressiveStrength: { value: number; unit: 'kPa'; standard: string };
+  waterAbsorption: { value: number; unit: '%'; standard: string };
+  vaporDiffusion: { value: number; unit: 'μ'; standard: string };
+  fireRating: { value: string; standard: string };
+  temperatureRange: { min: number; max: number; unit: '°C' };
+  dimensions: {
+    length: number;
+    width: number;
+    thicknesses: number[];
+    unit: 'mm';
+  };
 }
 
 export interface Product {
   id: ProductId;
-  name: string;
   slug: string;
-  description: string;
-  price: number;
-  currency: 'SAR';
-  images: string[];
-  specs: ProductSpecs;
-  inStock: boolean;
-  trialDays: number;
-  warrantyYears: number;
-  category: 'mattress' | 'pillow' | 'protector' | 'sheets' | 'accessories';
-  variants: ProductVariant[];
+  category: ProductCategory;
+  name: { en: string; ar: string };
+  shortDescription: { en: string; ar: string };
+  longDescription: { en: string; ar: string };
+  heroImage: string;
+  gallery: string[];
+  grades: ProductGrade[];
+  thicknesses: number[];
+  edgeProfiles: EdgeProfile[];
+  surfaceFinishes: SurfaceFinish[];
+  dimensions: { length: number; width: number };
+  specifications: ProductSpecs;
+  applications: string[];
+  certifications: string[];
+  documents: DocumentRef[];
+  isActive: boolean;
+  sortOrder: number;
 }
 
-export interface ProductVariant {
+export interface DocumentRef {
   id: string;
-  name: string;
-  sku: string;
-  price: number;
-  inStock: boolean;
-  attributes: Record<string, string>; // e.g., { size: 'king', firmness: 'medium-firm' }
+  type: 'msds' | 'tds' | 'catalogue' | 'manual' | 'certificate';
+  title: { en: string; ar: string };
+  url: string;
+  language: 'en' | 'ar' | 'both';
 }
 
-// Cart
-export interface CartItem {
+// ============================================
+// PRODUCT CONFIGURATOR
+// ============================================
+
+export interface ProductConfig {
   productId: ProductId;
-  variantId: string;
+  grade: ProductGrade;
+  thickness: number;
+  edgeProfile: EdgeProfile;
+  surfaceFinish: SurfaceFinish;
+  dimensions: { length: number; width: number };
   quantity: number;
-  price: number; // snapshot at add time
+  unit: QuantityUnit;
 }
 
-export interface Cart {
-  id: CartId;
-  items: CartItem[];
-  subtotal: number;
-  shipping: number;
-  tax: number;
-  total: number;
-  updatedAt: string;
-}
-
-// Shipping
-export interface ShippingAddress {
-  firstName: string;
-  lastName: string;
-  phone: string;
-  address: string;
-  city: string;
-  postalCode: string;
-  country: 'SA'; // Saudi Arabia only for MVP
-}
-
-// Orders
-export type OrderStatus = 'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'returned';
-
-export interface OrderItem {
-  productId: ProductId;
-  variantId: string;
-  quantity: number;
-  price: number;
-  productName: string;
-  variantName: string;
-}
-
-export interface Order {
-  id: OrderId;
-  userId?: UserId;
-  guestEmail?: string;
-  status: OrderStatus;
-  items: OrderItem[];
-  shipping: ShippingAddress;
-  subtotal: number;
-  shippingCost: number;
-  tax: number;
-  total: number;
-  paymentMethod: 'mada' | 'visa' | 'mastercard' | 'apple_pay' | 'tabby';
-  paymentId?: string;
-  trackingNumber?: string;
-  trackingUrl?: string;
-  createdAt: string;
-  updatedAt: string;
-  shippedAt?: string;
-  deliveredAt?: string;
-}
-
-// User
-export interface User {
-  id: UserId;
-  email: string;
-  name: string;
-  phone?: string;
-  addresses: ShippingAddress[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-// API Response wrappers
-export interface ApiResponse<T> {
-  data: T;
-  meta?: Record<string, unknown>;
-}
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
+export interface ConfigChangeEvent extends Event {
+  detail: {
+    config: ProductConfig;
+    source: 'ui' | '3d';
   };
 }
+
+// ============================================
+// SHOPPING CART
+// ============================================
+
+export interface CartItem {
+  id: string;
+  productId: ProductId;
+  productName: { en: string; ar: string };
+  variantId: VariantId;
+  variantName: { en: string; ar: string };
+  quantity: number;
+  unitPrice?: number;
+  currency: 'SAR';
+  addedAt: string;
+}
+
+export interface CartState {
+  items: CartItem[];
+  updatedAt: string;
+  version: number;
+}
+
+// ============================================
+// QUOTE REQUEST
+// ============================================
+
+export type UserRole =
+  | 'contractor'
+  | 'consultant'
+  | 'developer'
+  | 'owner'
+  | 'architect'
+  | 'other';
+
+export interface QuoteRequest {
+  role: UserRole;
+  name: string;
+  company?: string;
+  phone: string;
+  email: string;
+  product: ProductId;
+  city?: string;
+  quantity?: string;
+  message?: string;
+  lang: 'en' | 'ar';
+  timestamp: string;
+  userAgent: string;
+  referrer: string;
+}
+
+export interface StoredQuote extends QuoteRequest {
+  id: QuoteId;
+  whatsappText: string;
+}
+
+// ============================================
+// LOCALIZATION
+// ============================================
+
+export type Locale = 'en' | 'ar';
+export type Direction = 'ltr' | 'rtl';
+
+export interface LocaleContent {
+  lang: Locale;
+  dir: Direction;
+
+  nav: {
+    products: string;
+    solutions: string;
+    export: string;
+    projects: string;
+    downloads: string;
+    about: string;
+    contact: string;
+  };
+
+  hero: {
+    eyebrow: string;
+    headline: string;
+    description: string;
+    ctaPrimary: string;
+    ctaSecondary: string;
+    ctaMeeting: string;
+  };
+
+  sections: Record<string, {
+    headline: string;
+    description?: string;
+    cta?: string;
+  }>;
+
+  forms: {
+    quote: {
+      title: string;
+      description: string;
+      roleLabel: string;
+      roles: Record<UserRole, string>;
+      nameLabel: string;
+      companyLabel: string;
+      phoneLabel: string;
+      emailLabel: string;
+      productLabel: string;
+      cityLabel: string;
+      qtyLabel: string;
+      messageLabel: string;
+      privacyText: string;
+      submitLabel: string;
+      successMessage: string;
+    };
+  };
+
+  products: Record<ProductId, {
+    name: string;
+    shortDesc: string;
+    longDesc: string;
+    specs: Record<string, string>;
+    applications: string[];
+    documents: DocumentRef[];
+  }>;
+
+  ui: {
+    loading: string;
+    error: string;
+    retry: string;
+    close: string;
+    next: string;
+    previous: string;
+    viewAll: string;
+    learnMore: string;
+    download: string;
+    whatsapp: string;
+    language: { en: 'English'; ar: 'العربية' };
+  };
+}
+
+// ============================================
+// 3D SCENE & ANIMATION
+// ============================================
+
+export interface BoardKeyframe {
+  p: [number, number, number];
+  r: [number, number, number];
+  s: number | [number, number, number];
+  c: string;
+}
+
+export interface ChapterKeyframe {
+  g: {
+    x: number;
+    y: number;
+    s: number;
+    rx: number;
+    ry: number;
+  };
+  b: BoardKeyframe[];
+}
+
+export interface SceneConfig {
+  camera: { fov: number; near: number; far: number; position: [number, number, number] };
+  renderer: {
+    antialias: boolean;
+    alpha: boolean;
+    preserveDrawingBuffer: boolean;
+    powerPreference: 'high-performance' | 'low-power' | 'default';
+    maxDpr: number;
+  };
+  animation: {
+    lerpFactor: number;
+    idleRotationSpeed: number;
+    idleRotationAmplitude: number;
+    reducedMotionLerp: number;
+  };
+  performance: {
+    offscreenSuspend: boolean;
+    contextLossRecovery: boolean;
+  };
+}
+
+// ============================================
+// ANALYTICS
+// ============================================
+
+export interface AnalyticsEvent {
+  event: string;
+  params: Record<string, unknown>;
+  timestamp: string;
+  sessionId: string;
+  userId?: string;
+}
+
+export type AnalyticsEventName =
+  | 'nav_click'
+  | 'model_rotate'
+  | 'model_inspect'
+  | 'chapter_complete'
+  | 'config_change'
+  | 'config_add_to_cart'
+  | 'config_request_quote'
+  | 'quote_submit'
+  | 'contact_submit'
+  | 'cart_add'
+  | 'cart_update'
+  | 'cart_remove'
+  | 'document_download'
+  | 'language_switch'
+  | 'webgl_error'
+  | 'model_load_time';
+
+// ============================================
+// ERROR CODES (Future Backend)
+// ============================================
+
+export type ApiErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'RATE_LIMITED'
+  | 'INTERNAL_ERROR'
+  | 'SERVICE_UNAVAILABLE';
 
 export interface ApiError {
   error: {
-    code: string;
+    code: ApiErrorCode;
     message: string;
     details?: Array<{ field: string; message: string }>;
   };
-}
-
-// Webhook events
-export type WebhookEventType =
-  | 'order.created'
-  | 'order.paid'
-  | 'order.shipped'
-  | 'order.delivered'
-  | 'warranty.registered';
-
-export interface WebhookEvent<T = unknown> {
-  id: string;
-  type: WebhookEventType;
-  payload: T;
-  createdAt: string;
 }

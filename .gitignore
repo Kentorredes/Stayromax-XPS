@@ -3,7 +3,7 @@ node_modules/
 .pnp
 .pnp.js
 
-# Build outputs
+# Build outputs (not used for static site)
 dist/
 build/
 .next/
@@ -39,13 +39,14 @@ pnpm-debug.log*
 coverage/
 .nyc_output/
 
-# Turbo
-.turbo/
-
-# Prisma
-packages/data/prisma/migrations/.migration_lock.toml
-
 # Misc
 *.pem
 .vercel
 .netlify
+
+# Asset optimization outputs
+public/assets/optimized/
+public/assets/*.webp.bak
+
+# TypeScript cache
+*.tsbuildinfo

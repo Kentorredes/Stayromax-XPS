@@ -1,0 +1,27 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "selector-class-pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$",
+    "custom-property-pattern": "^(?:color|font|spacing|radius|shadow|transition|motion|z|bp|glass|wa)-[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+    "color-hex-case": "lower",
+    "color-hex-length": "short",
+    "unit-case": "lower",
+    "value-keyword-case": "lower",
+    "function-name-case": "lower",
+    "selector-pseudo-class-case": "lower",
+    "selector-pseudo-element-case": "lower",
+    "at-rule-name-case": "lower",
+    "media-feature-name-case": "lower",
+    "no-invalid-double-slash-comments": true,
+    "no-duplicate-selectors": true,
+    "no-empty-source": true,
+    "declaration-block-no-duplicate-properties": true,
+    "font-family-name-quotes": "always-where-recommended",
+    "font-weight-notation": "numeric",
+    "length-zero-no-unit": true,
+    "number-leading-zero": "always",
+    "number-no-trailing-zeros": true,
+    "color-no-invalid-hex": true
+  },
+  "ignoreFiles": ["public/assets/**/*.css"]
+}

@@ -1,35 +1,28 @@
 {
-  "name": "stayromax",
-  "version": "0.0.0",
+  "name": "stayromax-xps",
+  "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "packages/*"
-  ],
+  "description": "STAYROMAX XPS — Static bilingual website with Three.js 3D product visualization",
   "scripts": {
-    "dev": "pnpm --filter @stayromax/app dev",
-    "build": "pnpm -r build",
-    "build:all": "pnpm -r build",
-    "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "test:watch": "pnpm -r test:watch",
-    "db:generate": "pnpm --filter @stayromax/data db:generate",
-    "db:push": "pnpm --filter @stayromax/data db:push",
-    "db:migrate": "pnpm --filter @stayromax/data db:migrate",
-    "db:studio": "pnpm --filter @stayromax/data db:studio",
-    "db:seed": "pnpm --filter @stayromax/data db:seed",
-    "clean": "pnpm -r exec rm -rf node_modules dist .turbo && rm -rf node_modules",
-    "install:all": "pnpm install"
+    "dev": "npx serve public -l 3000",
+    "build": "echo 'Static site - no build step'",
+    "preview": "npx serve public -l 3000",
+    "lint": "npm run lint:css && npm run lint:js",
+    "lint:css": "npx stylelint public/**/*.css packages/ui/**/*.css",
+    "lint:js": "npx eslint public/**/*.js",
+    "format": "npx prettier --write public/**/*.{html,css,js,json} packages/**/*.{css,ts,json}",
+    "validate": "npx htmlhint public/**/*.html",
+    "clean": "rm -rf public/assets/optimized"
   },
   "devDependencies": {
-    "turbo": "^1.11.0",
-    "typescript": "^5.0.0",
-    "eslint": "^8.50.0",
-    "prettier": "^3.0.0"
+    "serve": "^14.2.0",
+    "stylelint": "^16.0.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.0",
+    "htmlhint": "^1.1.0"
   },
   "engines": {
-    "node": ">=20.0.0",
-    "pnpm": ">=8.0.0"
+    "node": ">=18.0.0"
   },
-  "packageManager": "pnpm@8.15.0"
+  "packageManager": "npm@10.0.0"
 }
