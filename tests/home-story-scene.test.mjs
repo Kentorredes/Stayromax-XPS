@@ -45,3 +45,9 @@ test('story render loop pauses outside the story and tracks reduced-motion chang
   assert.match(scene, /cancelAnimationFrame\(rafId\)/);
   assert.match(scene, /addEventListener\("scroll",\s*syncLoop/);
 });
+
+test('story poses are anchored to chapters and WebGL readiness is reported', () => {
+  assert.match(scene, /const anchors = chapters\.map/, 'poses use chapter anchors');
+  assert.match(scene, /document\.body\.dataset\.webgl = "ready"/, 'ready state is published after the first render');
+  assert.match(scene, /setTimeout\(resize, 120\)/, 'resize work is debounced');
+});
