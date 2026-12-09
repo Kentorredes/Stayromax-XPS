@@ -1,0 +1,19 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "public/cart.html",
+          "public/projects.html",
+          "public/resources.html"
+        ],
+        "createdAt": "2026-12-09T05:32:56.790Z",
+        "reason": "Agent: flagged h3 elements expose heading level 2 via ARIA to preserve the existing h3 visual styling"
+      }
+    ]
+  }
+}
