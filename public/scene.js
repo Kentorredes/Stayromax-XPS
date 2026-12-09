@@ -173,10 +173,7 @@ function loadBoardAsset() {
       } finally {
         draco.dispose();
       }
-    })().catch(error => {
-      boardTemplatePromise = null;
-      throw error;
-    });
+    })();
   }
   return boardTemplatePromise;
 }
@@ -457,7 +454,11 @@ function initialize() {
     });
   } catch (error) {
     diagnostics.state = 'failed'; document.body.dataset.webgl = 'failed'; canvas.dataset.state = 'failed';
-    console.warn('STAYROMAX: 3D unavailable; product-image fallback is active.', error.message);
+    const sceneMessage = document.getElementById('scene-message');
+    if (sceneMessage) sceneMessage.textContent = document.documentElement.lang === 'ar'
+      ? 'تعذر عرض المشهد ثلاثي الأبعاد. ما زال بإمكانك استخدام محتوى الصفحة.'
+      : '3D view unavailable. You can still use the page content.';
+    console.warn('STAYROMAX: 3D unavailable; page content remains available.', error.message);
   }
 }
 
