@@ -1,0 +1,115 @@
+{
+  ".eslintrc.json": {
+    "mtime": 1796726583.4493895,
+    "seen": 1796795269.21334,
+    "ast_hash": "00c4d4b6b33a967ff517d1ae99e85ff5",
+    "semantic_hash": "00c4d4b6b33a967ff517d1ae99e85ff5"
+  },
+  ".github/workflows/deploy.yml": {
+    "mtime": 1796726542.8656187,
+    "seen": 1796795269.21352,
+    "ast_hash": "15c59a37d695f5a2b6366dc04d93512b",
+    "semantic_hash": "15c59a37d695f5a2b6366dc04d93512b"
+  },
+  ".github/workflows/lint-validate.yml": {
+    "mtime": 1796726532.9702652,
+    "seen": 1796795269.2136621,
+    "ast_hash": "feecb70829824fbdfc2a3d7a03c25d84",
+    "semantic_hash": "feecb70829824fbdfc2a3d7a03c25d84"
+  },
+  ".stylelintrc.json": {
+    "mtime": 1796726568.2029495,
+    "seen": 1796795269.213793,
+    "ast_hash": "2dcd631b81c8b1abe30607ddba27c9f5",
+    "semantic_hash": "2dcd631b81c8b1abe30607ddba27c9f5"
+  },
+  "package.json": {
+    "mtime": 1796726559.4878519,
+    "seen": 1796795269.2139134,
+    "ast_hash": "61fa27e5d4708d1d41ac42c989f3dcb3",
+    "semantic_hash": "61fa27e5d4708d1d41ac42c989f3dcb3"
+  },
+  "packages/shared/types.ts": {
+    "mtime": 1796726523.7218544,
+    "seen": 1796795269.2140303,
+    "ast_hash": "246645172fad5b594d85bcb47f9a0e3b",
+    "semantic_hash": "246645172fad5b594d85bcb47f9a0e3b"
+  },
+  "packages/ui/design-tokens.css": {
+    "mtime": 1796726158.348025,
+    "seen": 1796795269.2141507,
+    "ast_hash": "7ad18c94df97e3850359c1164582bd71",
+    "semantic_hash": "7ad18c94df97e3850359c1164582bd71",
+    "ast_empty": true
+  },
+  "public/Old/.openai/hosting.json": {
+    "mtime": 1796726083.5971892,
+    "seen": 1796795269.2141535,
+    "ast_hash": "1439f382326ee7f08efe851fabb9f9b2",
+    "semantic_hash": "1439f382326ee7f08efe851fabb9f9b2",
+    "ast_empty": true
+  },
+  "public/Old/Models/create_board_template.py": {
+    "mtime": 1796726083.9655054,
+    "seen": 1796795269.2141554,
+    "ast_hash": "5c33cd52970de9a7fee49133f0430cb1",
+    "semantic_hash": "5c33cd52970de9a7fee49133f0430cb1"
+  },
+  "public/Old/scene-start.js": {
+    "mtime": 1796726083.9180422,
+    "seen": 1796795269.2142804,
+    "ast_hash": "3dc7e0e9c909f31b634cbdf06755ea9c",
+    "semantic_hash": "3dc7e0e9c909f31b634cbdf06755ea9c"
+  },
+  "public/Old/scene.js": {
+    "mtime": 1796726084.5089574,
+    "seen": 1796795269.214407,
+    "ast_hash": "1075b752da5eb6ff093d973a69529630",
+    "semantic_hash": "1075b752da5eb6ff093d973a69529630"
+  },
+  "public/Old/site.css": {
+    "mtime": 1796726083.6315274,
+    "seen": 1796795269.2145243,
+    "ast_hash": "161cca68b8b10c1c10205f57bd417ceb",
+    "semantic_hash": "161cca68b8b10c1c10205f57bd417ceb",
+    "ast_empty": true
+  },
+  "public/Old/site.js": {
+    "mtime": 1796726083.7463593,
+    "seen": 1796795269.2145267,
+    "ast_hash": "2d0c235a0428d74c18c4eb17566f385b",
+    "semantic_hash": "2d0c235a0428d74c18c4eb17566f385b"
+  },
+  "public/assets/fonts/fonts.css": {
+    "mtime": 1796726086.8967638,
+    "seen": 1796795269.2146409,
+    "ast_hash": "faf590f5a589f3327ef08f4eba60e3b6",
+    "semantic_hash": "faf590f5a589f3327ef08f4eba60e3b6",
+    "ast_empty": true
+  },
+  "public/scene-start.js": {
+    "mtime": 1796726085.5056748,
+    "seen": 1796795269.2146432,
+    "ast_hash": "294fbb8aaaa0280f5c4a46d89050de10",
+    "semantic_hash": "294fbb8aaaa0280f5c4a46d89050de10"
+  },
+  "public/scene.js": {
+    "mtime": 1796726085.5276084,
+    "seen": 1796795269.2147555,
+    "ast_hash": "8d30f1a437f75721abe779b2b5aab478",
+    "semantic_hash": "8d30f1a437f75721abe779b2b5aab478"
+  },
+  "public/site.css": {
+    "mtime": 1796726085.5667603,
+    "seen": 1796795269.214867,
+    "ast_hash": "503c1cbefcb1dfff7feb0a709710f6c6",
+    "semantic_hash": "503c1cbefcb1dfff7feb0a709710f6c6",
+    "ast_empty": true
+  },
+  "public/site.js": {
+    "mtime": 1796726085.5840924,
+    "seen": 1796795269.2148695,
+    "ast_hash": "7e0a55c872f37078383220e9dadc1b8c",
+    "semantic_hash": "7e0a55c872f37078383220e9dadc1b8c"
+  }
+}

@@ -15,7 +15,7 @@
     "length-zero-no-unit": true,
     "color-no-invalid-hex": true
   },
-  "ignoreFiles": ["public/assets/**/*.css", "public/Old/**/*.css"],
+  "ignoreFiles": ["public/assets/**/*.css"],
   "overrides": [
     {
       "files": ["public/site.css", "packages/ui/design-tokens.css"],
