@@ -363,7 +363,7 @@ function updateGlobe(w, t) {
   }
   const m = mobile(),
     side = lang === "ar" ? -1 : 1;
-  globe.position.set(m ? 0 : 2.35 * side, m ? 2.05 : 0.05, 0);
+  globe.position.set(m ? 0 : 2.35 * side, m ? -1.8 : 0.05, 0);
   globe.scale.setScalar((m ? 0.9 : 1.72) * ease(Math.min(1, w * 1.15)));
   globe.rotation.set(0.42, 0, 0);
   spin.rotation.set(0, -0.8 + (reduce ? 0 : Math.sin(t * 0.16) * 0.26), 0);
@@ -684,7 +684,8 @@ function frame() {
     f = ease(k - i0),
     A = K[i0],
     B = K[i0 + 1];
-  const mobileLift = mobile() ? 1.15 : 0;
+  /* Phones reserve a stage below the copy, so keep the model in the lower band. */
+  const mobileLift = mobile() ? -0.4 : 0;
   root.position.set(
     lerp(A.g.x, B.g.x, f),
     lerp(A.g.y, B.g.y, f) + mobileLift,

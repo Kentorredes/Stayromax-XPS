@@ -83,3 +83,10 @@ body[data-route=product] .route-page{background:transparent}body[data-route=prod
   .story-chapter:not(.hero):not(.solid-section){display:block;min-height:0;padding-block:46px 36px}
   .story-chapter:not(.solid-section) .copy{width:100%;max-width:560px;margin-inline:auto}
 }
+
+/* Phone story: text first, then a clear stage for the 3D. */
+@media(max-width:760px){
+  .story-chapter:not(.hero):not(.solid-section){padding-bottom:max(340px,48svh)}
+  .story-chapter.hero{padding-bottom:max(280px,40svh)}
+  .factory-section{padding-bottom:max(340px,48svh)}
+}
