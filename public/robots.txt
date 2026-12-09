@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# Sitemap: add https://<production-domain>/sitemap.xml once the domain is known.
