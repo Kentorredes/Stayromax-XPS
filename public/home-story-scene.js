@@ -200,7 +200,11 @@ const onSurface = (mesh, p, lift = 1.003) => {
 };
 spin.add(
   new THREE.Mesh(
-    new THREE.SphereGeometry(0.995, 64, 48),
+    new THREE.SphereGeometry(
+      0.995,
+      mobile() ? 32 : 64,
+      mobile() ? 24 : 48,
+    ),
     new THREE.MeshStandardMaterial({
       color: "#e7f0f4",
       emissive: "#d5e7ef",
@@ -260,7 +264,7 @@ const accentMat = new THREE.MeshBasicMaterial({
 });
 spin.add(
   onSurface(
-    new THREE.Mesh(new THREE.CircleGeometry(0.03, 24), accentMat),
+    new THREE.Mesh(new THREE.CircleGeometry(0.03, mobile() ? 12 : 24), accentMat),
     DAMMAM,
     1.004,
   ),
@@ -272,7 +276,10 @@ const pulseMat = new THREE.MeshBasicMaterial({
   depthWrite: false,
 });
 const pulse = onSurface(
-  new THREE.Mesh(new THREE.RingGeometry(0.034, 0.042, 40), pulseMat),
+  new THREE.Mesh(
+    new THREE.RingGeometry(0.034, 0.042, mobile() ? 20 : 40),
+    pulseMat,
+  ),
   DAMMAM,
   1.005,
 );
@@ -335,7 +342,7 @@ const arcs = DEST.map(([la, lo], i) => {
     accentMat,
   );
   const end = onSurface(
-    new THREE.Mesh(new THREE.CircleGeometry(0.014, 16), accentMat),
+    new THREE.Mesh(new THREE.CircleGeometry(0.014, mobile() ? 8 : 16), accentMat),
     b,
     1.004,
   );
