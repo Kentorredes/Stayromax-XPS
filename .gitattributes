@@ -1,0 +1,20 @@
+# Normalize line endings: LF in the repository and in the working tree.
+# CI runs on Linux; CRLF in the index produces phantom whole-file diffs
+# between Windows and Linux agents and inflates review diffs.
+* text=auto eol=lf
+
+# Binary assets: never convert or diff as text.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.avif  binary
+*.gif   binary
+*.ico   binary
+*.glb   binary
+*.gltf  binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.mp4   binary
+*.zip   binary
