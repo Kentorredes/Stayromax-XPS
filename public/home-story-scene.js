@@ -589,7 +589,12 @@ function resize() {
   camera.updateProjectionMatrix();
   K = keyframes();
 }
-addEventListener("resize", resize);
+/* Rebuilding every keyframe on each resize event is wasteful; wait for it to settle. */
+let resizeTimer = 0;
+addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(resize, 120);
+});
 resize();
 let rafId = 0;
 function sceneShouldRun() {
@@ -628,31 +633,52 @@ function frame() {
   bar.style.width = (pageMax > 0 ? (scrollY / pageMax) * 100 : 0) + "%";
   hint.style.opacity = p < 0.02 ? 1 : 0;
   hdr?.classList.toggle("solid", localY > storyMax - 40);
+  /* Anchor each pose to the scroll offset where that chapter's midpoint sits at
+     the viewport centre (clamped to the page ends). Poses therefore belong to
+     chapters, and uneven chapter heights no longer stretch or squash them. */
+  const halfView = innerHeight / 2;
+  const anchors = chapters.map((el) =>
+    Math.max(
+      0,
+      Math.min(storyMax, el.offsetTop + el.offsetHeight / 2 - halfView),
+    ),
+  );
   let chapterIndex = 0;
   while (
-    chapterIndex < chapters.length - 1 &&
-    localY >= chapters[chapterIndex + 1].offsetTop
+    chapterIndex < anchors.length - 1 &&
+    localY >= anchors[chapterIndex + 1]
   )
     chapterIndex++;
   activeChapter = chapterIndex;
-  const chapterStart = chapters[chapterIndex]?.offsetTop ?? 0;
-  const chapterEnd = chapters[chapterIndex + 1]?.offsetTop ?? storyMax;
+  const anchorStart = anchors[chapterIndex] ?? 0;
+  const anchorEnd = anchors[chapterIndex + 1] ?? storyMax;
   const chapterProgress =
-    chapterEnd > chapterStart
+    anchorEnd > anchorStart
       ? Math.max(
           0,
-          Math.min(1, (localY - chapterStart) / (chapterEnd - chapterStart)),
+          Math.min(1, (localY - anchorStart) / (anchorEnd - anchorStart)),
         )
       : 0;
-  const chapterPose = chapterPoses[chapterIndex] ?? 5;
-  const nextPose = chapterPoses[chapterIndex + 1] ?? 5;
+  /* Continuous chapter position (e.g. 4.6 = 60% between chapters 4 and 5). */
+  const chapterPos = Math.max(
+    0,
+    Math.min(chapters.length - 1, chapterIndex + chapterProgress),
+  );
+  const poseIndex = Math.max(
+    0,
+    Math.min(chapterPoses.length - 2, Math.floor(chapterPos)),
+  );
+  const target = lerp(
+    chapterPoses[poseIndex],
+    chapterPoses[poseIndex + 1],
+    chapterPos - poseIndex,
+  );
   chapters.forEach((chapter, index) => {
     if (chapter.matches(".factory-section")) {
       chapter.style.backgroundColor =
         activeChapter === index ? "transparent" : "";
     }
   });
-  const target = lerp(chapterPose, nextPose, chapterProgress);
   if (!paused) k += (target - k) * (reduce ? 1 : 0.07);
   const i0 = Math.min(K.length - 2, Math.floor(k)),
     f = ease(k - i0),
@@ -724,6 +750,7 @@ function frame() {
   if (!canvas.classList.contains("ready")) {
     canvas.classList.add("ready");
     canvas.style.opacity = "1";
+    document.body.dataset.webgl = "ready";
     const loader = document.getElementById("scene-loader");
     if (loader) {
       loader.style.opacity = "0";
