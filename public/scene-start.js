@@ -12,5 +12,5 @@ document.addEventListener('stayromax:route', installMobileBoardSlots);
 installMobileBoardSlots();
 
 document.addEventListener('stayromax:scene-ready',()=>{window.StayromaxScene.setConfig(window.StayromaxApp.getConfig());});
-import('./scene.js').catch(error=>{document.body.dataset.webgl='failed';document.getElementById('scene-message').textContent=document.documentElement.lang==='ar'?'عرض صورة المنتج — العرض ثلاثي الأبعاد غير متاح.':'Product image view — 3D unavailable.';console.warn('STAYROMAX scene fallback:',error.message);});
+import('./scene.js').catch(error=>{document.body.dataset.webgl='failed';const message=document.getElementById('scene-message');if(message)message.textContent=document.documentElement.lang==='ar'?'تعذر عرض المشهد ثلاثي الأبعاد. ما زال بإمكانك استخدام محتوى الصفحة.':'3D view unavailable. You can still use the page content.';console.warn('STAYROMAX scene unavailable:',error.message);});
 if(matchMedia('(pointer: fine) and (min-width: 851px) and (prefers-reduced-motion: no-preference)').matches){import('https://unpkg.com/lenis@1.3.23/dist/lenis.mjs').then(({default:Lenis})=>{window.stayromaxLenis=new Lenis({duration:1.15,smoothWheel:true,touchMultiplier:1.5});function smoothFrame(t){window.stayromaxLenis?.raf(t);requestAnimationFrame(smoothFrame)}requestAnimationFrame(smoothFrame);}).catch(()=>{});}
