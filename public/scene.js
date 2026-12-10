@@ -233,26 +233,40 @@ function createGlobe() {
   };
   spin.add(new THREE.Mesh(
     new THREE.SphereGeometry(.995, mobile() ? 32 : 64, mobile() ? 24 : 48),
-    new THREE.MeshStandardMaterial({ color: '#14252d', emissive: '#0d3442', emissiveIntensity: .5, roughness: .85, metalness: .15 })
+    new THREE.MeshStandardMaterial({ color: '#a8e4f0', emissive: '#8fd8e8', emissiveIntensity: .35, roughness: .85, metalness: .05 })
   ));
   {
-    const raw = Uint8Array.from(atob(LAND_SOURCE), c => c.charCodeAt(0)), dv = new DataView(raw.buffer), stride = mobile() ? 2 : 1;
-    const n = Math.ceil(raw.length / 4 / stride);
+    /* Every point: this is a one-off rasterisation, so the cost is at load, not per frame. */
+    const raw = Uint8Array.from(atob(LAND_SOURCE), c => c.charCodeAt(0)), dv = new DataView(raw.buffer);
+    const n = Math.ceil(raw.length / 4);
     /* Solid land: rasterise the same coordinates into one equirectangular texture. */
     const landCanvas = document.createElement('canvas');
     landCanvas.width = 1024; landCanvas.height = 512;
     const ctx = landCanvas.getContext('2d');
-    ctx.fillStyle = '#a8e4f0';
+    const W = landCanvas.width, H = landCanvas.height;
+    const radius = mobile() ? 4 : 5;
+    const points = [];
     for (let i = 0; i < n; i++) {
-      const sourceIndex = i * stride * 4;
+      const sourceIndex = i * 4;
       const p = toVec(dv.getInt16(sourceIndex, true) / 100, dv.getInt16(sourceIndex + 2, true) / 100);
       const phi = Math.atan2(p.z, -p.x);
       const u = (phi < 0 ? phi + Math.PI * 2 : phi) / (Math.PI * 2);
       const v = Math.acos(clamp(p.y, -1, 1)) / Math.PI;
-      ctx.beginPath();
-      ctx.arc(u * landCanvas.width, v * landCanvas.height, mobile() ? 3 : 4, 0, Math.PI * 2);
-      ctx.fill();
+      points.push([u * W, v * H]);
     }
+    const draw = (r, color) => {
+      ctx.fillStyle = color;
+      for (const [x, y] of points) {
+        for (const offset of [0, x < r ? W : x > W - r ? -W : 0]) {
+          ctx.beginPath();
+          ctx.arc(x + offset, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+    /* A soft halo first, then the solid coast, so land reads as one mass. */
+    draw(radius + 1.5, 'rgba(244,247,248,.35)');
+    draw(radius, '#f4f7f8');
     const landTexture = new THREE.CanvasTexture(landCanvas);
     landTexture.encoding = THREE.sRGBEncoding;
     textures.push(landTexture);
