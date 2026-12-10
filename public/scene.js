@@ -233,14 +233,14 @@ function createGlobe() {
   };
   spin.add(new THREE.Mesh(
     new THREE.SphereGeometry(.995, mobile() ? 32 : 64, mobile() ? 24 : 48),
-    new THREE.MeshStandardMaterial({ color: '#e7f0f4', emissive: '#d5e7ef', emissiveIntensity: .45, roughness: .95, metalness: 0 })
+    new THREE.MeshStandardMaterial({ color: '#14252d', emissive: '#0d3442', emissiveIntensity: .5, roughness: .85, metalness: .15 })
   ));
   {
     const raw = Uint8Array.from(atob(LAND_SOURCE), c => c.charCodeAt(0)), dv = new DataView(raw.buffer), stride = mobile() ? 2 : 1;
     const n = Math.ceil(raw.length / 4 / stride);
     const dots = new THREE.InstancedMesh(
       new THREE.CircleGeometry(.0066, mobile() ? 4 : 6),
-      new THREE.MeshBasicMaterial({ color: '#173f68', toneMapped: false }),
+      new THREE.MeshBasicMaterial({ color: '#a8e4f0', toneMapped: false }),
       n
     );
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
@@ -376,25 +376,11 @@ function houseFormation() {
   }
 }
 function globeFormation() {
-  const phi = (1 + Math.sqrt(5)) / 2;
-  /* Phones clip the 3D to the stage slot, so the shell has to be smaller there. */
-  const radius = mobile() ? .55 : 1.02;
-  const size = mobile() ? .2 : .32;
-  const directions = [
-    [0, 1, phi], [0, -1, phi], [0, 1, -phi], [0, -1, -phi],
-    [1, phi, 0], [-1, phi, 0], [1, -phi, 0], [-1, -phi, 0],
-    [phi, 0, 1], [phi, 0, -1], [-phi, 0, 1], [-phi, 0, -1]
-  ].map(([x, y, z]) => new THREE.Vector3(x, y, z).normalize());
-  const zAxis = new THREE.Vector3(0, 0, 1);
-  const localQuaternion = new THREE.Quaternion();
-  FORMATIONS.globe = directions.map((direction) => {
-    localQuaternion.setFromUnitVectors(zAxis, direction);
-    return {
-      p: [direction.x * radius, direction.y * radius, direction.z * radius],
-      q: [localQuaternion.x, localQuaternion.y, localQuaternion.z, localQuaternion.w],
-      s: [size, size, .04]
-    };
-  });
+  /* The globe is its own object: the panels tuck away instead of forming ribs. */
+  FORMATIONS.globe = [];
+  while (FORMATIONS.globe.length < PANEL_COUNT) {
+    FORMATIONS.globe.push({ p: [0, 0, 0], q: [0, 0, 0, 1], s: [.001, .001, .001] });
+  }
 }
 function applyFormations(boardW, houseW, globeW) {
   if (!panels.length) return;
