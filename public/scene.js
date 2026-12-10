@@ -331,7 +331,7 @@ function updateGlobe(w, t) {
   const m = mobile(), rtl = document.documentElement.dir === 'rtl', side = rtl ? -1 : 1;
   const reduce = motionQuery.matches;
   globe.position.set(m ? 0 : 2.35 * side, m ? current.y : .05, 0);
-  globe.scale.setScalar((m ? .9 : 1.35) * smooth(Math.min(1, w * 1.15)));
+  globe.scale.setScalar((m ? .6 : 1.35) * smooth(Math.min(1, w * 1.15)));
   globe.rotation.set(.42, 0, 0);
   spin.rotation.set(0, -.8 + (reduce ? 0 : Math.sin(t * .16) * .26), 0);
   const ph = (t * .55) % 1;
