@@ -53,3 +53,12 @@ test('Manufacturing shows the globe, not the factory photo', () => {
   assert.match(runtimeSection, /From Dammam’s Second Industrial City to customers in 105 countries\./);
   assert.match(runtimeSection, /من المدينة الصناعية الثانية بالدمام إلى عملاء في 105 دول\./);
 });
+
+test('Applications copy matches the house, not a single roof', () => {
+  assert.doesNotMatch(indexHtml, /An inverted roof, layer by layer\./);
+  assert.match(indexHtml, /The envelope, layer by layer\./);
+  assert.doesNotMatch(siteJs, /An inverted roof, layer by layer\./);
+  assert.doesNotMatch(siteJs, /السقف المقلوب، طبقةً بعد طبقة\./);
+  assert.match(siteJs, /The envelope, layer by layer\./);
+  assert.match(siteJs, /الغلاف، طبقةً بعد طبقة\./);
+});
