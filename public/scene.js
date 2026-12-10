@@ -25,6 +25,18 @@ const PANEL_COUNT = 12;
 const HOUSE_SCALE = .3;
 const FORMATIONS = { board: [], house: [], globe: [] };
 let morph, panelMaterial, stampMesh, printMesh;
+let blockGroup, heroTime = 0, heroMix = 0, heroExit = null, heroLock = false, heroLockStoppedLenis = false, blockGate = 0;
+const blockMaterials = [];
+/* Where the sample sits in each chapter, in the board's local space. */
+const BLOCK_SPOTS = {
+  engineering: { x: 0, y: -.5, z: .2, s: .35 },
+  /* Below the board and horizontally centred on it, forward in depth. */
+  edges: { x: 0, y: -.5, z: .2, s: .35 },
+  products: { x: 0, y: -.5, z: .2, s: .35 },
+  final: { x: 0, y: -.5, z: .2, s: .35 },
+};
+const blockPose = new THREE.Vector3(), blockTarget = new THREE.Vector3();
+let blockPoseScale = .6, blockPoseInit = false;
 const panels = [];
 const morphQa = new THREE.Quaternion(), morphQb = new THREE.Quaternion(), morphQc = new THREE.Quaternion();
 let globeSegs = 28, globeRad = 3;
@@ -35,11 +47,24 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = v => v * v * (3 - 2 * v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const mobile = () => innerWidth <= 850;
+/* Hero idle loop: hold, then the board and block trade front/back places. */
+const HERO_CYCLE = 8.8;
+const smoother = v => v * v * v * (v * (v * 6 - 15) + 10);
+/* ?block=0.6 freezes the hero swap at that point (for previews/screenshots). */
+const blockAt = parseFloat(new URLSearchParams(location.search).get('block'));
+/* Returns half-turns: always forward, with holds between each swap. */
+function heroTurnAt(t) {
+  const phase = ((t % HERO_CYCLE) + HERO_CYCLE) % HERO_CYCLE;
+  if (phase < 3) return 0;
+  if (phase < 4.4) return smoother((phase - 3) / 1.4);
+  if (phase < 7.4) return 1;
+  return 1 + smoother((phase - 7.4) / 1.4);
+}
 const poses = {
   hero:          { x: 1.48, y: -.18, scale: 2.7, rx: -.48, ry: -.48, rz: -.18, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
   engineering:   { x: -1.55, y: .05, scale: 2.35, rx: -.42, ry: .6, rz: .15, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
   cells:         { x: 1.5, y: -.12, scale: 2.66, rx: -.15, ry: -.25, rz: -.1, cells: 1, assembly: 0, opacity: 1, globe: 0, house: 0 },
-  edges:         { x: -1.5, y: .05, scale: 2.65, rx: -.62, ry: .72, rz: .08, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
+  edges:         { x: -1.5, y: .05, scale: 2.5, rx: -.22, ry: .3, rz: .02, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
   applications:  { x: 1.48, y: -.1, scale: 2.05, rx: .28, ry: -.4, rz: .05, cells: 0, assembly: 1, opacity: 1, globe: 0, house: 1 },
   products:      { x: -1.5, y: -.1, scale: 2.45, rx: -.32, ry: -.42, rz: -.13, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
   manufacturing: { x: 2.0, y: -.4, scale: 1.3, rx: -.45, ry: -.6, rz: -.2, cells: 0, assembly: 0, opacity: .15, globe: 1, house: 0 },
@@ -334,6 +359,49 @@ function createPanels() {
   );
   printMesh.position.set(0, 0, config.thickness / 2000 + .002);
   morph.add(printMesh);
+  /* Block insert: the hero board morphs into this foam sample and back. */
+  blockGroup = new THREE.Group();
+  blockGroup.visible = false;
+  morph.add(blockGroup);
+  import('https://unpkg.com/three@0.143.0/examples/jsm/loaders/GLTFLoader.js')
+    .then(({ GLTFLoader }) => {
+      new GLTFLoader().load('models/block-insert.glb', gltf => {
+        const wrap = new THREE.Group();
+        wrap.add(gltf.scene);
+        const first = new THREE.Box3().setFromObject(wrap).getSize(new THREE.Vector3());
+        /* Authored Z-up: lay the long axis across the board face. */
+        if (first.z > first.x) wrap.rotation.y = Math.PI / 2;
+        wrap.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(wrap);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const factor = 1.15 / Math.max(size.x, size.y, size.z);
+        const centered = new THREE.Group();
+        centered.add(wrap);
+        centered.position.copy(center).multiplyScalar(-1);
+        const norm = new THREE.Group();
+        norm.add(centered);
+        norm.scale.setScalar(factor);
+        blockGroup.add(norm);
+        gltf.scene.traverse(o => {
+          if (!o.isMesh) return;
+          o.castShadow = o.receiveShadow = true;
+          /* Exact board material, cloned only so it can fade independently. */
+          const mat = panelMaterial.clone();
+          /* The CAD export can have inconsistent winding; render both sides. */
+          mat.side = THREE.DoubleSide;
+          mat.transparent = false;
+          mat.opacity = 1;
+          mat.depthWrite = true;
+          mat.alphaTest = 0;
+          o.material = mat;
+          blockMaterials.push(mat);
+        });
+        canvas.dataset.block = String(blockMaterials.length);
+        dirty = true;
+      }, undefined, error => console.warn('STAYROMAX: block insert unavailable.', error.message));
+    })
+    .catch(error => console.warn('STAYROMAX: GLTFLoader unavailable.', error.message));
 }
 function boardFormation() {
   const thickness = config.thickness / 1000, half = thickness / 2, step = thickness / PANEL_COUNT, lap = .012;
@@ -342,7 +410,8 @@ function boardFormation() {
     const skin = i < PANEL_COUNT / 2 ? -1 : 1;
     const n = i % (PANEL_COUNT / 2);
     FORMATIONS.board.push({
-      p: [-skin * lap / 2, 0, skin * (half - (n + .5) * step)],
+      /* Offset on all edges, so the lapped shoulder shows all round. */
+      p: [-skin * lap / 2, skin * lap / 2, skin * (half - (n + .5) * step)],
       q: [0, 0, 0, 1],
       s: [1.25 - lap, .6 - lap, step]
     });
@@ -601,7 +670,9 @@ function frame(now) {
   const target = targetPose();
   const entryT = active ? clamp((now - entryStart - 200) / 1400, 0, 1) : 1;
   const entryOffset = scrollY < 10 && diagnostics.chapter === 'hero' ? -2.5 * Math.pow(1 - entryT, 3) : 0;
-  const damping = motionQuery.matches || target.mobileSlot ? 1 : 1 - Math.exp(-dt * 5.5);
+  /* While the hero carousel is settling, track the scroll pose directly: the
+     scroll is already smoothed and the extra damping reads as lag. */
+  const damping = motionQuery.matches || target.mobileSlot || heroExit ? 1 : 1 - Math.exp(-dt * 5.5);
   let delta = 0;
   for (const key of Object.keys(current)) {
     const difference = target[key] - current[key];
@@ -649,11 +720,113 @@ function frame(now) {
     morph.scale.setScalar(current.scale);
     morph.quaternion.copy(quaternion);
     applyFormations(1 - current.house - current.globe, current.house, current.globe);
+    /* Hero idle loop: the board and the block trade front/back places. */
+    /* Stop the carousel as soon as the page starts scrolling, so it can settle
+       back to the plain board before the pose blends into the next chapter. */
+    const heroActive = diagnostics.chapter === 'hero' && scrollY < 24 && current.house < .01 && current.globe < .01;
+    /* The carousel only starts once the page is fully back at the top, so the
+       block stays parked behind the board on the way up and cannot pop in. */
+    const heroHome = heroActive && scrollY < 2;
+    if (!motionQuery.matches && !Number.isFinite(blockAt)) {
+      if (heroExit) {
+        /* Finish the turn at the carousel's own speed: same 1.4 s half-turn
+           and easing, skipping the hold in between. */
+        const phase = ((heroTime % HERO_CYCLE) + HERO_CYCLE) % HERO_CYCLE;
+        if (phase >= 4.4 && phase < 7.4) heroTime += 7.4 - phase;
+        else if (phase >= 3 || phase >= 7.4) heroTime += dt;
+        if (heroTurnAt(heroTime) % 2 < .001) {
+          heroExit = false;
+          /* The turn that a wheel/touch started is done: let the page scroll. */
+          if (heroLock) {
+            heroLock = false;
+            if (heroLockStoppedLenis) window.stayromaxLenis?.start();
+            heroLockStoppedLenis = false;
+          }
+        }
+      } else if (heroHome && !paused) heroTime += dt;
+      else if (heroTurnAt(heroTime) % 2 > .001) heroExit = true;
+    }
+    const heroTurn = heroTurnAt(heroTime);
+    const heroS = Number.isFinite(blockAt) ? clamp(blockAt, 0, 1) : motionQuery.matches ? 0 : heroTurn / 2;
+    if (heroHome && !heroExit) heroMix += (1 - heroMix) * Math.min(1, dt * 6);
+    else if (heroExit) heroMix = clamp(2 - heroTurn, 0, 1);
+    else heroMix += (0 - heroMix) * Math.min(1, dt * 6);
+    /* The block rides along only in the chapters where it belongs (1, 2, 4,
+       6 and the last, counting the hero as 1) and never in the assembly. */
+    const blockChapter = ['hero', 'engineering', 'edges', 'products', 'final'].includes(diagnostics.chapter);
+    blockGate += ((blockChapter ? 1 : 0) - blockGate) * Math.min(1, dt * 8);
+    canvas.dataset.blockGate = blockGate.toFixed(2);
+    /* Front/back swap: the back object sits far behind and small, centred on
+       the board so it never pushes the composition sideways. Neither object
+       turns around, so their front faces always face the viewer. */
+    const theta = heroS * Math.PI * 2;
+    const sinT = Math.sin(theta), cosT = Math.cos(theta);
+    const boardDepth = (cosT + 1) / 2;
+    const blockDepth = 1 - boardDepth;
+    const boardScale = lerp(.68, 1, boardDepth);
+    const boardOffsetX = .55 * sinT;
+    /* The one at the back keeps a side offset so it peeks out from behind. */
+    const boardPeekX = boardOffsetX - .5 * (1 - boardDepth);
+    const blockPeekX = -boardOffsetX + .5 * (1 - blockDepth);
+    /* Lift the two apart while they pass each other. */
+    const swapArc = Math.sin(Math.PI * heroS * 2);
+    const boardOffsetY = .5 * (1 - boardDepth) - .3 * swapArc;
+    const blockCarouselY = .5 * (1 - blockDepth) + .3 * swapArc;
+    const boardZ = -.6 + .6 * cosT;
+    panelMaterial.opacity = 1;
+    panelMaterial.transparent = false;
+    panels.forEach(panel => {
+      panel.position.multiplyScalar(boardScale);
+      panel.position.x += boardPeekX;
+      panel.position.y += boardOffsetY;
+      panel.position.z += boardZ;
+      panel.scale.multiplyScalar(boardScale);
+      panel.visible = true;
+      panel.castShadow = true;
+    });
+    if (blockGroup) {
+      blockGroup.visible = blockMaterials.length > 0 && blockGate > .002;
+      if (blockGroup.visible) {
+        /* Blend the hero carousel into the quiet behind-the-product spot, so
+           leaving the hero never pops the block to a new place. */
+        const mix = smoother(heroMix);
+        const spot = BLOCK_SPOTS[diagnostics.chapter] || BLOCK_SPOTS.engineering;
+        blockTarget.set(
+          lerp(spot.x, blockPeekX, mix),
+          lerp(spot.y, blockCarouselY, mix),
+          lerp(spot.z, -.6 - .6 * cosT, mix),
+        );
+        const spotScale = lerp(spot.s, lerp(.68, 1, blockDepth), mix);
+        /* Damp between chapter spots so the sample glides instead of popping. */
+        if (!blockPoseInit) {
+          blockPose.copy(blockTarget);
+          blockPoseScale = spotScale;
+          blockPoseInit = true;
+        } else {
+          const blend = 1 - Math.exp(-dt * 6);
+          blockPose.lerp(blockTarget, blend);
+          blockPoseScale = lerp(blockPoseScale, spotScale, blend);
+        }
+        blockGroup.position.copy(blockPose);
+        blockGroup.scale.setScalar(blockPoseScale);
+        blockMaterials.forEach(mat => {
+          mat.transparent = blockGate < .999;
+          mat.opacity = blockGate;
+          mat.depthWrite = blockGate > .5;
+        });
+        blockGroup.traverse(o => { if (o.isMesh) o.castShadow = blockGate > .5; });
+      }
+    }
+    canvas.dataset.morph = heroS.toFixed(3);
     if (stampMesh) {
+      stampMesh.position.set(-.29 * boardScale + boardPeekX, -.125 * boardScale + boardOffsetY, (-config.thickness / 2000 - .002) * boardScale + boardZ);
+      stampMesh.scale.setScalar(boardScale);
       stampMesh.material.opacity = .75 * Math.max(0, 1 - (current.house + current.globe) * 2) * current.opacity;
       stampMesh.visible = stampMesh.material.opacity > .01;
     }
     if (printMesh) {
+      printMesh.position.set(boardPeekX, boardOffsetY, (config.thickness / 2000 + .002) * boardScale + boardZ);
+      printMesh.scale.setScalar(boardScale);
       printMesh.material.opacity = Math.max(0, 1 - (current.house + current.globe) * 2);
       printMesh.visible = printMesh.material.opacity > .01;
     }
@@ -766,6 +939,33 @@ document.addEventListener('stayromax:pause', event => api.pause(event.detail));
 document.addEventListener('stayromax:route', () => { ensureStoryGroups(); refreshChapters(); });
 addEventListener('resize', resize, { passive: true });
 addEventListener('scroll', () => { dirty = true; }, { passive: true });
+/* In the hero, a downward scroll first finishes the carousel turn back to the
+   board; the page starts moving only once it is in position. */
+function heroNeedsTurn() {
+  return !motionQuery.matches && !heroExit && heroTurnAt(heroTime) % 2 > .001
+    && diagnostics.chapter === 'hero' && scrollY < 24;
+}
+function beginHeroTurn() {
+  heroLock = true;
+  heroLockStoppedLenis = Boolean(window.stayromaxLenis);
+  window.stayromaxLenis?.stop();
+  heroExit = true;
+}
+addEventListener('wheel', event => {
+  if (event.deltaY <= 0) return;
+  if (!heroLock && !heroNeedsTurn()) return;
+  event.preventDefault();
+  if (!heroLock) beginHeroTurn();
+}, { passive: false });
+let touchStartY = 0;
+addEventListener('touchstart', event => { touchStartY = event.touches[0]?.clientY ?? 0; }, { passive: true });
+addEventListener('touchmove', event => {
+  const y = event.touches[0]?.clientY ?? touchStartY;
+  if (touchStartY - y <= 0) return;
+  if (!heroLock && !heroNeedsTurn()) return;
+  event.preventDefault();
+  if (!heroLock) beginHeroTurn();
+}, { passive: false });
 addEventListener('pointermove', event => {
   if (drag) {
     manualY += (event.clientX - drag.x) * .008; manualX += (event.clientY - drag.y) * .008;
