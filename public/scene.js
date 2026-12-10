@@ -292,7 +292,7 @@ function createGlobe() {
   tHub = document.createElement('span');
   tHub.id = 'tHub';
   tHub.style.cssText = 'position:fixed;left:0;top:0;z-index:3;pointer-events:none;opacity:0;background:#fff;border:1px solid rgba(20,37,45,.12);border-radius:4px;padding:8px 10px;font:600 12px/1.4 Manrope,sans-serif;color:#14252d;box-shadow:0 8px 24px rgba(20,37,45,.08);white-space:nowrap';
-  tHub.textContent = document.documentElement.dir === 'rtl' ? 'Ø§Ù„Ø¯Ù…Ø§Ù… Â· Ø§Ù„Ù…ØµÙ†Ø¹' : 'Dammam Â· Factory';
+  tHub.textContent = document.documentElement.dir === 'rtl' ? 'الدمام · المصنع' : 'Dammam · Factory';
   document.body.append(tHub);
 }
 /* The globe only exists on the homepage story; other pages never show it. */
@@ -465,7 +465,7 @@ function refreshChapters() {
     height: element.offsetHeight
   })).filter(chapter => poses[chapter.name]);
   cachedHeight = document.documentElement.scrollHeight;
-  if (tHub) tHub.textContent = document.documentElement.dir === 'rtl' ? 'Ø§Ù„Ø¯Ù…Ø§Ù… Â· Ø§Ù„Ù…ØµÙ†Ø¹' : 'Dammam Â· Factory';
+  if (tHub) tHub.textContent = document.documentElement.dir === 'rtl' ? 'الدمام · المصنع' : 'Dammam · Factory';
   dirty = true;
 }
 
@@ -713,7 +713,7 @@ function initialize() {
     diagnostics.state = 'failed'; document.body.dataset.webgl = 'failed'; canvas.dataset.state = 'failed';
     const sceneMessage = document.getElementById('scene-message');
     if (sceneMessage) sceneMessage.textContent = document.documentElement.lang === 'ar'
-      ? 'ØªØ¹Ø°Ø± Ø¹Ø±Ø¶ Ø§Ù„Ù…Ø´Ù‡Ø¯ Ø«Ù„Ø§Ø«ÙŠ Ø§Ù„Ø£Ø¨Ø¹Ø§Ø¯. Ù…Ø§ Ø²Ø§Ù„ Ø¨Ø¥Ù…ÙƒØ§Ù†Ùƒ Ø§Ø³ØªØ®Ø¯Ø§Ù… Ù…Ø­ØªÙˆÙ‰ Ø§Ù„ØµÙØ­Ø©.'
+      ? 'تعذر عرض المشهد ثلاثي الأبعاد. ما زال بإمكانك استخدام محتوى الصفحة.'
       : '3D view unavailable. You can still use the page content.';
     console.warn('STAYROMAX: 3D unavailable; page content remains available.', error.message);
   }
@@ -740,7 +740,7 @@ const api = {
     canvas.style.touchAction = mode === 'inspect' ? 'none' : 'auto';
     canvas.tabIndex = mode === 'inspect' ? 0 : -1;
     canvas.setAttribute('aria-hidden', mode === 'inspect' ? 'false' : 'true');
-    canvas.setAttribute('aria-label', document.documentElement.lang === 'ar' ? 'Ø¹Ø±Ø¶ Ø§Ù„Ù…Ù†ØªØ¬ Ø«Ù„Ø§Ø«ÙŠ Ø§Ù„Ø£Ø¨Ø¹Ø§Ø¯. Ø§Ø³Ø­Ø¨ Ø£Ùˆ Ø§Ø³ØªØ®Ø¯Ù… Ù…ÙØ§ØªÙŠØ­ Ø§Ù„Ø£Ø³Ù‡Ù… Ù„Ù„ØªØ¯ÙˆÙŠØ±.' : '3D product inspection. Drag or use arrow keys to rotate.');
+    canvas.setAttribute('aria-label', document.documentElement.lang === 'ar' ? 'عرض المنتج ثلاثي الأبعاد. اسحب أو استخدم مفاتيح الأسهم للتدوير.' : '3D product inspection. Drag or use arrow keys to rotate.');
     dirty = true;
   },
   setApplication(next) {
