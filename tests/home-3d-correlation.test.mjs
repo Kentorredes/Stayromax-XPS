@@ -112,6 +112,15 @@ test('the Manufacturing stage sits with the text', () => {
   assert.match(read('public/site.css'), /\[data-scene=manufacturing\][^{]*\{[^}]*min-height:0/);
 });
 
+test('the Manufacturing chapter behaves like the other story chapters', () => {
+  for (const html of [indexHtml, siteJs]) {
+    const section = manufacturingSection(html);
+    assert.ok(section, 'manufacturing section exists');
+    assert.doesNotMatch(section, /class="[^"]*solid-section[^"]*"/, 'no solid section covering the globe');
+  }
+  assert.match(read('public/site.css'), /\.factory-section\{background:transparent\}/);
+});
+
 const houseFormationBody = scene.slice(
   scene.indexOf('function houseFormation('),
   scene.indexOf('function globeFormation('),
