@@ -35,3 +35,21 @@ test('the house assembly belongs to Applications and replaces the exploded layer
   assert.match(scene, /applications:\s*\{[^}]*house:\s*1/);
   assert.match(scene, /1 - current\.house/, 'board and assembly fade while the house shows');
 });
+
+const indexHtml = read('public/index.html');
+const siteJs = read('public/site.js');
+const manufacturingSection = (html) =>
+  html.match(/<section[^>]*data-scene="manufacturing"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+
+test('Manufacturing shows the globe, not the factory photo', () => {
+  const staticSection = manufacturingSection(indexHtml);
+  assert.ok(staticSection, 'manufacturing section exists in index.html');
+  assert.doesNotMatch(staticSection, /photo-frame|photo-caption/);
+  assert.match(staticSection, /From Dammam’s Second Industrial City to customers in 105 countries\./);
+
+  const runtimeSection = manufacturingSection(siteJs);
+  assert.ok(runtimeSection, 'manufacturing section exists in site.js');
+  assert.doesNotMatch(runtimeSection, /photo-frame|photo-caption/);
+  assert.match(runtimeSection, /From Dammam’s Second Industrial City to customers in 105 countries\./);
+  assert.match(runtimeSection, /من المدينة الصناعية الثانية بالدمام إلى عملاء في 105 دول\./);
+});
