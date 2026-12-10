@@ -47,12 +47,6 @@ test('the story groups are built only on the home route', () => {
   assert.match(scene, /document\.body\.dataset\.page !== 'home'/);
 });
 
-test('the house assembly belongs to Applications and replaces the exploded layers', () => {
-  assert.match(scene, /function createHouse\(/);
-  assert.match(scene, /applications:\s*\{[^}]*house:\s*1/);
-  assert.match(scene, /1 - current\.house/, 'board and assembly fade while the house shows');
-});
-
 test('the story morphs one set of twelve panels', () => {
   assert.match(scene, /const PANEL_COUNT = 12/);
   assert.match(scene, /function createPanels\(/);
@@ -64,6 +58,14 @@ test('the story morphs one set of twelve panels', () => {
 test('the house is a house formation, not a second object', () => {
   assert.match(scene, /function houseFormation\(/);
   assert.match(scene, /FORMATIONS\.house\[/);
+});
+
+test('the home story has one 3D path', () => {
+  assert.doesNotMatch(scene, /function createHouse\(/);
+  assert.match(scene, /function applyFormations\(/);
+  assert.match(scene, /document\.body\.dataset\.page === 'home'/);
+  assert.match(scene, /function createBoard\(/, 'other pages keep the board');
+  assert.match(scene, /applyFormations\([^)]*current\.house[^)]*current\.globe/, 'morph follows the damped weights, so reduced motion snaps');
 });
 
 test('the globe formation wraps the panels around the core', () => {

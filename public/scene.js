@@ -21,7 +21,6 @@ const euler = new THREE.Euler();
 const textures = [];
 let materials = [];
 let globe, spin, arcs, pulse, pulseMat, tHub, globeHub;
-let house, houseMaterial;
 const PANEL_COUNT = 12;
 const FORMATIONS = { board: [], house: [], globe: [] };
 let morph, panelMaterial, stampMesh;
@@ -296,40 +295,7 @@ function createGlobe() {
   tHub.textContent = document.documentElement.dir === 'rtl' ? 'Ø§Ù„Ø¯Ù…Ø§Ù… Â· Ø§Ù„Ù…ØµÙ†Ø¹' : 'Dammam Â· Factory';
   document.body.append(tHub);
 }
-/* House assembly borrowed from the SPF-XPS story (Applications). */
-function createHouse() {
-  house = new THREE.Group();
-  houseMaterial = materials[0].clone();
-  houseMaterial.transparent = true;
-  houseMaterial.opacity = 0;
-  const W = 3.2, TH = .4, D = 2.0, HP = Math.PI / 2, RA = .56;
-  const parts = [
-    [[0, -1.05, 0], [0, 0, 0], [.9375, .5, 1.2]],
-    [[0, -.1, -1.11], [-HP, 0, 0], [.9375, .45, .85]],
-    [[-1.41, -.1, 0], [-HP, 0, -HP], [.75, .45, .85]],
-    [[1.41, -.1, 0], [-HP, 0, -HP], [.75, .45, .85]],
-    [[0, 1.06, .72], [RA, 0, 0], [1.03, .45, .86]],
-    [[0, 1.06, -.72], [-RA, 0, 0], [1.03, .45, .86]]
-  ];
-  for (const [p, r, s] of parts) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(W, TH, D), houseMaterial);
-    mesh.position.set(...p); mesh.rotation.set(...r); mesh.scale.set(...s);
-    mesh.castShadow = mesh.receiveShadow = true;
-    house.add(mesh);
-  }
-  const shape = new THREE.Shape();
-  shape.moveTo(-1.2, 0); shape.lineTo(1.2, 0); shape.lineTo(0, .75); shape.closePath();
-  const gableGeo = new THREE.ExtrudeGeometry(shape, { depth: .18, bevelEnabled: false }).rotateY(-Math.PI / 2);
-  for (const x of [-1.32, 1.5]) {
-    const gable = new THREE.Mesh(gableGeo, houseMaterial);
-    gable.position.set(x, .75, 0);
-    gable.castShadow = gable.receiveShadow = true;
-    house.add(gable);
-  }
-  house.visible = false;
-  scene.add(house);
-}
-/* The globe and house only exist on the homepage story; other pages never show them. */
+/* The globe only exists on the homepage story; other pages never show it. */
 function ensureStoryGroups() {
   if (document.body.dataset.page !== 'home') return;
   createPanels();
@@ -337,7 +303,6 @@ function ensureStoryGroups() {
   houseFormation();
   globeFormation();
   if (!globe) createGlobe();
-  if (!house) createHouse();
 }
 /* One set of twelve XPS panels morphs between the board, the house and the globe. */
 function createPanels() {
@@ -663,29 +628,21 @@ function frame(now) {
   targetQuaternion.setFromEuler(euler); quaternion.slerp(targetQuaternion, damping);
   product.quaternion.copy(quaternion);
   updateEdgeCallout(target.edgeCallout);
-  board.visible = current.opacity > .015 && current.house < .99;
-  board.traverse(child => { if (child.isMesh) { child.material.transparent = child.material === stampMaterial || current.opacity < .999 || current.house > .01; child.material.opacity = (child.material === stampMaterial ? current.opacity * .75 * (1 - current.assembly) : current.opacity) * (1 - current.house); } });
-  cells.visible = current.cells > .01 && current.house < .99;
-  cells.material.opacity = current.cells * current.opacity * (1 - current.house);
-  assembly.visible = current.assembly > .01 && current.house < .99;
+  board.visible = current.opacity > .015;
+  board.traverse(child => { if (child.isMesh) { child.material.transparent = child.material === stampMaterial || current.opacity < .999; child.material.opacity = child.material === stampMaterial ? current.opacity * .75 * (1 - current.assembly) : current.opacity; } });
+  cells.visible = current.cells > .01;
+  cells.material.opacity = current.cells * current.opacity;
+  assembly.visible = current.assembly > .01;
   assembly.children.forEach(mesh => {
     const spread = current.assembly * (.3 + .7 * target.explode);
     mesh.position.z = mesh.userData.explodedZ * spread;
     mesh.material.transparent = current.assembly < .999;
-    mesh.material.opacity = current.assembly * current.opacity * (1 - current.house);
+    mesh.material.opacity = current.assembly * current.opacity;
   });
-  if (house) {
-    house.visible = current.house > .01;
-    house.position.set(current.x, boardY, 0);
-    house.scale.setScalar(current.scale * .30);
-    house.rotation.set(.2, (document.documentElement.dir === 'rtl' ? 1 : -1) * .4, 0);
-    houseMaterial.opacity = current.house * current.opacity;
-  }
   if (document.body.dataset.page === 'home' && morph) {
     board.visible = false;
     assembly.visible = false;
     cells.visible = false;
-    if (house) house.visible = false;
     morph.position.set(current.x, boardY, 0);
     morph.scale.setScalar(current.scale);
     morph.quaternion.copy(quaternion);
@@ -697,7 +654,7 @@ function frame(now) {
   }
   shadow.position.x = current.x; shadow.position.y = boardY - .8 * current.scale;
   shadow.scale.set(current.scale, current.scale * .4, current.scale);
-  shadow.material.opacity = current.opacity * (target.mobileSlot ? .18 : .45) * (1 - current.house);
+  shadow.material.opacity = current.opacity * (target.mobileSlot ? .18 : .45);
   updateGlobe(current.globe, time);
   const visible = current.opacity > .02 || current.globe > .01;
   stableFrames = delta < .0001 ? stableFrames + 1 : 0;
