@@ -29,3 +29,9 @@ test('the globe lives in the board scene and belongs to Manufacturing', () => {
   assert.match(scene, /document\.body\.append\(tHub\)/, 'hub label is a body-level overlay');
   assert.match(scene, /mobile\(\)[^;]*tHub|tHub[^;]*mobile\(\)/, 'hub label is hidden on phones');
 });
+
+test('the house assembly belongs to Applications and replaces the exploded layers', () => {
+  assert.match(scene, /function createHouse\(/);
+  assert.match(scene, /applications:\s*\{[^}]*house:\s*1/);
+  assert.match(scene, /1 - current\.house/, 'board and assembly fade while the house shows');
+});

@@ -14,13 +14,14 @@ let chapters = [], cachedHeight = 0, inspectPose = false, stableFrames = 0;
 let slowFrameCount = 0;
 const pointer = new THREE.Vector2();
 const edgeAnchor = new THREE.Vector3();
-const current = { x: 1.55, y: -.35, scale: 2.35, cells: 0, assembly: 0, opacity: 1, globe: 0 };
+const current = { x: 1.55, y: -.35, scale: 2.35, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 };
 const quaternion = new THREE.Quaternion();
 const targetQuaternion = new THREE.Quaternion();
 const euler = new THREE.Euler();
 const textures = [];
 let materials = [];
 let globe, spin, arcs, pulse, pulseMat, tHub, globeHub;
+let house, houseMaterial;
 let globeSegs = 28, globeRad = 3;
 const hubW = new THREE.Vector3(), gC = new THREE.Vector3(), toCam = new THREE.Vector3(),
   outN = new THREE.Vector3(), hubScreen = new THREE.Vector3();
@@ -30,15 +31,15 @@ const smooth = v => v * v * (3 - 2 * v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const mobile = () => innerWidth <= 850;
 const poses = {
-  hero:          { x: 1.48, y: -.18, scale: 2.7, rx: -.48, ry: -.48, rz: -.18, cells: 0, assembly: 0, opacity: 1, globe: 0 },
-  engineering:   { x: -1.55, y: .05, scale: 2.35, rx: -.42, ry: .6, rz: .15, cells: 0, assembly: 0, opacity: 1, globe: 0 },
-  cells:         { x: 1.5, y: -.12, scale: 2.66, rx: -.15, ry: -.25, rz: -.1, cells: 1, assembly: 0, opacity: 1, globe: 0 },
-  edges:         { x: -1.5, y: .05, scale: 2.65, rx: -.62, ry: .72, rz: .08, cells: 0, assembly: 0, opacity: 1, globe: 0 },
-  applications:  { x: 1.48, y: -.1, scale: 2.05, rx: -.9, ry: -.3, rz: -.2, cells: 0, assembly: 1, opacity: 1, globe: 0 },
-  products:      { x: -1.5, y: -.1, scale: 2.45, rx: -.32, ry: -.42, rz: -.13, cells: 0, assembly: 0, opacity: 1, globe: 0 },
-  manufacturing: { x: 2.7, y: -.4, scale: 1.3, rx: -.45, ry: -.6, rz: -.2, cells: 0, assembly: 0, opacity: .15, globe: 1 },
-  quality:       { x: -2.8, y: -.1, scale: 1.35, rx: -.3, ry: .65, rz: .13, cells: 0, assembly: 0, opacity: .12, globe: 0 },
-  final:         { x: 0, y: -1.25, scale: 2.5, rx: -.45, ry: -.45, rz: -.12, cells: 0, assembly: 0, opacity: 1, globe: 0 }
+  hero:          { x: 1.48, y: -.18, scale: 2.7, rx: -.48, ry: -.48, rz: -.18, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
+  engineering:   { x: -1.55, y: .05, scale: 2.35, rx: -.42, ry: .6, rz: .15, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
+  cells:         { x: 1.5, y: -.12, scale: 2.66, rx: -.15, ry: -.25, rz: -.1, cells: 1, assembly: 0, opacity: 1, globe: 0, house: 0 },
+  edges:         { x: -1.5, y: .05, scale: 2.65, rx: -.62, ry: .72, rz: .08, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
+  applications:  { x: 1.48, y: -.1, scale: 2.05, rx: -.9, ry: -.3, rz: -.2, cells: 0, assembly: 1, opacity: 1, globe: 0, house: 1 },
+  products:      { x: -1.5, y: -.1, scale: 2.45, rx: -.32, ry: -.42, rz: -.13, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
+  manufacturing: { x: 2.7, y: -.4, scale: 1.3, rx: -.45, ry: -.6, rz: -.2, cells: 0, assembly: 0, opacity: .15, globe: 1, house: 0 },
+  quality:       { x: -2.8, y: -.1, scale: 1.35, rx: -.3, ry: .65, rz: .13, cells: 0, assembly: 0, opacity: .12, globe: 0, house: 0 },
+  final:         { x: 0, y: -1.25, scale: 2.5, rx: -.45, ry: -.45, rz: -.12, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 }
 };
 
 function seededRandom(seed) {
@@ -290,6 +291,39 @@ function createGlobe() {
   tHub.textContent = document.documentElement.dir === 'rtl' ? 'الدمام · المصنع' : 'Dammam · Factory';
   document.body.append(tHub);
 }
+/* House assembly borrowed from the SPF-XPS story (Applications). */
+function createHouse() {
+  house = new THREE.Group();
+  houseMaterial = materials[0].clone();
+  houseMaterial.transparent = true;
+  houseMaterial.opacity = 0;
+  const W = 3.2, TH = .4, D = 2.0, HP = Math.PI / 2, RA = .56;
+  const parts = [
+    [[0, -1.05, 0], [0, 0, 0], [.9375, .5, 1.2]],
+    [[0, -.1, -1.11], [-HP, 0, 0], [.9375, .45, .85]],
+    [[-1.41, -.1, 0], [-HP, 0, -HP], [.75, .45, .85]],
+    [[1.41, -.1, 0], [-HP, 0, -HP], [.75, .45, .85]],
+    [[0, 1.06, .72], [RA, 0, 0], [1.03, .45, .86]],
+    [[0, 1.06, -.72], [-RA, 0, 0], [1.03, .45, .86]]
+  ];
+  for (const [p, r, s] of parts) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(W, TH, D), houseMaterial);
+    mesh.position.set(...p); mesh.rotation.set(...r); mesh.scale.set(...s);
+    mesh.castShadow = mesh.receiveShadow = true;
+    house.add(mesh);
+  }
+  const shape = new THREE.Shape();
+  shape.moveTo(-1.2, 0); shape.lineTo(1.2, 0); shape.lineTo(0, .75); shape.closePath();
+  const gableGeo = new THREE.ExtrudeGeometry(shape, { depth: .18, bevelEnabled: false }).rotateY(-Math.PI / 2);
+  for (const x of [-1.32, 1.5]) {
+    const gable = new THREE.Mesh(gableGeo, houseMaterial);
+    gable.position.set(x, .75, 0);
+    gable.castShadow = gable.receiveShadow = true;
+    house.add(gable);
+  }
+  house.visible = false;
+  scene.add(house);
+}
 function updateGlobe(w, t) {
   if (!globe) return;
   globe.visible = w > .01;
@@ -509,20 +543,27 @@ function frame(now) {
   targetQuaternion.setFromEuler(euler); quaternion.slerp(targetQuaternion, damping);
   product.quaternion.copy(quaternion);
   updateEdgeCallout(target.edgeCallout);
-  board.visible = current.opacity > .015;
-  board.traverse(child => { if (child.isMesh) { child.material.transparent = child.material === stampMaterial || current.opacity < .999; child.material.opacity = child.material === stampMaterial ? current.opacity * .75 * (1 - current.assembly) : current.opacity; } });
-  cells.visible = current.cells > .01;
-  cells.material.opacity = current.cells * current.opacity;
-  assembly.visible = current.assembly > .01;
+  board.visible = current.opacity > .015 && current.house < .99;
+  board.traverse(child => { if (child.isMesh) { child.material.transparent = child.material === stampMaterial || current.opacity < .999 || current.house > .01; child.material.opacity = (child.material === stampMaterial ? current.opacity * .75 * (1 - current.assembly) : current.opacity) * (1 - current.house); } });
+  cells.visible = current.cells > .01 && current.house < .99;
+  cells.material.opacity = current.cells * current.opacity * (1 - current.house);
+  assembly.visible = current.assembly > .01 && current.house < .99;
   assembly.children.forEach(mesh => {
     const spread = current.assembly * (.3 + .7 * target.explode);
     mesh.position.z = mesh.userData.explodedZ * spread;
     mesh.material.transparent = current.assembly < .999;
-    mesh.material.opacity = current.assembly * current.opacity;
+    mesh.material.opacity = current.assembly * current.opacity * (1 - current.house);
   });
+  if (house) {
+    house.visible = current.house > .01;
+    house.position.set(current.x, boardY, 0);
+    house.scale.setScalar(current.scale * .30);
+    house.rotation.set(.2, (document.documentElement.dir === 'rtl' ? 1 : -1) * .4, 0);
+    houseMaterial.opacity = current.house * current.opacity;
+  }
   shadow.position.x = current.x; shadow.position.y = boardY - .8 * current.scale;
   shadow.scale.set(current.scale, current.scale * .4, current.scale);
-  shadow.material.opacity = current.opacity * (target.mobileSlot ? .18 : .45);
+  shadow.material.opacity = current.opacity * (target.mobileSlot ? .18 : .45) * (1 - current.house);
   updateGlobe(current.globe, time);
   const visible = current.opacity > .02 || current.globe > .01;
   stableFrames = delta < .0001 ? stableFrames + 1 : 0;
@@ -559,7 +600,7 @@ function initialize() {
     materials.push(stampMaterial);
     product = new THREE.Group(); scene.add(product);
     cells = new THREE.Mesh(new THREE.PlaneGeometry(1.23, .58), new THREE.MeshStandardMaterial({ map: makeCellTexture(), roughness: 1, metalness: 0, transparent: true, opacity: 0, depthWrite: false }));
-    product.add(cells); createBoard(); createAssembly(); createGlobe(); makeShadow();
+    product.add(cells); createBoard(); createAssembly(); createGlobe(); createHouse(); makeShadow();
     resize();
     quaternion.setFromEuler(new THREE.Euler(poses.hero.rx, poses.hero.ry, poses.hero.rz));
     initialized = true;
