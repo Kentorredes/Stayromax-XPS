@@ -22,6 +22,7 @@ const textures = [];
 let materials = [];
 let globe, spin, arcs, pulse, pulseMat, tHub, globeHub;
 const PANEL_COUNT = 12;
+const HOUSE_SCALE = .3;
 const FORMATIONS = { board: [], house: [], globe: [] };
 let morph, panelMaterial, stampMesh;
 const panels = [];
@@ -297,7 +298,7 @@ function createGlobe() {
 }
 /* The globe only exists on the homepage story; other pages never show it. */
 function ensureStoryGroups() {
-  if (document.body.dataset.page !== 'home') return;
+  if (document.body.dataset.route !== 'home') return;
   createPanels();
   boardFormation();
   houseFormation();
@@ -341,7 +342,11 @@ function houseFormation() {
   const target = (p, r, s) => {
     localEuler.set(r[0], r[1], r[2]);
     localQuaternion.setFromEuler(localEuler);
-    return { p, q: [localQuaternion.x, localQuaternion.y, localQuaternion.z, localQuaternion.w], s };
+    return {
+      p: p.map(v => v * HOUSE_SCALE),
+      q: [localQuaternion.x, localQuaternion.y, localQuaternion.z, localQuaternion.w],
+      s: s.map(v => v * HOUSE_SCALE)
+    };
   };
   FORMATIONS.house = [
     target([0, -1.05, 0], [0, 0, 0], [W * .9375, TH * .5, D * 1.2]),
@@ -406,7 +411,7 @@ function applyFormations(boardW, houseW, globeW) {
     morphQc.set(...c.q);
     const q = morphQa;
     if (wH > 0 && wB + wH > 0) q.slerp(morphQb, wH / (wB + wH));
-    if (wG > 0 && wB + wG > 0) q.slerp(morphQc, wG / (wB + wG));
+    if (wG > 0 && wB + wH + wG > 0) q.slerp(morphQc, wG / (wB + wH + wG));
     panel.quaternion.copy(q);
   }
 }
@@ -639,7 +644,7 @@ function frame(now) {
     mesh.material.transparent = current.assembly < .999;
     mesh.material.opacity = current.assembly * current.opacity;
   });
-  if (document.body.dataset.page === 'home' && morph) {
+  if (document.body.dataset.route === 'home' && morph) {
     board.visible = false;
     assembly.visible = false;
     cells.visible = false;
