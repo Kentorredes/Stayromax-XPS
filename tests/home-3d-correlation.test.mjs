@@ -33,24 +33,46 @@ const updateGlobeBody = scene.slice(
   scene.indexOf('function makeShadow('),
 );
 
-test('the globe mirrors in Arabic and honours reduced motion', () => {
-  assert.match(updateGlobeBody, /side = rtl \? -1 : 1/);
+test('the scene mirrors in Arabic and the globe honours reduced motion', () => {
+  assert.match(scene, /dir === 'rtl'\) pose\.x \*= -1/);
   assert.match(updateGlobeBody, /pulseMat\.opacity = reduce \? 0/);
 });
 
-test('the globe stays framed below 1100px', () => {
-  assert.match(updateGlobeBody, /innerWidth < 1100/);
+test('the board pose stays framed below 1100px', () => {
+  assert.match(scene, /innerWidth < 1100\) \{ pose\.x \*= \.7/);
 });
 
 test('the story groups are built only on the home route', () => {
   assert.match(scene, /function ensureStoryGroups\(/);
-  assert.match(scene, /document\.body\.dataset\.page !== 'home'/);
+  assert.match(scene, /document\.body\.dataset\.route !== 'home'/);
 });
 
-test('the house assembly belongs to Applications and replaces the exploded layers', () => {
-  assert.match(scene, /function createHouse\(/);
-  assert.match(scene, /applications:\s*\{[^}]*house:\s*1/);
-  assert.match(scene, /1 - current\.house/, 'board and assembly fade while the house shows');
+test('the story morphs one set of twelve panels', () => {
+  assert.match(scene, /const PANEL_COUNT = 12/);
+  assert.match(scene, /function createPanels\(/);
+  assert.match(scene, /function applyFormations\(/);
+  assert.match(scene, /FORMATIONS\.board\[/);
+  assert.match(scene, /morph\.add/);
+});
+
+test('the house is a house formation, not a second object', () => {
+  assert.match(scene, /function houseFormation\(/);
+  assert.match(scene, /FORMATIONS\.house\[/);
+});
+
+test('the home story has one 3D path', () => {
+  assert.doesNotMatch(scene, /function createHouse\(/);
+  assert.match(scene, /function applyFormations\(/);
+  assert.match(scene, /document\.body\.dataset\.route === 'home'/);
+  assert.match(scene, /function createBoard\(/, 'other pages keep the board');
+  assert.match(scene, /applyFormations\([^)]*current\.house[^)]*current\.globe/, 'morph follows the damped weights, so reduced motion snaps');
+});
+
+test('the globe formation wraps the panels around the core', () => {
+  assert.match(scene, /function globeFormation\(/);
+  assert.match(scene, /FORMATIONS\.globe\[/);
+  assert.match(scene, /morph\.add\(globe\)/);
+  assert.doesNotMatch(updateGlobeBody, /globe\.position\.set/, 'placement comes from the morph group');
 });
 
 const indexHtml = read('public/index.html');
@@ -78,4 +100,28 @@ test('Applications copy matches the house, not a single roof', () => {
   assert.doesNotMatch(siteJs, /السقف المقلوب، طبقةً بعد طبقة\./);
   assert.match(siteJs, /The envelope, layer by layer\./);
   assert.match(siteJs, /الغلاف، طبقةً بعد طبقة\./);
+});
+
+test('the Manufacturing stage sits with the text', () => {
+  assert.match(sceneStart, /\.story-chapter\[data-scene="manufacturing"\]/);
+  assert.match(read('public/site.css'), /\[data-scene=manufacturing\][^{]*\{[^}]*min-height:0/);
+});
+
+const houseFormationBody = scene.slice(
+  scene.indexOf('function houseFormation('),
+  scene.indexOf('function globeFormation('),
+);
+
+test('the house formation keeps the board-scale factor', () => {
+  assert.match(scene, /const HOUSE_SCALE = \.3/);
+  assert.match(houseFormationBody, /HOUSE_SCALE/);
+});
+
+test('the morph blends rotations by the full weight total', () => {
+  assert.match(scene, /q\.slerp\(morphQc, wG \/ \(wB \+ wH \+ wG\)\)/);
+});
+
+test('the home gate follows the router route', () => {
+  assert.match(scene, /dataset\.route === 'home'/);
+  assert.doesNotMatch(scene, /dataset\.page === 'home'/);
 });

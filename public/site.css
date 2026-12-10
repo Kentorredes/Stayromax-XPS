@@ -85,3 +85,5 @@ body[data-route=product] .route-page{background:transparent}body[data-route=prod
 }
 
 @media(max-width:850px){.story-chapter.solid-section{display:block}}
+
+@media(max-width:850px){.story-chapter[data-scene=manufacturing]{min-height:0}}
