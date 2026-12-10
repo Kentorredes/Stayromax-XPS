@@ -158,4 +158,6 @@ test('the globe is its own object with its own colour', () => {
   assert.match(globeFormationBody, /\.001/, 'the panels hide when the globe forms');
   assert.doesNotMatch(globeFormationBody, /direction\.x \* radius/);
   assert.match(scene, /color: '#14252d', emissive: '#0d3442'/);
+  assert.match(scene, /landTexture/, 'land is one solid texture');
+  assert.doesNotMatch(scene, /InstancedMesh/, 'no dotted land');
 });
