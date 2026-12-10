@@ -368,15 +368,12 @@ function houseFormation() {
     target([-1.41, -.1, 0], [-HP, 0, -HP], [W * .75, TH * .45, D * .85]),
     target([1.41, -.1, 0], [-HP, 0, -HP], [W * .75, TH * .45, D * .85]),
     target([0, 1.06, .72], [RA, 0, 0], [W * 1.03, TH * .45, D * .86]),
-    target([0, 1.06, -.72], [-RA, 0, 0], [W * 1.03, TH * .45, D * .86]),
-    // Stepped gable ends: three narrowing panels per side read as a triangle at story scale.
-    target([-1.55, .12, 0], [0, 0, 0], [.18, .25, 2.0]),
-    target([-1.55, .37, 0], [0, 0, 0], [.18, .25, 1.2]),
-    target([-1.55, .62, 0], [0, 0, 0], [.18, .25, .4]),
-    target([1.55, .12, 0], [0, 0, 0], [.18, .25, 2.0]),
-    target([1.55, .37, 0], [0, 0, 0], [.18, .25, 1.2]),
-    target([1.55, .62, 0], [0, 0, 0], [.18, .25, .4])
+    target([0, 1.06, -.72], [-RA, 0, 0], [W * 1.03, TH * .45, D * .86])
   ];
+  /* Open-ended house: the six spare panels hide inside it. */
+  while (FORMATIONS.house.length < PANEL_COUNT) {
+    FORMATIONS.house.push(target([0, 0, 0], [0, 0, 0], [.001, .001, .001]));
+  }
 }
 function globeFormation() {
   const phi = (1 + Math.sqrt(5)) / 2;

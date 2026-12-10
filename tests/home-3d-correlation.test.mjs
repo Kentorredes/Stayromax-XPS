@@ -58,6 +58,11 @@ test('the story morphs one set of twelve panels', () => {
 test('the house is a house formation, not a second object', () => {
   assert.match(scene, /function houseFormation\(/);
   assert.match(scene, /FORMATIONS\.house\[/);
+  const houseFormationText = scene.slice(
+    scene.indexOf('function houseFormation('),
+    scene.indexOf('function globeFormation('),
+  );
+  assert.match(houseFormationText, /while \(FORMATIONS\.house\.length < PANEL_COUNT\)/, 'the spare panels hide, leaving an open-ended house');
 });
 
 test('the home story has one 3D path', () => {
