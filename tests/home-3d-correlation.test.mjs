@@ -131,10 +131,10 @@ test('the home gate follows the router route', () => {
   assert.doesNotMatch(scene, /dataset\.page === 'home'/);
 });
 
-test('the board keeps its back print only while it is a board', () => {
-  assert.match(scene, /backStampMesh = new THREE\.Mesh\(/);
+test('the board keeps its print only while it is a board', () => {
+  assert.match(scene, /printMesh = new THREE\.Mesh\(/);
   assert.match(scene, /assets\/images\/back-print\.png/);
-  assert.match(scene, /backStampMesh\.material\.opacity = Math\.max\(0, 1 - \(current\.house \+ current\.globe\) \* 2\)/);
+  assert.match(scene, /printMesh\.material\.opacity = Math\.max\(0, 1 - \(current\.house \+ current\.globe\) \* 2\)/);
 });
 
 test('the house stands upright and the globe ribs leave the map visible', () => {
