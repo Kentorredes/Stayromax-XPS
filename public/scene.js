@@ -24,7 +24,7 @@ let globe, spin, arcs, pulse, pulseMat, tHub, globeHub;
 const PANEL_COUNT = 12;
 const HOUSE_SCALE = .3;
 const FORMATIONS = { board: [], house: [], globe: [] };
-let morph, panelMaterial, stampMesh, backStampMesh;
+let morph, panelMaterial, stampMesh, printMesh;
 const panels = [];
 const morphQa = new THREE.Quaternion(), morphQb = new THREE.Quaternion(), morphQc = new THREE.Quaternion();
 let globeSegs = 28, globeRad = 3;
@@ -44,7 +44,7 @@ const poses = {
   products:      { x: -1.5, y: -.1, scale: 2.45, rx: -.32, ry: -.42, rz: -.13, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
   manufacturing: { x: 2.0, y: -.4, scale: 1.3, rx: -.45, ry: -.6, rz: -.2, cells: 0, assembly: 0, opacity: .15, globe: 1, house: 0 },
   quality:       { x: -2.8, y: -.1, scale: 1.35, rx: -.3, ry: .65, rz: .13, cells: 0, assembly: 0, opacity: .12, globe: 0, house: 0 },
-  final:         { x: 0, y: -1.25, scale: 2.5, rx: -.15, ry: -2.2, rz: 0, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 }
+  final:         { x: 0, y: -1.25, scale: 2.5, rx: -.45, ry: -.45, rz: -.12, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 }
 };
 
 function seededRandom(seed) {
@@ -319,21 +319,21 @@ function createPanels() {
     panels.push(panel);
   }
   stampMesh = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
-  stampMesh.position.set(.29, -.125, config.thickness / 2000 + .002);
+  stampMesh.position.set(-.29, -.125, -config.thickness / 2000 - .002);
+  stampMesh.rotation.y = Math.PI;
   morph.add(stampMesh);
   const backTexture = new THREE.TextureLoader().load('assets/images/back-print.png', () => { dirty = true; });
   backTexture.encoding = THREE.sRGBEncoding;
   backTexture.minFilter = THREE.LinearFilter;
   backTexture.generateMipmaps = false;
   textures.push(backTexture);
-  /* The back print is a 100 x 20 cm strip on a 125 x 60 cm board. */
-  backStampMesh = new THREE.Mesh(
+  /* The print is a 100 x 20 cm strip on a 125 x 60 cm board, shown on the front. */
+  printMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(1, .2),
     new THREE.MeshBasicMaterial({ map: backTexture, transparent: true, opacity: 1, depthWrite: false, toneMapped: false })
   );
-  backStampMesh.position.set(0, 0, -config.thickness / 2000 - .002);
-  backStampMesh.rotation.y = Math.PI;
-  morph.add(backStampMesh);
+  printMesh.position.set(0, 0, config.thickness / 2000 + .002);
+  morph.add(printMesh);
 }
 function boardFormation() {
   const thickness = config.thickness / 1000, half = thickness / 2, step = thickness / PANEL_COUNT, lap = .012;
@@ -347,8 +347,8 @@ function boardFormation() {
       s: [1.25 - lap, .6 - lap, step]
     });
   }
-  if (stampMesh) stampMesh.position.z = half + .002;
-  if (backStampMesh) backStampMesh.position.z = -half - .002;
+  if (stampMesh) stampMesh.position.z = -half - .002;
+  if (printMesh) printMesh.position.z = half + .002;
 }
 function houseFormation() {
   const W = 3.2, TH = .4, D = 2.0, HP = Math.PI / 2, RA = .56;
@@ -667,9 +667,9 @@ function frame(now) {
       stampMesh.material.opacity = .75 * Math.max(0, 1 - (current.house + current.globe) * 2) * current.opacity;
       stampMesh.visible = stampMesh.material.opacity > .01;
     }
-    if (backStampMesh) {
-      backStampMesh.material.opacity = Math.max(0, 1 - (current.house + current.globe) * 2);
-      backStampMesh.visible = backStampMesh.material.opacity > .01;
+    if (printMesh) {
+      printMesh.material.opacity = Math.max(0, 1 - (current.house + current.globe) * 2);
+      printMesh.visible = printMesh.material.opacity > .01;
     }
   }
   shadow.position.x = current.x; shadow.position.y = boardY - .8 * current.scale;
