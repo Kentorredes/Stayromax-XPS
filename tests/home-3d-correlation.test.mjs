@@ -17,3 +17,15 @@ test('phone board slots are installed on home, including manufacturing', () => {
   assert.doesNotMatch(sceneStart, /dataset\.page === 'home' \|\|/);
   assert.match(sceneStart, /\.story-chapter\[data-scene="manufacturing"\]/);
 });
+
+const scene = read('public/scene.js');
+
+test('the globe lives in the board scene and belongs to Manufacturing', () => {
+  assert.match(scene, /function updateGlobe\(/);
+  assert.match(scene, /function createGlobe\(/);
+  assert.match(scene, /manufacturing:\s*\{[^}]*globe:\s*1/);
+  assert.match(scene, /document\.documentElement\.dir === 'rtl'/, 'globe mirrors in Arabic');
+  assert.match(scene, /motionQuery\.matches/, 'globe honours reduced motion');
+  assert.match(scene, /document\.body\.append\(tHub\)/, 'hub label is a body-level overlay');
+  assert.match(scene, /mobile\(\)[^;]*tHub|tHub[^;]*mobile\(\)/, 'hub label is hidden on phones');
+});
