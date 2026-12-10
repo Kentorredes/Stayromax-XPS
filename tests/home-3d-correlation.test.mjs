@@ -61,6 +61,11 @@ test('the story morphs one set of twelve panels', () => {
   assert.match(scene, /morph\.add/);
 });
 
+test('the house is a house formation, not a second object', () => {
+  assert.match(scene, /function houseFormation\(/);
+  assert.match(scene, /FORMATIONS\.house\[/);
+});
+
 const indexHtml = read('public/index.html');
 const siteJs = read('public/site.js');
 const manufacturingSection = (html) =>
