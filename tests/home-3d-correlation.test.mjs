@@ -33,13 +33,13 @@ const updateGlobeBody = scene.slice(
   scene.indexOf('function makeShadow('),
 );
 
-test('the globe mirrors in Arabic and honours reduced motion', () => {
-  assert.match(updateGlobeBody, /side = rtl \? -1 : 1/);
+test('the scene mirrors in Arabic and the globe honours reduced motion', () => {
+  assert.match(scene, /dir === 'rtl'\) pose\.x \*= -1/);
   assert.match(updateGlobeBody, /pulseMat\.opacity = reduce \? 0/);
 });
 
-test('the globe stays framed below 1100px', () => {
-  assert.match(updateGlobeBody, /innerWidth < 1100/);
+test('the board pose stays framed below 1100px', () => {
+  assert.match(scene, /innerWidth < 1100\) \{ pose\.x \*= \.7/);
 });
 
 test('the story groups are built only on the home route', () => {
@@ -64,6 +64,13 @@ test('the story morphs one set of twelve panels', () => {
 test('the house is a house formation, not a second object', () => {
   assert.match(scene, /function houseFormation\(/);
   assert.match(scene, /FORMATIONS\.house\[/);
+});
+
+test('the globe formation wraps the panels around the core', () => {
+  assert.match(scene, /function globeFormation\(/);
+  assert.match(scene, /FORMATIONS\.globe\[/);
+  assert.match(scene, /morph\.add\(globe\)/);
+  assert.doesNotMatch(updateGlobeBody, /globe\.position\.set/, 'placement comes from the morph group');
 });
 
 const indexHtml = read('public/index.html');
