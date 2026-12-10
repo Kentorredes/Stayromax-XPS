@@ -137,7 +137,16 @@ test('the board keeps its print only while it is a board', () => {
   assert.match(scene, /printMesh\.material\.opacity = Math\.max\(0, 1 - \(current\.house \+ current\.globe\) \* 2\)/);
 });
 
-test('the house stands upright and the globe ribs leave the map visible', () => {
+test('the house stands upright', () => {
   assert.match(scene, /applications:\s*\{[^}]*rx: \.28/);
-  assert.match(scene, /const size = mobile\(\) \? \.2 : \.32/);
+});
+
+test('the globe is its own object with its own colour', () => {
+  const globeFormationBody = scene.slice(
+    scene.indexOf('function globeFormation('),
+    scene.indexOf('function applyFormations('),
+  );
+  assert.match(globeFormationBody, /\.001/, 'the panels hide when the globe forms');
+  assert.doesNotMatch(globeFormationBody, /direction\.x \* radius/);
+  assert.match(scene, /color: '#14252d', emissive: '#0d3442'/);
 });
