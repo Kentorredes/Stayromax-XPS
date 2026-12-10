@@ -321,8 +321,17 @@ function createPanels() {
   stampMesh = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
   stampMesh.position.set(.29, -.125, config.thickness / 2000 + .002);
   morph.add(stampMesh);
-  backStampMesh = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial.clone());
-  backStampMesh.position.set(-.29, -.125, -config.thickness / 2000 - .002);
+  const backTexture = new THREE.TextureLoader().load('assets/images/back-print.png', () => { dirty = true; });
+  backTexture.encoding = THREE.sRGBEncoding;
+  backTexture.minFilter = THREE.LinearFilter;
+  backTexture.generateMipmaps = false;
+  textures.push(backTexture);
+  /* The back print is a 100 x 20 cm strip on a 125 x 60 cm board. */
+  backStampMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, .2),
+    new THREE.MeshBasicMaterial({ map: backTexture, transparent: true, opacity: 1, depthWrite: false, toneMapped: false })
+  );
+  backStampMesh.position.set(0, 0, -config.thickness / 2000 - .002);
   backStampMesh.rotation.y = Math.PI;
   morph.add(backStampMesh);
 }
@@ -662,7 +671,7 @@ function frame(now) {
       stampMesh.visible = stampMesh.material.opacity > .01;
     }
     if (backStampMesh) {
-      backStampMesh.material.opacity = .75 * Math.max(0, 1 - (current.house + current.globe) * 2) * current.opacity;
+      backStampMesh.material.opacity = Math.max(0, 1 - (current.house + current.globe) * 2);
       backStampMesh.visible = backStampMesh.material.opacity > .01;
     }
   }
