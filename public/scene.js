@@ -238,18 +238,28 @@ function createGlobe() {
   {
     const raw = Uint8Array.from(atob(LAND_SOURCE), c => c.charCodeAt(0)), dv = new DataView(raw.buffer), stride = mobile() ? 2 : 1;
     const n = Math.ceil(raw.length / 4 / stride);
-    const dots = new THREE.InstancedMesh(
-      new THREE.CircleGeometry(.0066, mobile() ? 4 : 6),
-      new THREE.MeshBasicMaterial({ color: '#a8e4f0', toneMapped: false }),
-      n
-    );
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+    /* Solid land: rasterise the same coordinates into one equirectangular texture. */
+    const landCanvas = document.createElement('canvas');
+    landCanvas.width = 1024; landCanvas.height = 512;
+    const ctx = landCanvas.getContext('2d');
+    ctx.fillStyle = '#a8e4f0';
     for (let i = 0; i < n; i++) {
       const sourceIndex = i * stride * 4;
-      const p = toVec(dv.getInt16(sourceIndex, true) / 100, dv.getInt16(sourceIndex + 2, true) / 100, 1.001);
-      dots.setMatrixAt(i, m4.compose(p, q.setFromUnitVectors(zAxis, p.clone().normalize()), one));
+      const p = toVec(dv.getInt16(sourceIndex, true) / 100, dv.getInt16(sourceIndex + 2, true) / 100);
+      const phi = Math.atan2(p.z, -p.x);
+      const u = (phi < 0 ? phi + Math.PI * 2 : phi) / (Math.PI * 2);
+      const v = Math.acos(clamp(p.y, -1, 1)) / Math.PI;
+      ctx.beginPath();
+      ctx.arc(u * landCanvas.width, v * landCanvas.height, mobile() ? 3 : 4, 0, Math.PI * 2);
+      ctx.fill();
     }
-    spin.add(dots);
+    const landTexture = new THREE.CanvasTexture(landCanvas);
+    landTexture.encoding = THREE.sRGBEncoding;
+    textures.push(landTexture);
+    spin.add(new THREE.Mesh(
+      new THREE.SphereGeometry(.997, mobile() ? 32 : 64, mobile() ? 24 : 48),
+      new THREE.MeshBasicMaterial({ map: landTexture, transparent: true, toneMapped: false, depthWrite: false })
+    ));
   }
   /* Soft blue atmosphere around the edge. */
   globe.add(new THREE.Mesh(
