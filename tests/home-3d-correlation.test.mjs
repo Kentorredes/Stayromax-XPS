@@ -133,6 +133,6 @@ test('the board keeps its back print only while it is a board', () => {
 });
 
 test('the house stands upright and the globe ribs leave the map visible', () => {
-  assert.match(scene, /applications:\s*\{[^}]*rx: -\.18/);
+  assert.match(scene, /applications:\s*\{[^}]*rx: \.28/);
   assert.match(scene, /const size = mobile\(\) \? \.2 : \.32/);
 });
