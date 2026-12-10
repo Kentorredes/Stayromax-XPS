@@ -10,8 +10,8 @@ let raf = 0, lastTime = 0, time = 0, dirty = true, initialized = false;
 let boardTemplate = null, boardTemplatePromise = null;
 let paused = motionQuery.matches, mode = 'story', application = 'roof';
 let drag = null, manualX = 0, manualY = 0, entryStart = performance.now();
-let chapters = [], cachedHeight = 0, inspectPose = false, stableFrames = 0;
-let slowFrameCount = 0;
+let chapters = [], mobileSlots = [], cachedHeight = 0, inspectPose = false, stableFrames = 0;
+let slowFrameCount = 0, shadowTick = 0;
 const pointer = new THREE.Vector2();
 const edgeAnchor = new THREE.Vector3();
 const current = { x: 1.55, y: -.35, scale: 2.35, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 };
@@ -535,6 +535,13 @@ function refreshChapters() {
     y: element.getBoundingClientRect().top + scrollY,
     height: element.offsetHeight
   })).filter(chapter => poses[chapter.name]);
+  /* Cache the phone stage geometry: reading it per frame forced layout. */
+  mobileSlots = [...document.querySelectorAll('.mobile-board-slot')].map(slot => ({
+    top: slot.getBoundingClientRect().top + scrollY,
+    width: slot.offsetWidth,
+    height: slot.offsetHeight,
+    name: slot.parentElement.dataset.scene
+  })).filter(slot => slot.height > 0 && poses[slot.name]);
   cachedHeight = document.documentElement.scrollHeight;
   if (tHub) tHub.textContent = document.documentElement.dir === 'rtl' ? 'الدمام · المصنع' : 'Dammam · Factory';
   dirty = true;
@@ -545,28 +552,30 @@ function targetPose() {
   if (!mobile() || route !== 'home') canvas.style.clipPath = '';
   if (mobile() && route === 'home') {
     const height = canvas.clientHeight || innerHeight;
+    const scroll = scrollY;
     let selected, distance = Infinity;
-    for (const slot of document.querySelectorAll('.mobile-board-slot')) {
-      const rect = slot.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= height || !rect.height) continue;
-      const center = (rect.top + rect.bottom) / 2;
+    for (const slot of mobileSlots) {
+      const top = slot.top - scroll, bottom = top + slot.height;
+      if (bottom <= 0 || top >= height) continue;
+      const center = (top + bottom) / 2;
       const gap = Math.abs(center - height / 2);
       if (gap < distance) {
         distance = gap;
-        selected = { rect, center, name: slot.parentElement.dataset.scene };
+        selected = { top, bottom, center, width: slot.width, height: slot.height, name: slot.name };
       }
     }
     if (!selected) {
       canvas.style.opacity = '0';
       return { ...poses.hero, opacity: 0, explode: 1, mobileSlot: true };
     }
-    const { rect, center, name } = selected;
+    const { top, bottom, center, name } = selected;
     const worldHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    canvas.style.clipPath = 'inset(' + Math.max(0, rect.top) + 'px 0 ' + Math.max(0, height - rect.bottom) + 'px 0)';
-    canvas.style.opacity = '1';
+    const clip = 'inset(' + Math.max(0, top) + 'px 0 ' + Math.max(0, height - bottom) + 'px 0)';
+    if (canvas.style.clipPath !== clip) canvas.style.clipPath = clip;
+    if (canvas.style.opacity !== '1') canvas.style.opacity = '1';
     diagnostics.chapter = name;
     const pose = poses[name];
-    const fit = Math.min(1.7, worldHeight * rect.width / height * .7, worldHeight * rect.height / height * .9);
+    const fit = Math.min(1.7, worldHeight * selected.width / height * .7, worldHeight * selected.height / height * .9);
     return { ...pose, x: 0, y: (.5 - center / height) * worldHeight, scale: fit,
       opacity: pose.opacity, explode: 1, mobileSlot: true };
   }
@@ -582,7 +591,9 @@ function targetPose() {
     return pose;
   }
   canvas.style.opacity = '1';
-  if (cachedHeight !== document.documentElement.scrollHeight || !chapters.length) refreshChapters();
+  /* Never read scrollHeight per frame: it forces layout. Resize/route refresh
+     the chapter cache instead. */
+  if (!chapters.length) refreshChapters();
   const viewportHeight = canvas.clientHeight || innerHeight;
   const y = Math.max(0, scrollY) + viewportHeight * .34;
   let index = 0;
@@ -650,7 +661,7 @@ function resize() {
   const width = canvas.clientWidth || innerWidth;
   const height = canvas.clientHeight || innerHeight;
   camera.aspect = width / height; camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile() ? 1.25 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile() ? 1 : 1.5));
   renderer.setSize(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight, false);
   if (morph) globeFormation();
   refreshChapters();
@@ -753,7 +764,7 @@ function frame(now) {
     else heroMix += (0 - heroMix) * Math.min(1, dt * 6);
     /* The block rides along only in the chapters where it belongs (1, 2, 4,
        6 and the last, counting the hero as 1) and never in the assembly. */
-    const blockChapter = ['hero', 'engineering', 'edges', 'products', 'final'].includes(diagnostics.chapter);
+    const blockChapter = diagnostics.chapter === 'hero';
     blockGate += ((blockChapter ? 1 : 0) - blockGate) * Math.min(1, dt * 8);
     canvas.dataset.blockGate = blockGate.toFixed(2);
     /* Front/back swap: the back object sits far behind and small, centred on
@@ -839,6 +850,9 @@ function frame(now) {
   stableFrames = delta < .0001 ? stableFrames + 1 : 0;
   if (!visible && !dirty && stableFrames > 2) return;
   if (!active && !dirty && stableFrames > 2 && !drag) return;
+  /* On phones the shadow pass is the expensive part: refresh it every other
+     frame instead of every frame. */
+  if (mobile()) renderer.shadowMap.needsUpdate = (shadowTick = (shadowTick + 1) % 2) === 0;
   renderer.render(scene, camera); diagnostics.frames++;
   canvas.dataset.chapter = diagnostics.chapter;
   dirty = false;
@@ -847,16 +861,17 @@ function frame(now) {
 function initialize() {
   if (!canvas) return;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !mobile(), powerPreference: 'high-performance' });
     renderer.setClearColor(0xf4f7f8, 0);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .84;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = mobile() ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = !mobile();
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .1, 40); camera.position.set(0, 0, 8);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x91a5a8, .8));
     const key = new THREE.DirectionalLight(0xffffff, 1.45); key.position.set(-3, 5, 6); key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = -6; key.shadow.camera.right = 6; key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+    key.shadow.mapSize.set(mobile() ? 512 : 1024, mobile() ? 512 : 1024); key.shadow.camera.left = -6; key.shadow.camera.right = 6; key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
     key.shadow.normalBias = .02; scene.add(key);
     const fill = new THREE.DirectionalLight(0xe4faff, .45); fill.position.set(5, -.5, 2); scene.add(fill);
     const foamColor = '#397fb4';
