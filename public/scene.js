@@ -233,7 +233,7 @@ function createGlobe() {
   };
   spin.add(new THREE.Mesh(
     new THREE.SphereGeometry(.995, mobile() ? 32 : 64, mobile() ? 24 : 48),
-    new THREE.MeshStandardMaterial({ color: '#a8e4f0', emissive: '#8fd8e8', emissiveIntensity: .35, roughness: .85, metalness: .05 })
+    new THREE.MeshStandardMaterial({ color: '#f4f7f8', emissive: '#e6ecee', emissiveIntensity: .25, roughness: .9, metalness: 0 })
   ));
   {
     /* Every point: this is a one-off rasterisation, so the cost is at load, not per frame. */
@@ -264,15 +264,14 @@ function createGlobe() {
         }
       }
     };
-    /* A soft halo first, then the solid coast, so land reads as one mass. */
-    draw(radius + 1.5, 'rgba(244,247,248,.35)');
-    draw(radius, '#f4f7f8');
+    draw(radius, '#00a6d6');
     const landTexture = new THREE.CanvasTexture(landCanvas);
     landTexture.encoding = THREE.sRGBEncoding;
     textures.push(landTexture);
     spin.add(new THREE.Mesh(
-      new THREE.SphereGeometry(.997, mobile() ? 32 : 64, mobile() ? 24 : 48),
-      new THREE.MeshBasicMaterial({ map: landTexture, transparent: true, toneMapped: false, depthWrite: false })
+      new THREE.SphereGeometry(1.005, mobile() ? 32 : 64, mobile() ? 24 : 48),
+      /* alphaTest keeps the land opaque, so its edge stands proud of the water at the silhouette. */
+      new THREE.MeshBasicMaterial({ map: landTexture, alphaTest: .4, toneMapped: false })
     ));
   }
   /* Soft blue atmosphere around the edge. */
