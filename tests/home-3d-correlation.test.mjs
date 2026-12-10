@@ -24,10 +24,27 @@ test('the globe lives in the board scene and belongs to Manufacturing', () => {
   assert.match(scene, /function updateGlobe\(/);
   assert.match(scene, /function createGlobe\(/);
   assert.match(scene, /manufacturing:\s*\{[^}]*globe:\s*1/);
-  assert.match(scene, /document\.documentElement\.dir === 'rtl'/, 'globe mirrors in Arabic');
-  assert.match(scene, /motionQuery\.matches/, 'globe honours reduced motion');
   assert.match(scene, /document\.body\.append\(tHub\)/, 'hub label is a body-level overlay');
   assert.match(scene, /mobile\(\)[^;]*tHub|tHub[^;]*mobile\(\)/, 'hub label is hidden on phones');
+});
+
+const updateGlobeBody = scene.slice(
+  scene.indexOf('function updateGlobe('),
+  scene.indexOf('function makeShadow('),
+);
+
+test('the globe mirrors in Arabic and honours reduced motion', () => {
+  assert.match(updateGlobeBody, /side = rtl \? -1 : 1/);
+  assert.match(updateGlobeBody, /pulseMat\.opacity = reduce \? 0/);
+});
+
+test('the globe stays framed below 1100px', () => {
+  assert.match(updateGlobeBody, /innerWidth < 1100/);
+});
+
+test('the story groups are built only on the home route', () => {
+  assert.match(scene, /function ensureStoryGroups\(/);
+  assert.match(scene, /document\.body\.dataset\.page !== 'home'/);
 });
 
 test('the house assembly belongs to Applications and replaces the exploded layers', () => {

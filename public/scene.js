@@ -324,14 +324,22 @@ function createHouse() {
   house.visible = false;
   scene.add(house);
 }
+/* The globe and house only exist on the homepage story; other pages never show them. */
+function ensureStoryGroups() {
+  if (document.body.dataset.page !== 'home') return;
+  if (!globe) createGlobe();
+  if (!house) createHouse();
+}
 function updateGlobe(w, t) {
   if (!globe) return;
   globe.visible = w > .01;
   if (!globe.visible) { tHub.style.opacity = 0; return; }
   const m = mobile(), rtl = document.documentElement.dir === 'rtl', side = rtl ? -1 : 1;
+  /* Mirror the board pose's narrow-screen correction so the globe is never clipped. */
+  const narrow = !m && innerWidth < 1100;
   const reduce = motionQuery.matches;
-  globe.position.set(m ? 0 : 2.35 * side, m ? current.y : .05, 0);
-  globe.scale.setScalar((m ? .6 : 1.35) * smooth(Math.min(1, w * 1.15)));
+  globe.position.set(m ? 0 : (narrow ? 1.7 : 2.35) * side, m ? current.y : .05, 0);
+  globe.scale.setScalar((m ? .6 : narrow ? 1.12 : 1.35) * smooth(Math.min(1, w * 1.15)));
   globe.rotation.set(.42, 0, 0);
   spin.rotation.set(0, -.8 + (reduce ? 0 : Math.sin(t * .16) * .26), 0);
   const ph = (t * .55) % 1;
@@ -600,7 +608,7 @@ function initialize() {
     materials.push(stampMaterial);
     product = new THREE.Group(); scene.add(product);
     cells = new THREE.Mesh(new THREE.PlaneGeometry(1.23, .58), new THREE.MeshStandardMaterial({ map: makeCellTexture(), roughness: 1, metalness: 0, transparent: true, opacity: 0, depthWrite: false }));
-    product.add(cells); createBoard(); createAssembly(); createGlobe(); createHouse(); makeShadow();
+    product.add(cells); createBoard(); createAssembly(); ensureStoryGroups(); makeShadow();
     resize();
     quaternion.setFromEuler(new THREE.Euler(poses.hero.rx, poses.hero.ry, poses.hero.rz));
     initialized = true;
@@ -659,7 +667,7 @@ document.addEventListener('stayromax:config', event => api.setConfig(event.detai
 document.addEventListener('stayromax:mode', event => api.setMode(event.detail));
 document.addEventListener('stayromax:application', event => api.setApplication(event.detail));
 document.addEventListener('stayromax:pause', event => api.pause(event.detail));
-document.addEventListener('stayromax:route', refreshChapters);
+document.addEventListener('stayromax:route', () => { ensureStoryGroups(); refreshChapters(); });
 addEventListener('resize', resize, { passive: true });
 addEventListener('scroll', () => { dirty = true; }, { passive: true });
 addEventListener('pointermove', event => {
