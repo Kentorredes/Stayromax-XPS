@@ -12,7 +12,7 @@
     "lint:js": "npx eslint public/**/*.js",
     "format": "npx prettier --write public/**/*.{html,css,js,json} packages/**/*.{css,ts,json}",
     "validate": "npx htmlhint public/**/*.html",
-    "test": "node --test tests/quote-form.test.js tests/runtime.test.js tests/contract.test.js tests/accessibility.test.js",
+    "test": "node --test tests/quote-form.test.js tests/runtime.test.js tests/contract.test.js tests/accessibility.test.js tests/home-3d-correlation.test.mjs",
     "clean": "rm -rf public/assets/optimized"
   },
   "devDependencies": {
