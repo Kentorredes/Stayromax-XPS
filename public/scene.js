@@ -24,7 +24,7 @@ let globe, spin, arcs, pulse, pulseMat, tHub, globeHub;
 const PANEL_COUNT = 12;
 const HOUSE_SCALE = .3;
 const FORMATIONS = { board: [], house: [], globe: [] };
-let morph, panelMaterial, stampMesh;
+let morph, panelMaterial, stampMesh, backStampMesh;
 const panels = [];
 const morphQa = new THREE.Quaternion(), morphQb = new THREE.Quaternion(), morphQc = new THREE.Quaternion();
 let globeSegs = 28, globeRad = 3;
@@ -40,7 +40,7 @@ const poses = {
   engineering:   { x: -1.55, y: .05, scale: 2.35, rx: -.42, ry: .6, rz: .15, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
   cells:         { x: 1.5, y: -.12, scale: 2.66, rx: -.15, ry: -.25, rz: -.1, cells: 1, assembly: 0, opacity: 1, globe: 0, house: 0 },
   edges:         { x: -1.5, y: .05, scale: 2.65, rx: -.62, ry: .72, rz: .08, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
-  applications:  { x: 1.48, y: -.1, scale: 2.05, rx: -.9, ry: -.3, rz: -.2, cells: 0, assembly: 1, opacity: 1, globe: 0, house: 1 },
+  applications:  { x: 1.48, y: -.1, scale: 2.05, rx: -.18, ry: -.35, rz: -.08, cells: 0, assembly: 1, opacity: 1, globe: 0, house: 1 },
   products:      { x: -1.5, y: -.1, scale: 2.45, rx: -.32, ry: -.42, rz: -.13, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
   manufacturing: { x: 2.0, y: -.4, scale: 1.3, rx: -.45, ry: -.6, rz: -.2, cells: 0, assembly: 0, opacity: .15, globe: 1, house: 0 },
   quality:       { x: -2.8, y: -.1, scale: 1.35, rx: -.3, ry: .65, rz: .13, cells: 0, assembly: 0, opacity: .12, globe: 0, house: 0 },
@@ -321,6 +321,10 @@ function createPanels() {
   stampMesh = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
   stampMesh.position.set(.29, -.125, config.thickness / 2000 + .002);
   morph.add(stampMesh);
+  backStampMesh = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial.clone());
+  backStampMesh.position.set(-.29, -.125, -config.thickness / 2000 - .002);
+  backStampMesh.rotation.y = Math.PI;
+  morph.add(backStampMesh);
 }
 function boardFormation() {
   const thickness = config.thickness / 1000, half = thickness / 2, step = thickness / PANEL_COUNT, lap = .012;
@@ -335,6 +339,7 @@ function boardFormation() {
     });
   }
   if (stampMesh) stampMesh.position.z = half + .002;
+  if (backStampMesh) backStampMesh.position.z = -half - .002;
 }
 function houseFormation() {
   const W = 3.2, TH = .4, D = 2.0, HP = Math.PI / 2, RA = .56;
@@ -368,7 +373,7 @@ function globeFormation() {
   const phi = (1 + Math.sqrt(5)) / 2;
   /* Phones clip the 3D to the stage slot, so the shell has to be smaller there. */
   const radius = mobile() ? .55 : 1.02;
-  const size = mobile() ? .35 : .62;
+  const size = mobile() ? .2 : .32;
   const directions = [
     [0, 1, phi], [0, -1, phi], [0, 1, -phi], [0, -1, -phi],
     [1, phi, 0], [-1, phi, 0], [1, -phi, 0], [-1, -phi, 0],
@@ -655,6 +660,10 @@ function frame(now) {
     if (stampMesh) {
       stampMesh.material.opacity = .75 * Math.max(0, 1 - (current.house + current.globe) * 2) * current.opacity;
       stampMesh.visible = stampMesh.material.opacity > .01;
+    }
+    if (backStampMesh) {
+      backStampMesh.material.opacity = .75 * Math.max(0, 1 - (current.house + current.globe) * 2) * current.opacity;
+      backStampMesh.visible = backStampMesh.material.opacity > .01;
     }
   }
   shadow.position.x = current.x; shadow.position.y = boardY - .8 * current.scale;
