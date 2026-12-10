@@ -40,11 +40,11 @@ const poses = {
   engineering:   { x: -1.55, y: .05, scale: 2.35, rx: -.42, ry: .6, rz: .15, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
   cells:         { x: 1.5, y: -.12, scale: 2.66, rx: -.15, ry: -.25, rz: -.1, cells: 1, assembly: 0, opacity: 1, globe: 0, house: 0 },
   edges:         { x: -1.5, y: .05, scale: 2.65, rx: -.62, ry: .72, rz: .08, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
-  applications:  { x: 1.48, y: -.1, scale: 2.05, rx: -.18, ry: -.35, rz: -.08, cells: 0, assembly: 1, opacity: 1, globe: 0, house: 1 },
+  applications:  { x: 1.48, y: -.1, scale: 2.05, rx: .28, ry: -.4, rz: .05, cells: 0, assembly: 1, opacity: 1, globe: 0, house: 1 },
   products:      { x: -1.5, y: -.1, scale: 2.45, rx: -.32, ry: -.42, rz: -.13, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 },
   manufacturing: { x: 2.0, y: -.4, scale: 1.3, rx: -.45, ry: -.6, rz: -.2, cells: 0, assembly: 0, opacity: .15, globe: 1, house: 0 },
   quality:       { x: -2.8, y: -.1, scale: 1.35, rx: -.3, ry: .65, rz: .13, cells: 0, assembly: 0, opacity: .12, globe: 0, house: 0 },
-  final:         { x: 0, y: -1.25, scale: 2.5, rx: -.45, ry: -.45, rz: -.12, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 }
+  final:         { x: 0, y: -1.25, scale: 2.5, rx: -.15, ry: -2.2, rz: 0, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 }
 };
 
 function seededRandom(seed) {
