@@ -22,6 +22,11 @@ const textures = [];
 let materials = [];
 let globe, spin, arcs, pulse, pulseMat, tHub, globeHub;
 let house, houseMaterial;
+const PANEL_COUNT = 12;
+const FORMATIONS = { board: [], house: [], globe: [] };
+let morph, panelMaterial, stampMesh;
+const panels = [];
+const morphQa = new THREE.Quaternion(), morphQb = new THREE.Quaternion(), morphQc = new THREE.Quaternion();
 let globeSegs = 28, globeRad = 3;
 const hubW = new THREE.Vector3(), gC = new THREE.Vector3(), toCam = new THREE.Vector3(),
   outN = new THREE.Vector3(), hubScreen = new THREE.Vector3();
@@ -327,8 +332,71 @@ function createHouse() {
 /* The globe and house only exist on the homepage story; other pages never show them. */
 function ensureStoryGroups() {
   if (document.body.dataset.page !== 'home') return;
+  createPanels();
+  boardFormation();
   if (!globe) createGlobe();
   if (!house) createHouse();
+}
+/* One set of twelve XPS panels morphs between the board, the house and the globe. */
+function createPanels() {
+  if (morph) return;
+  morph = new THREE.Group();
+  scene.add(morph);
+  const geometry = new THREE.BoxGeometry(1, 1, 1);
+  panelMaterial = materials[config.finish === 'rough' ? 1 : 0].clone();
+  for (let i = 0; i < PANEL_COUNT; i++) {
+    const panel = new THREE.Mesh(geometry, panelMaterial);
+    panel.castShadow = panel.receiveShadow = true;
+    morph.add(panel);
+    panels.push(panel);
+  }
+  stampMesh = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
+  stampMesh.position.set(.29, -.125, config.thickness / 2000 + .002);
+  morph.add(stampMesh);
+}
+function boardFormation() {
+  const thickness = config.thickness / 1000, half = thickness / 2, step = thickness / PANEL_COUNT, lap = .012;
+  FORMATIONS.board = [];
+  for (let i = 0; i < PANEL_COUNT; i++) {
+    const skin = i < PANEL_COUNT / 2 ? -1 : 1;
+    const n = i % (PANEL_COUNT / 2);
+    FORMATIONS.board.push({
+      p: [-skin * lap / 2, 0, skin * (half - (n + .5) * step)],
+      q: [0, 0, 0, 1],
+      s: [1.25 - lap, .6 - lap, step]
+    });
+  }
+  if (stampMesh) stampMesh.position.z = half + .002;
+}
+function applyFormations(boardW, houseW, globeW) {
+  if (!panels.length) return;
+  const total = boardW + houseW + globeW;
+  if (total <= 0) return;
+  const wB = boardW / total, wH = houseW / total, wG = globeW / total;
+  for (let i = 0; i < PANEL_COUNT; i++) {
+    const a = FORMATIONS.board[i];
+    const b = FORMATIONS.house[i] || a;
+    const c = FORMATIONS.globe[i] || a;
+    if (!a) continue;
+    const panel = panels[i];
+    panel.position.set(
+      a.p[0] * wB + b.p[0] * wH + c.p[0] * wG,
+      a.p[1] * wB + b.p[1] * wH + c.p[1] * wG,
+      a.p[2] * wB + b.p[2] * wH + c.p[2] * wG
+    );
+    panel.scale.set(
+      a.s[0] * wB + b.s[0] * wH + c.s[0] * wG,
+      a.s[1] * wB + b.s[1] * wH + c.s[1] * wG,
+      a.s[2] * wB + b.s[2] * wH + c.s[2] * wG
+    );
+    morphQa.set(...a.q);
+    morphQb.set(...b.q);
+    morphQc.set(...c.q);
+    const q = morphQa;
+    if (wH > 0 && wB + wH > 0) q.slerp(morphQb, wH / (wB + wH));
+    if (wG > 0 && wB + wG > 0) q.slerp(morphQc, wG / (wB + wG));
+    panel.quaternion.copy(q);
+  }
 }
 function updateGlobe(w, t) {
   if (!globe) return;
@@ -569,6 +637,20 @@ function frame(now) {
     house.rotation.set(.2, (document.documentElement.dir === 'rtl' ? 1 : -1) * .4, 0);
     houseMaterial.opacity = current.house * current.opacity;
   }
+  if (document.body.dataset.page === 'home' && morph) {
+    board.visible = false;
+    assembly.visible = false;
+    cells.visible = false;
+    if (house) house.visible = false;
+    morph.position.set(current.x, boardY, 0);
+    morph.scale.setScalar(current.scale);
+    morph.quaternion.copy(quaternion);
+    applyFormations(1 - current.house - current.globe, current.house, current.globe);
+    if (stampMesh) {
+      stampMesh.material.opacity = .75 * Math.max(0, 1 - (current.house + current.globe) * 2) * current.opacity;
+      stampMesh.visible = stampMesh.material.opacity > .01;
+    }
+  }
   shadow.position.x = current.x; shadow.position.y = boardY - .8 * current.scale;
   shadow.scale.set(current.scale, current.scale * .4, current.scale);
   shadow.material.opacity = current.opacity * (target.mobileSlot ? .18 : .45) * (1 - current.house);
@@ -642,6 +724,13 @@ const api = {
     if (['smooth', 'rough'].includes(next.finish)) config.finish = next.finish;
     if (['shiplap', 'square'].includes(next.edge)) config.edge = next.edge;
     if (initialized) createBoard();
+    if (morph) {
+      const source = materials[config.finish === 'rough' ? 1 : 0];
+      panelMaterial.roughness = source.roughness;
+      panelMaterial.bumpMap = source.bumpMap;
+      panelMaterial.bumpScale = source.bumpScale;
+      boardFormation();
+    }
   },
   setMode(next) {
     mode = next === 'inspect' ? 'inspect' : 'story';

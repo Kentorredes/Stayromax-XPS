@@ -53,6 +53,14 @@ test('the house assembly belongs to Applications and replaces the exploded layer
   assert.match(scene, /1 - current\.house/, 'board and assembly fade while the house shows');
 });
 
+test('the story morphs one set of twelve panels', () => {
+  assert.match(scene, /const PANEL_COUNT = 12/);
+  assert.match(scene, /function createPanels\(/);
+  assert.match(scene, /function applyFormations\(/);
+  assert.match(scene, /FORMATIONS\.board\[/);
+  assert.match(scene, /morph\.add/);
+});
+
 const indexHtml = read('public/index.html');
 const siteJs = read('public/site.js');
 const manufacturingSection = (html) =>
