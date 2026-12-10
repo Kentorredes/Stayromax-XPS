@@ -101,3 +101,8 @@ test('Applications copy matches the house, not a single roof', () => {
   assert.match(siteJs, /The envelope, layer by layer\./);
   assert.match(siteJs, /الغلاف، طبقةً بعد طبقة\./);
 });
+
+test('the Manufacturing stage sits with the text', () => {
+  assert.match(sceneStart, /\.story-chapter\[data-scene="manufacturing"\]/);
+  assert.match(read('public/site.css'), /\[data-scene=manufacturing\][^{]*\{[^}]*min-height:0/);
+});
