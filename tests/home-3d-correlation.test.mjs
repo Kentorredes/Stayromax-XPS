@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => readFileSync(resolve(root, p), 'utf8');
+const sceneStart = read('public/scene-start.js');
+
+test('home loads the board scene', () => {
+  assert.match(sceneStart, /import\('\.\/scene\.js'\)/);
+  assert.doesNotMatch(sceneStart, /home-story-scene/);
+});
+
+test('phone board slots are installed on home, including manufacturing', () => {
+  assert.doesNotMatch(sceneStart, /dataset\.page === 'home' \|\|/);
+  assert.match(sceneStart, /\.story-chapter\[data-scene="manufacturing"\]/);
+});
+
+const scene = read('public/scene.js');
+
+test('the globe lives in the board scene and belongs to Manufacturing', () => {
+  assert.match(scene, /function updateGlobe\(/);
+  assert.match(scene, /function createGlobe\(/);
+  assert.match(scene, /manufacturing:\s*\{[^}]*globe:\s*1/);
+  assert.match(scene, /document\.body\.append\(tHub\)/, 'hub label is a body-level overlay');
+  assert.match(scene, /mobile\(\)[^;]*tHub|tHub[^;]*mobile\(\)/, 'hub label is hidden on phones');
+});
+
+const updateGlobeBody = scene.slice(
+  scene.indexOf('function updateGlobe('),
+  scene.indexOf('function makeShadow('),
+);
+
+test('the globe mirrors in Arabic and honours reduced motion', () => {
+  assert.match(updateGlobeBody, /side = rtl \? -1 : 1/);
+  assert.match(updateGlobeBody, /pulseMat\.opacity = reduce \? 0/);
+});
+
+test('the globe stays framed below 1100px', () => {
+  assert.match(updateGlobeBody, /innerWidth < 1100/);
+});
+
+test('the story groups are built only on the home route', () => {
+  assert.match(scene, /function ensureStoryGroups\(/);
+  assert.match(scene, /document\.body\.dataset\.page !== 'home'/);
+});
+
+test('the house assembly belongs to Applications and replaces the exploded layers', () => {
+  assert.match(scene, /function createHouse\(/);
+  assert.match(scene, /applications:\s*\{[^}]*house:\s*1/);
+  assert.match(scene, /1 - current\.house/, 'board and assembly fade while the house shows');
+});
+
+const indexHtml = read('public/index.html');
+const siteJs = read('public/site.js');
+const manufacturingSection = (html) =>
+  html.match(/<section[^>]*data-scene="manufacturing"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+
+test('Manufacturing shows the globe, not the factory photo', () => {
+  const staticSection = manufacturingSection(indexHtml);
+  assert.ok(staticSection, 'manufacturing section exists in index.html');
+  assert.doesNotMatch(staticSection, /photo-frame|photo-caption/);
+  assert.match(staticSection, /From Dammam’s Second Industrial City to customers in 105 countries\./);
+
+  const runtimeSection = manufacturingSection(siteJs);
+  assert.ok(runtimeSection, 'manufacturing section exists in site.js');
+  assert.doesNotMatch(runtimeSection, /photo-frame|photo-caption/);
+  assert.match(runtimeSection, /From Dammam’s Second Industrial City to customers in 105 countries\./);
+  assert.match(runtimeSection, /من المدينة الصناعية الثانية بالدمام إلى عملاء في 105 دول\./);
+});
+
+test('Applications copy matches the house, not a single roof', () => {
+  assert.doesNotMatch(indexHtml, /An inverted roof, layer by layer\./);
+  assert.match(indexHtml, /The envelope, layer by layer\./);
+  assert.doesNotMatch(siteJs, /An inverted roof, layer by layer\./);
+  assert.doesNotMatch(siteJs, /السقف المقلوب، طبقةً بعد طبقة\./);
+  assert.match(siteJs, /The envelope, layer by layer\./);
+  assert.match(siteJs, /الغلاف، طبقةً بعد طبقة\./);
+});

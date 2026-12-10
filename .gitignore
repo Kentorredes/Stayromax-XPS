@@ -50,3 +50,5 @@ public/assets/*.webp.bak
 
 # TypeScript cache
 *.tsbuildinfo
+# Agent scratch (ledger, briefs, review packages)
+.superpowers/
