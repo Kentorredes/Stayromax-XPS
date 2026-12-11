@@ -11,7 +11,7 @@ let boardTemplate = null, boardTemplatePromise = null;
 let paused = motionQuery.matches, mode = 'story', application = 'roof';
 let drag = null, manualX = 0, manualY = 0, entryStart = performance.now();
 let chapters = [], mobileSlots = [], cachedHeight = 0, inspectPose = false, stableFrames = 0;
-let slowFrameCount = 0, shadowTick = 0;
+let slowFrameCount = 0;
 const pointer = new THREE.Vector2();
 const edgeAnchor = new THREE.Vector3();
 const current = { x: 1.55, y: -.35, scale: 2.35, cells: 0, assembly: 0, opacity: 1, globe: 0, house: 0 };
@@ -501,7 +501,8 @@ function targetPose() {
     }
     const { top, bottom, center, name } = selected;
     const worldHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const clip = 'inset(' + Math.max(0, top) + 'px 0 ' + Math.max(0, height - bottom) + 'px 0)';
+    const q2 = value => Math.round(value / 2) * 2;
+    const clip = 'inset(' + q2(Math.max(0, top)) + 'px 0 ' + q2(Math.max(0, height - bottom)) + 'px 0)';
     if (canvas.style.clipPath !== clip) canvas.style.clipPath = clip;
     if (canvas.style.opacity !== '1') canvas.style.opacity = '1';
     diagnostics.chapter = name;
@@ -677,9 +678,6 @@ function frame(now) {
   stableFrames = delta < .0001 ? stableFrames + 1 : 0;
   if (!visible && !dirty && stableFrames > 2) return;
   if (!active && !dirty && stableFrames > 2 && !drag) return;
-  /* On phones the shadow pass is the expensive part: refresh it every other
-     frame instead of every frame. */
-  if (mobile()) renderer.shadowMap.needsUpdate = (shadowTick = (shadowTick + 1) % 2) === 0;
   renderer.render(scene, camera); diagnostics.frames++;
   canvas.dataset.chapter = diagnostics.chapter;
   dirty = false;
@@ -692,8 +690,9 @@ function initialize() {
     renderer.setClearColor(0xf4f7f8, 0);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .84;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = mobile() ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-    renderer.shadowMap.autoUpdate = !mobile();
+    /* Phones drop the real shadow pass entirely; the soft blob under the
+       product still grounds it. */
+    renderer.shadowMap.enabled = !mobile(); renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .1, 40); camera.position.set(0, 0, 8);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x91a5a8, .8));
