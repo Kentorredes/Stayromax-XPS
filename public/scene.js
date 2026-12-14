@@ -1,11 +1,16 @@
 ﻿import * as THREE from 'three';
 
+import { assemblies } from './models/envelope.js';
+
 // Procedural model adapter: scene choreography depends on this group, not on
 // its geometry. A verified GLTF can replace createBoard without changing it.
 const canvas = document.querySelector('#product-canvas');
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 const config = { thickness: 50, finish: 'smooth', edge: 'shiplap' };
-let renderer, scene, camera, board, product, assembly, cells, shadow, stampMaterial;
+let renderer, scene, camera, board, product, cells, shadow, stampMaterial;
+let envelopeScene, envelopeCamera, envelopeModel, envelopeKey, envelopeView, envelopeContext;
+let envelopeSpread = 1, envelopeDirty = true;
+const envelopeDim = new THREE.Color('#a4b3bb');
 let raf = 0, lastTime = 0, time = 0, dirty = true, initialized = false;
 let boardTemplate = null, boardTemplatePromise = null;
 let paused = motionQuery.matches, mode = 'story', application = 'roof';
@@ -188,32 +193,97 @@ function loadBoardAsset() {
   return boardTemplatePromise;
 }
 
-function createAssembly() {
-  if (assembly) assembly.children.forEach(mesh => {
-    mesh.material.dispose();
-    materials = materials.filter(material => material !== mesh.material);
-  });
-  disposeGroup(assembly);
-  assembly = new THREE.Group();
-  const concrete = new THREE.MeshStandardMaterial({ color: '#bac2c3', roughness: .96, metalness: 0 });
-  const membrane = new THREE.MeshStandardMaterial({ color: '#53616a', roughness: 1, metalness: 0 });
-  const finish = new THREE.MeshStandardMaterial({ color: '#dedad1', roughness: .94, metalness: 0 });
-  materials.push(concrete, membrane, finish);
-  let layerData;
-  if (application === 'wall') layerData = [[concrete, .09, -.32], [membrane, .014, -.15], [finish, .04, .28]];
-  else if (application === 'floor') layerData = [[concrete, .1, -.32], [membrane, .008, -.15], [finish, .065, .28]];
-  else {
-    const separation = new THREE.MeshStandardMaterial({ color: '#e0e7e4', roughness: 1, metalness: 0 });
-    materials.push(separation);
-    layerData = [[concrete, .14, -.43], [membrane, .012, -.20], [separation, .014, .19], [finish, .07, .38]];
+function createEnvelope(key) {
+  if (!envelopeScene) {
+    envelopeScene = new THREE.Scene();
+    envelopeCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 20);
+    const light = new THREE.DirectionalLight(0xffffff, 1.6);
+    light.position.set(-3, 5, 4);
+    envelopeScene.add(light, new THREE.HemisphereLight(0xffffff, 0x688392, 1.25));
   }
-  layerData.forEach(([material, depth, z], index) => {
-    const mesh = makeSlab(1.25, .6, depth, material, z);
-    mesh.userData.explodedZ = z; mesh.userData.layerIndex = index;
-    mesh.position.x = application === 'roof' ? (index - 1.5) * .045 : (index === 2 ? .06 : 0);
-    assembly.add(mesh);
+  envelopeModel?.traverse(node => {
+    node.geometry?.dispose();
+    node.material?.dispose();
   });
-  product.add(assembly); dirty = true;
+  envelopeModel?.removeFromParent();
+  envelopeModel = new THREE.Group();
+  envelopeScene.add(envelopeModel);
+  envelopeKey = key;
+  const wall = key === 'wall';
+  const layers = assemblies[key];
+  let edge = layers.reduce((total, [, size]) => total + size * .008, 0) / 2;
+  layers.forEach(([color, size], index) => {
+    const thickness = size * .008;
+    const geometry = new THREE.BoxGeometry(1.55, wall ? .7 : thickness, wall ? thickness : .86);
+    const cavity = wall && index === 1;
+    const material = cavity
+      ? new THREE.LineBasicMaterial({ color: '#68868f', transparent: true, opacity: .62 })
+      : new THREE.MeshStandardMaterial({ color, roughness: .86 });
+    const layer = cavity
+      ? new THREE.LineSegments(new THREE.EdgesGeometry(geometry), material)
+      : new THREE.Mesh(geometry, material);
+    if (cavity) geometry.dispose();
+    const center = edge - thickness / 2;
+    edge -= thickness;
+    layer.userData = { color: material.color.clone(), center, rank: (layers.length - 1) / 2 - index };
+    envelopeModel.add(layer);
+  });
+}
+
+function renderEnvelope(dt, snap) {
+  const surface = envelopeView?.surface;
+  if (mobile() || !surface?.isConnected || !envelopeContext) return false;
+  const rect = surface.parentElement.getBoundingClientRect();
+  if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight) return false;
+  const ratio = renderer.getPixelRatio();
+  const width = Math.min(canvas.width, Math.floor(rect.width * ratio));
+  const height = Math.min(canvas.height, Math.floor(rect.height * ratio));
+  if (!width || !height) return false;
+  const target = Number(envelopeView.exploded);
+  const distance = target - envelopeSpread;
+  const resized = surface.width !== width || surface.height !== height;
+  if (!envelopeDirty && !resized && !distance) return false;
+  if (envelopeKey !== application) createEnvelope(application);
+  envelopeSpread = snap || Math.abs(distance) <= dt / .36
+    ? target : envelopeSpread + Math.sign(distance) * dt / .36;
+  const wall = envelopeKey === 'wall';
+  const mirror = document.documentElement.dir === 'rtl' ? -1 : 1;
+  envelopeCamera.position.set(3.4 * mirror, wall ? 1.9 : 3.3, 4.8);
+  envelopeCamera.lookAt(0, 0, 0);
+  const halfHeight = Math.max(wall ? 1.12 : 1.04, 1.11 * height / width);
+  const halfWidth = halfHeight * width / height;
+  Object.assign(envelopeCamera, { left: -halfWidth, right: halfWidth, top: halfHeight, bottom: -halfHeight });
+  envelopeCamera.updateProjectionMatrix();
+  envelopeModel.children.forEach((layer, index) => {
+    const { color, center, rank } = layer.userData;
+    const spread = rank * envelopeSpread;
+    layer.position.y = wall ? spread * .44 : center + spread * .33;
+    layer.position.z = wall ? center + spread * .18 : 0;
+    const dimmed = envelopeView.selected >= 0 && envelopeView.selected !== index;
+    layer.material.color.copy(color);
+    if (dimmed) layer.material.color.lerp(envelopeDim, .83);
+    if (layer.isLineSegments) layer.material.opacity = dimmed ? .22 : .62;
+  });
+  if (resized) {
+    surface.width = width;
+    surface.height = height;
+  }
+  // Copy the preview before the story render clears the shared buffer.
+  // The destination uses a 2D context, leaving one WebGL context for the page.
+  renderer.setViewport(0, 0, width / ratio, height / ratio);
+  renderer.setScissor(0, 0, width / ratio, height / ratio);
+  renderer.setScissorTest(true);
+  try {
+    renderer.render(envelopeScene, envelopeCamera);
+    envelopeContext.clearRect(0, 0, width, height);
+    envelopeContext.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
+    surface.dataset.ready = '';
+  } finally {
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, canvas.width / ratio, canvas.height / ratio);
+  }
+  envelopeDirty = false;
+  return true;
 }
 
 /* ---------- Globe: Dammam and the export network (Manufacturing) ---------- */
@@ -634,16 +704,8 @@ function frame(now) {
   board.traverse(child => { if (child.isMesh) { child.material.transparent = child.material === stampMaterial || current.opacity < .999; child.material.opacity = child.material === stampMaterial ? current.opacity * .75 * (1 - current.assembly) : current.opacity; } });
   cells.visible = current.cells > .01;
   cells.material.opacity = current.cells * current.opacity;
-  assembly.visible = current.assembly > .01;
-  assembly.children.forEach(mesh => {
-    const spread = current.assembly * (.3 + .7 * target.explode);
-    mesh.position.z = mesh.userData.explodedZ * spread;
-    mesh.material.transparent = current.assembly < .999;
-    mesh.material.opacity = current.assembly * current.opacity;
-  });
   if (document.body.dataset.route === 'home' && morph) {
     board.visible = false;
-    assembly.visible = false;
     cells.visible = false;
     morph.position.set(current.x, boardY, 0);
     morph.scale.setScalar(current.scale);
@@ -664,8 +726,9 @@ function frame(now) {
   updateGlobe(current.globe, time);
   const visible = current.opacity > .02 || current.globe > .01;
   stableFrames = delta < .0001 ? stableFrames + 1 : 0;
-  if (!visible && !dirty && stableFrames > 2) return;
-  if (!active && !dirty && stableFrames > 2 && !drag) return;
+  const renderedEnvelope = renderEnvelope(dt, !active);
+  if (!renderedEnvelope && !visible && !dirty && stableFrames > 2) return;
+  if (!renderedEnvelope && !active && !dirty && stableFrames > 2 && !drag) return;
   renderer.render(scene, camera); diagnostics.frames++;
   canvas.dataset.chapter = diagnostics.chapter;
   dirty = false;
@@ -697,7 +760,7 @@ function initialize() {
     materials.push(stampMaterial);
     product = new THREE.Group(); scene.add(product);
     cells = new THREE.Mesh(new THREE.PlaneGeometry(1.23, .58), new THREE.MeshStandardMaterial({ map: makeCellTexture(), roughness: 1, metalness: 0, transparent: true, opacity: 0, depthWrite: false }));
-    product.add(cells); createBoard(); createAssembly(); ensureStoryGroups(); makeShadow();
+    product.add(cells); createBoard(); ensureStoryGroups(); makeShadow();
     resize();
     quaternion.setFromEuler(new THREE.Euler(poses.hero.rx, poses.hero.ry, poses.hero.rz));
     initialized = true;
@@ -752,7 +815,8 @@ const api = {
   setApplication(next) {
     if (!['roof', 'wall', 'floor'].includes(next)) return;
     application = next; diagnostics.application = next;
-    if (initialized) createAssembly();
+    envelopeDirty = true;
+    dirty = true;
   },
   pause(value) { paused = Boolean(value); dirty = true; },
   replay() { entryStart = performance.now(); paused = motionQuery.matches; dirty = true; },
@@ -762,6 +826,15 @@ window.StayromaxScene = api;
 document.addEventListener('stayromax:config', event => api.setConfig(event.detail));
 document.addEventListener('stayromax:mode', event => api.setMode(event.detail));
 document.addEventListener('stayromax:application', event => api.setApplication(event.detail));
+document.addEventListener('stayromax:envelope-view', ({ detail }) => {
+  if (detail?.surface !== envelopeView?.surface) {
+    envelopeContext = detail?.surface.getContext('2d');
+    if (detail) envelopeSpread = Number(detail.exploded);
+  }
+  envelopeView = detail;
+  if (detail && detail.application !== application) api.setApplication(detail.application);
+  envelopeDirty = true;
+});
 document.addEventListener('stayromax:pause', event => api.pause(event.detail));
 document.addEventListener('stayromax:route', () => { ensureStoryGroups(); refreshChapters(); });
 addEventListener('resize', resize, { passive: true });

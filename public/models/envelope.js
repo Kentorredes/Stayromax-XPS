@@ -1,7 +1,7 @@
 // Illustrative proportions, ordered to match the application layer list.
 const xps = ['#397fb4', 14];
 const slab = ['#a7b1b6', 22];
-const assemblies = {
+export const assemblies = {
   roof: [['#ad987c', 13], ['#dce3de', 4], xps, ['#475865', 5], slab],
   wall: [['#b98768', 24], ['#d8e1e6', 14], xps, slab],
   floor: [['#cdb69f', 8], ['#a49c92', 14], xps, ['#475865', 5], slab]
@@ -11,6 +11,14 @@ const styles = `
   .envelope-view { margin-block: 0 16px; }
   .envelope-diagram { display: block; width: 100%; height: auto; max-height: 280px;
     background: #edf3f5; border: 1px solid var(--line); border-radius: 8px; }
+  .envelope-viewport { position: relative; }
+  .envelope-render { display: none; position: absolute; inset: 0;
+    width: 100%; height: 100%; pointer-events: none;
+    background: #edf3f5; border: 1px solid var(--line); border-radius: 8px; }
+  @media (min-width: 851px) {
+    body[data-webgl="ready"] .envelope-render[data-ready] { display: block; }
+    body[data-webgl="ready"] .envelope-viewport:has(.envelope-render[data-ready]) .envelope-diagram { visibility: hidden; }
+  }
   .envelope-view button { margin-block-start: 8px; min-height: 44px; padding-inline: 12px; }
   .assembly-list .envelope-layer-button { min-height: 44px; flex: 1; text-align: start; }
   .assembly-list .envelope-layer-button[aria-pressed="true"] { color: #005b82; font-weight: 700; }
@@ -18,7 +26,7 @@ const styles = `
   .assembly-list[data-envelope] li:has([aria-pressed="false"]) { background: transparent; color: inherit; }
   .envelope-layer { transition: transform 360ms ease, opacity 180ms ease; }
   .envelope-diagram .envelope-flat { display: none; }
-  @media (max-width: 760px) {
+  @media (max-width: 850px) {
     .envelope-diagram { max-height: 160px; }
     .envelope-diagram .envelope-volume { display: none; }
     .envelope-diagram .envelope-flat { display: inline; }
@@ -70,6 +78,9 @@ export function installEnvelopeExplorer() {
       volume.style.opacity = strip.style.opacity = opacity;
       layerButtons[index].setAttribute('aria-pressed', String(selected === index));
     }
+    document.dispatchEvent(new CustomEvent('stayromax:envelope-view', {
+      detail: { surface: view.querySelector('.envelope-render'), application, exploded, selected }
+    }));
   }
 
   function mount(next) {
@@ -79,7 +90,10 @@ export function installEnvelopeExplorer() {
     view = null;
     list = target;
     const key = list?.dataset.assembly;
-    if (!Object.hasOwn(assemblies, key)) return;
+    if (!Object.hasOwn(assemblies, key)) {
+      document.dispatchEvent(new CustomEvent('stayromax:envelope-view', { detail: null }));
+      return;
+    }
     if (application !== key) selected = -1;
     application = key;
     const ar = document.documentElement.lang === 'ar';
@@ -99,7 +113,13 @@ export function installEnvelopeExplorer() {
       exploded = !exploded;
       update();
     });
-    view.append(diagram, explodeButton);
+    const viewport = document.createElement('div');
+    viewport.className = 'envelope-viewport';
+    const surface = document.createElement('canvas');
+    surface.className = 'envelope-render';
+    surface.setAttribute('aria-hidden', 'true');
+    viewport.append(diagram, surface);
+    view.append(viewport, explodeButton);
 
     const total = layers.reduce((sum, [, thickness]) => sum + thickness, 0);
     let offset = 0;
@@ -137,12 +157,13 @@ export function installEnvelopeExplorer() {
       item.replaceChildren(button);
       return button;
     });
-    update();
     list.before(view);
+    update();
   }
 
   document.addEventListener('stayromax:application', event => mount(event.detail));
   document.addEventListener('stayromax:route', () => mount());
+  document.addEventListener('stayromax:scene-ready', () => { if (view) update(); });
   document.addEventListener('stayromax:pause', event => {
     paused = Boolean(event.detail);
     if (view) update();
