@@ -1,3 +1,5 @@
+import { installEnvelopeExplorer } from './models/envelope.js';
+
 function installMobileBoardSlots() {
   for (const chapter of document.querySelectorAll('.story-chapter:not(.solid-section), .story-chapter[data-scene="manufacturing"]')) {
     if (chapter.querySelector('.mobile-board-slot')) continue;
@@ -10,6 +12,7 @@ function installMobileBoardSlots() {
 }
 document.addEventListener('stayromax:route', installMobileBoardSlots);
 installMobileBoardSlots();
+installEnvelopeExplorer();
 
 document.addEventListener('stayromax:scene-ready',()=>{window.StayromaxScene.setConfig(window.StayromaxApp.getConfig());});
 import('./scene.js').catch(error=>{document.body.dataset.webgl='failed';const loader=document.getElementById('scene-loader');if(loader)loader.hidden=true;const message=document.getElementById('scene-message');if(message)message.textContent=document.documentElement.lang==='ar'?'تعذر عرض المشهد ثلاثي الأبعاد. ما زال بإمكانك استخدام محتوى الصفحة.':'3D view unavailable. You can still use the page content.';console.warn('STAYROMAX scene unavailable:',error.message);});
