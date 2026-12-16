@@ -246,6 +246,27 @@ function createEnvelope(key) {
   overlays.heat.visible = overlays.water.visible = overlays.load.visible = false;
   envelopeModel.add(overlays.heat, overlays.water, overlays.load);
   envelopeModel.userData.overlays = overlays;
+  const building = new THREE.Group();
+  const structureMaterial = new THREE.MeshStandardMaterial({ color: '#c9d3d7', roughness: .95 });
+  const zoneMaterial = active => new THREE.MeshStandardMaterial({ color: active ? '#2f8fd0' : '#bcd3de', roughness: .8, emissive: active ? '#0c4a66' : '#000000', emissiveIntensity: active ? .35 : 0 });
+  const block = (width, height, depth, x, y, z, material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+    mesh.position.set(x, y, z);
+    building.add(mesh);
+    return mesh;
+  };
+  block(2.3, .1, 1.9, 0, -.56, 0, structureMaterial);
+  block(2.1, .78, .06, 0, -.11, -.88, structureMaterial);
+  block(.06, .78, 1.8, -1.02, -.11, 0, structureMaterial);
+  block(2.3, .1, 1.9, 0, .38, 0, structureMaterial);
+  block(2.16, .07, 1.76, 0, .31, 0, zoneMaterial(key === 'roof'));
+  block(2.0, .07, .05, 0, -.13, -.84, zoneMaterial(key === 'wall'));
+  block(.05, .07, 1.7, -.98, -.13, 0, zoneMaterial(key === 'wall'));
+  block(2.16, .07, 1.76, 0, -.47, 0, zoneMaterial(key === 'floor'));
+  block(2.26, .07, 1.86, 0, -.63, 0, zoneMaterial(key === 'foundation'));
+  building.visible = false;
+  envelopeModel.add(building);
+  envelopeModel.userData.building = building;
 }
 
 function renderEnvelope(dt, snap) {
@@ -266,14 +287,16 @@ function renderEnvelope(dt, snap) {
     ? target : envelopeSpread + Math.sign(distance) * dt / .36;
   const vertical = envelopeKey === 'wall' || envelopeKey === 'foundation';
   const mirror = document.documentElement.dir === 'rtl' ? -1 : 1;
+  const activeMode = envelopeView.mode || 'layers';
   envelopeCamera.position.set(3.4 * mirror, vertical ? 1.9 : 3.3, 4.8);
   envelopeCamera.lookAt(0, 0, 0);
-  const halfHeight = Math.max(vertical ? 1.12 : 1.04, 1.11 * height / width);
+  const halfHeight = Math.max(activeMode === 'building' ? 1.32 : vertical ? 1.12 : 1.04, 1.11 * height / width);
   const halfWidth = halfHeight * width / height;
   Object.assign(envelopeCamera, { left: -halfWidth, right: halfWidth, top: halfHeight, bottom: -halfHeight });
   envelopeCamera.updateProjectionMatrix();
   envelopeModel.children.filter(layer => layer.userData.color).forEach((layer, index) => {
     const { color, center, rank } = layer.userData;
+    layer.visible = activeMode !== 'building';
     const spread = rank * envelopeSpread;
     layer.position.y = vertical ? spread * .44 : center + spread * .33;
     layer.position.z = vertical ? center + spread * .18 : 0;
@@ -284,9 +307,10 @@ function renderEnvelope(dt, snap) {
   });
   const overlays = envelopeModel.userData.overlays;
   if (overlays) {
-    const activeMode = envelopeView.mode || 'layers';
     Object.entries(overlays).forEach(([key, group]) => { group.visible = key === activeMode; });
   }
+  const building = envelopeModel.userData.building;
+  if (building) { building.visible = activeMode === 'building'; }
   if (resized) {
     surface.width = width;
     surface.height = height;

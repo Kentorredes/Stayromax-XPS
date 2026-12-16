@@ -25,6 +25,7 @@ const styles = `
   .envelope-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
   .envelope-modes button { border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.65); font-size: 13px; }
   .envelope-modes button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  @media (max-width: 850px) { .envelope-modes { display: none; } }
   .assembly-list .envelope-layer-button { min-height: 44px; flex: 1; text-align: start; }
   .assembly-list .envelope-layer-button[aria-pressed="true"] { color: #005b82; font-weight: 700; }
   .assembly-list[data-envelope] li { padding-block: 0; }
@@ -130,7 +131,7 @@ export function installEnvelopeExplorer() {
     modes.className = 'envelope-modes';
     modes.setAttribute('role', 'group');
     modes.setAttribute('aria-label', ar ? 'عرض الأداء' : 'Performance view');
-    modeButtons = [['layers', 'Layers', 'الطبقات'], ['heat', 'Heat', 'الحرارة'], ['water', 'Water', 'الماء'], ['load', 'Load', 'الأحمال']].map(([value, en, arabic]) => {
+    modeButtons = [['layers', 'Layers', 'الطبقات'], ['building', 'Building', 'المبنى'], ['heat', 'Heat', 'الحرارة'], ['water', 'Water', 'الماء'], ['load', 'Load', 'الأحمال']].map(([value, en, arabic]) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.envelopeMode = value;
