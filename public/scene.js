@@ -228,6 +228,24 @@ function createEnvelope(key) {
     layer.userData = { color: material.color.clone(), center, rank: (layers.length - 1) / 2 - index };
     envelopeModel.add(layer);
   });
+  const overlays = { heat: new THREE.Group(), water: new THREE.Group(), load: new THREE.Group() };
+  const arrow = (group, origin, direction, length, color) => group.add(new THREE.ArrowHelper(direction.clone().normalize(), origin, length, color, Math.min(.16, length * .35), Math.min(.1, length * .2)));
+  if (vertical) {
+    [-.5, .1, .6].forEach(x => {
+      arrow(overlays.heat, new THREE.Vector3(x, -.35, -.75), new THREE.Vector3(0, 0, 1), 1.3, '#d9662e');
+      arrow(overlays.water, new THREE.Vector3(x + .2, .35, -.8), new THREE.Vector3(0, -.25, 1), 1.15, '#1b8fd0');
+      arrow(overlays.load, new THREE.Vector3(x, .8, .1), new THREE.Vector3(0, -1, 0), .45, '#16306b');
+    });
+  } else {
+    [-.45, 0, .45].forEach(x => {
+      arrow(overlays.heat, new THREE.Vector3(x, -.55, .1), new THREE.Vector3(0, 1, 0), 1.25, '#d9662e');
+      arrow(overlays.water, new THREE.Vector3(x + .18, .85, .15), new THREE.Vector3(0, -1, 0), 1.1, '#1b8fd0');
+      arrow(overlays.load, new THREE.Vector3(x, .95, 0), new THREE.Vector3(0, -1, 0), .45, '#16306b');
+    });
+  }
+  overlays.heat.visible = overlays.water.visible = overlays.load.visible = false;
+  envelopeModel.add(overlays.heat, overlays.water, overlays.load);
+  envelopeModel.userData.overlays = overlays;
 }
 
 function renderEnvelope(dt, snap) {
@@ -254,7 +272,7 @@ function renderEnvelope(dt, snap) {
   const halfWidth = halfHeight * width / height;
   Object.assign(envelopeCamera, { left: -halfWidth, right: halfWidth, top: halfHeight, bottom: -halfHeight });
   envelopeCamera.updateProjectionMatrix();
-  envelopeModel.children.forEach((layer, index) => {
+  envelopeModel.children.filter(layer => layer.userData.color).forEach((layer, index) => {
     const { color, center, rank } = layer.userData;
     const spread = rank * envelopeSpread;
     layer.position.y = vertical ? spread * .44 : center + spread * .33;
@@ -264,6 +282,11 @@ function renderEnvelope(dt, snap) {
     if (dimmed) layer.material.color.lerp(envelopeDim, .83);
     if (layer.isLineSegments) layer.material.opacity = dimmed ? .22 : .62;
   });
+  const overlays = envelopeModel.userData.overlays;
+  if (overlays) {
+    const activeMode = envelopeView.mode || 'layers';
+    Object.entries(overlays).forEach(([key, group]) => { group.visible = key === activeMode; });
+  }
   if (resized) {
     surface.width = width;
     surface.height = height;
