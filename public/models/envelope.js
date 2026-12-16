@@ -4,7 +4,9 @@ const slab = ['#a7b1b6', 22];
 export const assemblies = {
   roof: [['#ad987c', 13], ['#dce3de', 4], xps, ['#475865', 5], slab],
   wall: [['#b98768', 24], ['#d8e1e6', 14], xps, slab],
-  floor: [['#cdb69f', 8], ['#a49c92', 14], xps, ['#475865', 5], slab]
+  floor: [['#cdb69f', 8], ['#a49c92', 14], xps, ['#475865', 5], slab],
+  foundation: [['#bdb3a6', 10], xps, ['#475865', 6], slab],
+  specialized: [['#dce3de', 6], ['#397fb4', 26], slab]
 };
 
 const styles = `
@@ -97,7 +99,7 @@ export function installEnvelopeExplorer() {
     if (application !== key) selected = -1;
     application = key;
     const ar = document.documentElement.lang === 'ar';
-    const wall = key === 'wall';
+    const vertical = key === 'wall' || key === 'foundation';
     const layers = assemblies[key];
     view = document.createElement('div');
     view.className = 'envelope-view';
@@ -124,8 +126,8 @@ export function installEnvelopeExplorer() {
     const total = layers.reduce((sum, [, thickness]) => sum + thickness, 0);
     let offset = 0;
     groups = layers.map(([color, thickness], index) => {
-      const cavity = wall && index === 1;
-      const volume = layerVolume(color, thickness, wall, cavity);
+      const cavity = key === 'wall' && index === 1;
+      const volume = layerVolume(color, thickness, vertical, cavity);
       const strip = svg('rect', {
         class: 'envelope-layer', x: 57, width: 206, height: thickness,
         fill: cavity ? 'none' : color, stroke: cavity ? '#7c929d' : '#567182',
@@ -134,11 +136,11 @@ export function installEnvelopeExplorer() {
       // Draw the back of the stack first, so the nearer faces cover its edges.
       diagramVolume.prepend(volume);
       diagramFlat.append(strip);
-      const x = wall ? 160 - (132 + total) / 2 + offset : 61;
-      const y = wall ? 98 - offset * .48 : 119 - total / 2 + offset;
+      const x = vertical ? 160 - (132 + total) / 2 + offset : 61;
+      const y = vertical ? 98 - offset * .48 : 119 - total / 2 + offset;
       const flatY = 110 - total / 2 + offset;
       const rank = (layers.length - 1) / 2 - index;
-      const lift = rank * (wall ? 54 : 17);
+      const lift = rank * (vertical ? 54 : 17);
       const flatLift = rank * 17;
       offset += thickness;
       return { volume, strip, x, y, flatY, lift, flatLift };

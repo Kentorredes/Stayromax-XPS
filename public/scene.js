@@ -209,13 +209,13 @@ function createEnvelope(key) {
   envelopeModel = new THREE.Group();
   envelopeScene.add(envelopeModel);
   envelopeKey = key;
-  const wall = key === 'wall';
+  const vertical = key === 'wall' || key === 'foundation';
   const layers = assemblies[key];
   let edge = layers.reduce((total, [, size]) => total + size * .008, 0) / 2;
   layers.forEach(([color, size], index) => {
     const thickness = size * .008;
-    const geometry = new THREE.BoxGeometry(1.55, wall ? .7 : thickness, wall ? thickness : .86);
-    const cavity = wall && index === 1;
+    const geometry = new THREE.BoxGeometry(1.55, vertical ? .7 : thickness, vertical ? thickness : .86);
+    const cavity = key === 'wall' && index === 1;
     const material = cavity
       ? new THREE.LineBasicMaterial({ color: '#68868f', transparent: true, opacity: .62 })
       : new THREE.MeshStandardMaterial({ color, roughness: .86 });
@@ -246,19 +246,19 @@ function renderEnvelope(dt, snap) {
   if (envelopeKey !== application) createEnvelope(application);
   envelopeSpread = snap || Math.abs(distance) <= dt / .36
     ? target : envelopeSpread + Math.sign(distance) * dt / .36;
-  const wall = envelopeKey === 'wall';
+  const vertical = envelopeKey === 'wall' || envelopeKey === 'foundation';
   const mirror = document.documentElement.dir === 'rtl' ? -1 : 1;
-  envelopeCamera.position.set(3.4 * mirror, wall ? 1.9 : 3.3, 4.8);
+  envelopeCamera.position.set(3.4 * mirror, vertical ? 1.9 : 3.3, 4.8);
   envelopeCamera.lookAt(0, 0, 0);
-  const halfHeight = Math.max(wall ? 1.12 : 1.04, 1.11 * height / width);
+  const halfHeight = Math.max(vertical ? 1.12 : 1.04, 1.11 * height / width);
   const halfWidth = halfHeight * width / height;
   Object.assign(envelopeCamera, { left: -halfWidth, right: halfWidth, top: halfHeight, bottom: -halfHeight });
   envelopeCamera.updateProjectionMatrix();
   envelopeModel.children.forEach((layer, index) => {
     const { color, center, rank } = layer.userData;
     const spread = rank * envelopeSpread;
-    layer.position.y = wall ? spread * .44 : center + spread * .33;
-    layer.position.z = wall ? center + spread * .18 : 0;
+    layer.position.y = vertical ? spread * .44 : center + spread * .33;
+    layer.position.z = vertical ? center + spread * .18 : 0;
     const dimmed = envelopeView.selected >= 0 && envelopeView.selected !== index;
     layer.material.color.copy(color);
     if (dimmed) layer.material.color.lerp(envelopeDim, .83);
@@ -813,7 +813,7 @@ const api = {
     dirty = true;
   },
   setApplication(next) {
-    if (!['roof', 'wall', 'floor'].includes(next)) return;
+    if (!['roof', 'wall', 'floor', 'foundation', 'specialized'].includes(next)) return;
     application = next; diagnostics.application = next;
     envelopeDirty = true;
     dirty = true;
