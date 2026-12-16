@@ -22,6 +22,9 @@ const styles = `
     body[data-webgl="ready"] .envelope-viewport:has(.envelope-render[data-ready]) .envelope-diagram { visibility: hidden; }
   }
   .envelope-view button { margin-block-start: 8px; min-height: 44px; padding-inline: 12px; }
+  .envelope-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
+  .envelope-modes button { border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.65); font-size: 13px; }
+  .envelope-modes button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .assembly-list .envelope-layer-button { min-height: 44px; flex: 1; text-align: start; }
   .assembly-list .envelope-layer-button[aria-pressed="true"] { color: #005b82; font-weight: 700; }
   .assembly-list[data-envelope] li { padding-block: 0; }
@@ -67,8 +70,8 @@ export function installEnvelopeExplorer() {
   const style = document.createElement('style');
   style.textContent = styles;
   document.head.append(style);
-  let view, list, explodeButton, groups, layerButtons;
-  let application, selected = -1, exploded = true, paused = false;
+  let view, list, explodeButton, groups, layerButtons, modeButtons = [];
+  let application, selected = -1, exploded = true, paused = false, mode = 'layers';
 
   function update() {
     view.toggleAttribute('data-paused', paused);
@@ -80,8 +83,9 @@ export function installEnvelopeExplorer() {
       volume.style.opacity = strip.style.opacity = opacity;
       layerButtons[index].setAttribute('aria-pressed', String(selected === index));
     }
+    modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.envelopeMode === mode)));
     document.dispatchEvent(new CustomEvent('stayromax:envelope-view', {
-      detail: { surface: view.querySelector('.envelope-render'), application, exploded, selected }
+      detail: { surface: view.querySelector('.envelope-render'), application, exploded, selected, mode }
     }));
   }
 
@@ -122,6 +126,21 @@ export function installEnvelopeExplorer() {
     surface.setAttribute('aria-hidden', 'true');
     viewport.append(diagram, surface);
     view.append(viewport, explodeButton);
+    const modes = document.createElement('div');
+    modes.className = 'envelope-modes';
+    modes.setAttribute('role', 'group');
+    modes.setAttribute('aria-label', ar ? 'عرض الأداء' : 'Performance view');
+    modeButtons = [['layers', 'Layers', 'الطبقات'], ['heat', 'Heat', 'الحرارة'], ['water', 'Water', 'الماء'], ['load', 'Load', 'الأحمال']].map(([value, en, arabic]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.envelopeMode = value;
+      button.textContent = ar ? arabic : en;
+      button.setAttribute('aria-pressed', String(mode === value));
+      button.addEventListener('click', () => { mode = value; update(); });
+      return button;
+    });
+    modes.append(...modeButtons);
+    view.append(modes);
 
     const total = layers.reduce((sum, [, thickness]) => sum + thickness, 0);
     let offset = 0;
