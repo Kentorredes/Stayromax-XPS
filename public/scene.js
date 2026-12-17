@@ -459,7 +459,8 @@ function boardFormation() {
     const skin = i < PANEL_COUNT / 2 ? -1 : 1;
     const n = i % (PANEL_COUNT / 2);
     FORMATIONS.board.push({
-      p: [-skin * lap / 2, 0, skin * (half - (n + .5) * step)],
+      /* Offset on all edges, so the lapped shoulder shows all round. */
+      p: [-skin * lap / 2, skin * lap / 2, skin * (half - (n + .5) * step)],
       q: [0, 0, 0, 1],
       s: [1.25 - lap, .6 - lap, step]
     });
