@@ -536,8 +536,8 @@ function updateGlobe(w, t) {
   if (!globe.visible) { tHub.style.opacity = 0; return; }
   const m = mobile(), reduce = motionQuery.matches;
   globe.scale.setScalar(Math.max(.001, w * (m ? .5 : 1)));
-  globe.rotation.set(.42, 0, 0);
-  spin.rotation.set(0, -.8 + (reduce ? 0 : Math.sin(t * .16) * .26), 0);
+  globe.rotation.set(.995, 0, 0);
+  spin.rotation.set(0, .04 + (reduce ? 0 : Math.sin(t * .16) * .06), 0);
   const ph = (t * .55) % 1;
   pulse.scale.setScalar(1 + ph * 2.4);
   pulseMat.opacity = reduce ? 0 : 1 - ph;
