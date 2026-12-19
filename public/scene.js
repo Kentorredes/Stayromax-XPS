@@ -255,6 +255,7 @@ function createEnvelope(key) {
   envelopeModel.userData.overlays = overlays;
   const building = new THREE.Group();
   const structureMaterial = new THREE.MeshStandardMaterial({ color: '#c9d3d7', roughness: .95 });
+  const interiorMaterial = new THREE.MeshStandardMaterial({ color: '#dfe6e9', roughness: .98 });
   const zoneMaterial = active => new THREE.MeshStandardMaterial({ color: active ? '#2f8fd0' : '#bcd3de', roughness: .8, emissive: active ? '#0c4a66' : '#000000', emissiveIntensity: active ? .35 : 0 });
   const block = (width, height, depth, x, y, z, material) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
@@ -262,15 +263,36 @@ function createEnvelope(key) {
     building.add(mesh);
     return mesh;
   };
-  block(2.3, .1, 1.9, 0, -.56, 0, structureMaterial);
-  block(2.1, .78, .06, 0, -.11, -.88, structureMaterial);
-  block(.06, .78, 1.8, -1.02, -.11, 0, structureMaterial);
-  block(2.3, .1, 1.9, 0, .38, 0, structureMaterial);
-  block(2.16, .07, 1.76, 0, .31, 0, zoneMaterial(key === 'roof'));
-  block(2.0, .07, .05, 0, -.13, -.84, zoneMaterial(key === 'wall'));
-  block(.05, .07, 1.7, -.98, -.13, 0, zoneMaterial(key === 'wall'));
-  block(2.16, .07, 1.76, 0, -.47, 0, zoneMaterial(key === 'floor'));
-  block(2.26, .07, 1.86, 0, -.63, 0, zoneMaterial(key === 'foundation'));
+  // A wall with real openings, extruded from a shape with holes.
+  const wallPanel = (width, height, holes, x, y, z, rotateY, material) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-width / 2, 0); shape.lineTo(width / 2, 0); shape.lineTo(width / 2, height); shape.lineTo(-width / 2, height); shape.closePath();
+    holes.forEach(([hx, hy, hw, hh]) => {
+      const hole = new THREE.Path();
+      hole.moveTo(hx - hw, hy - hh); hole.lineTo(hx + hw, hy - hh); hole.lineTo(hx + hw, hy + hh); hole.lineTo(hx - hw, hy + hh); hole.closePath();
+      shape.holes.push(hole);
+    });
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: .08, bevelEnabled: false }), material);
+    mesh.position.set(x, y, z); mesh.rotation.y = rotateY;
+    building.add(mesh);
+    return mesh;
+  };
+  // Foundation, two storeys, an interior floor and a half roof: the front-right is cut away.
+  block(2.36, .1, 1.96, 0, -.56, 0, structureMaterial);
+  wallPanel(2.2, .5, [[-.55, .3, .24, .13], [.55, .3, .24, .13]], 0, -.56, -.88, 0, structureMaterial);
+  wallPanel(1.76, .5, [[0, .3, .3, .13]], -1.08, -.56, 0, Math.PI / 2, structureMaterial);
+  wallPanel(2.2, .44, [[-.6, .24, .2, .12], [0, .24, .2, .12], [.6, .24, .2, .12]], 0, -.06, -.88, 0, structureMaterial);
+  wallPanel(1.76, .44, [[-.4, .24, .2, .12], [.4, .24, .2, .12]], -1.08, -.06, 0, Math.PI / 2, structureMaterial);
+  block(2.12, .08, 1.72, 0, -.08, .04, interiorMaterial);
+  block(2.24, .06, .94, 0, .41, -.47, structureMaterial);
+  block(2.24, .14, .05, 0, .47, -.88, structureMaterial);
+  block(2.12, .12, .04, 0, .34, -.8, interiorMaterial);
+  // XPS zones, one per envelope position.
+  block(2.08, .04, .8, 0, .45, -.46, zoneMaterial(key === 'roof'));
+  block(2.1, .72, .03, 0, -.18, -.78, zoneMaterial(key === 'wall'));
+  block(.03, .72, 1.66, -1.0, -.18, 0, zoneMaterial(key === 'wall'));
+  block(2.06, .04, 1.66, 0, -.13, .04, zoneMaterial(key === 'floor'));
+  block(2.3, .06, 1.9, 0, -.62, 0, zoneMaterial(key === 'foundation'));
   building.visible = false;
   envelopeModel.add(building);
   envelopeModel.userData.building = building;
