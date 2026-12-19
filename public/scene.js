@@ -229,7 +229,14 @@ function createEnvelope(key) {
     envelopeModel.add(layer);
   });
   const overlays = { heat: new THREE.Group(), water: new THREE.Group(), load: new THREE.Group() };
-  const arrow = (group, origin, direction, length, color) => group.add(new THREE.ArrowHelper(direction.clone().normalize(), origin, length, color, Math.min(.16, length * .35), Math.min(.1, length * .2)));
+  let arrowIndex = 0;
+  const arrow = (group, origin, direction, length, color) => {
+    const dir = direction.clone().normalize();
+    const helper = new THREE.ArrowHelper(dir, origin, length, color, Math.min(.16, length * .35), Math.min(.1, length * .2));
+    helper.userData.flow = { origin: origin.clone(), dir, span: length * .6, phase: (arrowIndex++ % 5) / 5 };
+    helper.children.forEach(part => { if (part.material) part.material.transparent = true; });
+    group.add(helper);
+  };
   if (vertical) {
     [-.5, .1, .6].forEach(x => {
       arrow(overlays.heat, new THREE.Vector3(x, -.35, -.75), new THREE.Vector3(0, 0, 1), 1.3, '#d9662e');
@@ -281,13 +288,14 @@ function renderEnvelope(dt, snap) {
   const target = Number(envelopeView.exploded);
   const distance = target - envelopeSpread;
   const resized = surface.width !== width || surface.height !== height;
-  if (!envelopeDirty && !resized && !distance) return false;
+  const activeMode = envelopeView.mode || 'layers';
+  const animated = activeMode === 'heat' || activeMode === 'water' || activeMode === 'load';
+  if (!envelopeDirty && !resized && !distance && !animated) return false;
   if (envelopeKey !== application) createEnvelope(application);
   envelopeSpread = snap || Math.abs(distance) <= dt / .36
     ? target : envelopeSpread + Math.sign(distance) * dt / .36;
   const vertical = envelopeKey === 'wall' || envelopeKey === 'foundation';
   const mirror = document.documentElement.dir === 'rtl' ? -1 : 1;
-  const activeMode = envelopeView.mode || 'layers';
   envelopeCamera.position.set(3.4 * mirror, vertical ? 1.9 : 3.3, 4.8);
   envelopeCamera.lookAt(0, 0, 0);
   const halfHeight = Math.max(activeMode === 'building' ? 1.32 : vertical ? 1.12 : 1.04, 1.11 * height / width);
@@ -308,6 +316,16 @@ function renderEnvelope(dt, snap) {
   const overlays = envelopeModel.userData.overlays;
   if (overlays) {
     Object.entries(overlays).forEach(([key, group]) => { group.visible = key === activeMode; });
+    if (animated) {
+      const active = overlays[activeMode];
+      active?.children.forEach(helper => {
+        const flow = helper.userData.flow;
+        if (!flow) return;
+        const cycle = (time * .35 + flow.phase) % 1;
+        helper.position.copy(flow.origin).addScaledVector(flow.dir, cycle * flow.span);
+        helper.children.forEach(part => { if (part.material) part.material.opacity = .35 + .65 * Math.sin(Math.PI * cycle); });
+      });
+    }
   }
   const building = envelopeModel.userData.building;
   if (building) { building.visible = activeMode === 'building'; }
