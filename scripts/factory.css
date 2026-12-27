@@ -1,0 +1,48 @@
+
+.plant-intro h1,.quality-lead h1 {font-size:clamp(38px,4.7vw,76px);line-height:1.1;letter-spacing:-.047em;font-weight:500;text-wrap:balance}
+:is(.plant-intro,.quality-lead) p {font-size:clamp(16px,1.27vw,20px);line-height:1.7}
+.factory-tour {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-width:0;margin:0;padding:0;border:0}
+.tour-stop {display:contents}
+.tour-stop figure {display:none;grid-column:1/-1;grid-row:1;margin:0}
+.tour-stop input:checked ~ figure {display:block}
+.tour-stop figure img,.quality-lead img {aspect-ratio:1.52;object-fit:cover;border-radius:5px}
+.tour-stop figcaption {display:flex;align-items:baseline;gap:14px;margin-top:12px;font-size:14px;color:var(--muted)}
+.tour-stop bdi {font-size:12px;white-space:nowrap;color:#005b82;font-weight:700}
+.tour-stop label {cursor:pointer;display:block;padding-block:4px 6px;border-bottom:3px solid transparent}
+.tour-stop label img {aspect-ratio:2.2;object-fit:cover;opacity:.65}
+.tour-stop input:checked + label {border-color:#007ba2}
+.tour-stop input:checked + label img,.tour-stop label:hover img {opacity:1}
+.tour-stop input:focus-visible + label {outline:2px solid #14386a;outline-offset:3px}
+.plant-links {align-items:center}
+.plant-steps {counter-reset:stage}
+.plant-steps > div {counter-increment:stage;position:relative;padding-top:30px;border-top:1px solid #88b6cb}
+.plant-steps > div::before {content:counter(stage,decimal-leading-zero);position:absolute;top:-12px;inset-inline-start:0;padding-inline-end:14px;color:#005b82;background:var(--bg,#f4f7f8);font-weight:700}
+.plant-process .plant-steps {margin-top:52px}
+.plant-steps h3 {font-weight:600;font-size:22px}
+.plant-steps svg {margin-inline:auto}
+.test-guide {display:grid;grid-template-columns:40fr 54fr;gap:6%;padding-top:42px;border-top:1px solid var(--line);margin-top:clamp(46px,6vw,94px)}
+.test-guide h2 {font-size:clamp(30px,3vw,48px)}
+.test-guide p {margin-top:16px;line-height:1.65}
+.test-guide dl {margin:0}
+.test-guide dl div {display:grid;grid-template-columns:30fr 70fr;gap:14px;padding-block:22px;border-bottom:1px solid var(--line)}
+.test-guide dl div:first-child {padding-top:0}
+.test-guide dt a {color:#005b82;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:5px;display:inline-block}
+.test-guide dd {margin:0;font-size:18px}
+.test-guide dd p {font-size:15px;margin-top:6px}
+.quality-page .text-link {margin-top:18px}
+.quality-page .actions {margin-top:6px}
+.quality-page .scope-index {grid-template-columns:40fr 54fr}
+[dir=rtl] :is(.plant-intro,.quality-lead) h1,html[lang=hi] :is(.plant-intro,.quality-lead) h1 {letter-spacing:normal;line-height:1.4}
+@media(max-width:850px){
+ .test-guide,.quality-page .scope-index {grid-template-columns:minmax(0,1fr);gap:32px}
+ .plant-steps {gap:40px}
+ .plant-intro h1,.quality-lead h1 {font-size:clamp(31px,7vw,48px)}
+ .factory-tour {gap:7px}
+ .tour-stop label img {aspect-ratio:1.4}
+ .tour-stop figcaption {min-height:3em}
+}
+@media(max-width:530px){
+ .test-guide dl div {grid-template-columns:1fr;gap:8px}
+ .tour-stop label img {min-height:42px}
+ .plant-intro .plant-links {gap:14px}
+}

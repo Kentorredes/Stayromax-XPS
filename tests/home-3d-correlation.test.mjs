@@ -8,6 +8,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const sceneStart = read('public/scene-start.js');
 
+test('pausing the homepage leaves wheel scrolling to the browser', () => {
+  assert.match(sceneStart, /virtualScroll: \(\) => !lenis\.isStopped/);
+  assert.match(sceneStart, /cancelAnimationFrame\(frame\)/);
+});
+
 test('home loads the board scene', () => {
   assert.match(sceneStart, /import\('\.\/scene\.js'\)/);
   assert.doesNotMatch(sceneStart, /home-story-scene/);
@@ -89,13 +94,14 @@ test('Manufacturing shows the globe, not the factory photo', () => {
   const staticSection = manufacturingSection(indexHtml);
   assert.ok(staticSection, 'manufacturing section exists in index.html');
   assert.doesNotMatch(staticSection, /photo-frame|photo-caption/);
-  assert.match(staticSection, /From Dammam’s Second Industrial City to customers in 105 countries\./);
+  assert.match(staticSection, /Made in<br><span>Saudi Arabia/);
 
   const runtimeSection = manufacturingSection(siteJs);
   assert.ok(runtimeSection, 'manufacturing section exists in site.js');
+  assert.doesNotMatch(staticSection + runtimeSection + manufacturingSection(read('public/ar.html')), /105 (countries|دول)/);
   assert.doesNotMatch(runtimeSection, /photo-frame|photo-caption/);
-  assert.match(runtimeSection, /From Dammam’s Second Industrial City to customers in 105 countries\./);
-  assert.match(runtimeSection, /من المدينة الصناعية الثانية بالدمام إلى عملاء في 105 دول\./);
+  assert.match(runtimeSection, /Made in<br><span>Saudi Arabia/);
+  assert.match(runtimeSection, /صُنع في<br><span>السعودية/);
 });
 
 test('Applications copy matches the house, not a single roof', () => {
@@ -143,7 +149,9 @@ test('the home gate follows the router route', () => {
 test('the board keeps its print only while it is a board', () => {
   assert.match(scene, /printMesh = new THREE\.Mesh\(/);
   assert.match(scene, /assets\/images\/back-print\.png/);
-  assert.match(scene, /printMesh\.material\.opacity = Math\.max\(0, 1 - \(current\.house \+ current\.globe\) \* 2\)/);
+  assert.match(scene, /inkOpacity = \(1 - current\.cells\) \* Math\.max\(0, 1 - \(current\.house \+ current\.globe\) \* 2\)/);
+  assert.match(scene, /printMesh\.material\.opacity = inkOpacity/);
+  assert.doesNotMatch(scene, /cells\.visible = false/);
 });
 
 test('the house stands upright', () => {

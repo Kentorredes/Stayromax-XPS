@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -89,16 +89,31 @@ test('active site code and styles do not reveal a product image fallback', () =>
   }
 });
 
-test('product listing and cart retain product photography with matching grids', () => {
+test('product listing uses the printed preview and cart retains its board drawing', () => {
   const styles = readFileSync(resolve(root, 'public/site.css'), 'utf8');
 
-  assert.ok(siteSource.includes('<article class="product-card" id="product-result"><img src="${assets.product}"'), 'products page includes its product photo');
-  assert.ok(siteSource.includes('<div class="cart-item"><img src="${assets.product}"'), 'cart items include their product thumbnail');
+  for (const container of ['cart-item', 'selection-visual']) {
+    assert.ok(siteSource.includes('class="' + container + '">${boardDrawing()}'));
+  }
+  const sample = readFileSync(resolve(root, 'public/models/sample.js'), 'utf8');
+  for (const name of ['products.html','ar-products.html']) {
+    const page = readFileSync(resolve(root, 'public', name), 'utf8');
+    const preview = page.match(/<xps-sample[^]*?<\/xps-sample>/)[0];
+    assert.ok(preview.includes('assets/images/xps-board-preview.webp'));
+    assert.ok(!preview.includes('board-drawing'));
+  }
+  assert.ok(existsSync(resolve(root, 'public/assets/images/xps-board-preview.webp')));
+  assert.ok(sample.includes('color:0x397fb4'));
+  assert.ok(sceneSource.includes("const foamColor = '#397fb4'"));
+  assert.ok(siteSource.includes('fill="#397fb4"'));
+  for (const size of [800, 1600]) {
+    assert.equal(existsSync(resolve(root, 'public/assets/images/xps-panel-' + size + '.webp')), false);
+  }
   assert.match(styles, /\.cart-item\{[^}]*grid-template-columns:100px 1fr 90px 40px/);
   assert.match(styles, /\.drawer-inner \.cart-item\{grid-template-columns:70px 1fr 65px 30px/);
   assert.match(styles, /\.product-card\{[^}]*grid-template-columns:1\.5fr 1fr/);
-  assert.match(styles, /\.cart-item img\{/);
-  assert.match(styles, /\.product-card img\{/);
+  assert.match(styles, /\.cart-item \.board-drawing\{/);
+  assert.match(styles, /\.product-card \.board-drawing\{/);
 });
 
 test('scene loads the optimized GLB with Draco and retains its procedural fallback', () => {
@@ -106,4 +121,25 @@ test('scene loads the optimized GLB with Draco and retains its procedural fallba
   assert.ok(sceneSource.includes('DRACOLoader'), 'scene configures DRACOLoader');
   assert.ok(sceneSource.includes('STAYROMAX-XPS-Board-Template1.optimized.glb'), 'scene loads the optimized board');
   assert.ok(sceneSource.includes('createBoard()'), 'procedural board remains available');
+});
+
+test('insert faces have nonzero area and every edge closes', async () => {
+  const source = readFileSync(resolve(root, 'public/models/block-insert.js'), 'utf8');
+  const { positions, triangles } = await import('data:text/javascript,' + encodeURIComponent(source));
+  assert.equal(positions.length, 84 * 3);
+  const point = i => positions.slice(i*3, i*3+3);
+  const edges = new Set();
+  for (let i=0; i<triangles.length; i+=3) {
+    const [a,b,c] = triangles.slice(i,i+3);
+    const origin = point(a);
+    const [x,y,z] = point(b).map((v,k)=>v-origin[k]);
+    const [u,v,w] = point(c).map((n,k)=>n-origin[k]);
+    assert.ok(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>0, 'Collapsed triangle at index '+i);
+    for (const [from,to] of [[a,b],[b,c],[c,a]]) {
+      assert.ok(!edges.has(from+':'+to));
+      edges.add(from+':'+to);
+    }
+  }
+  assert.equal(edges.size,164*3);
+  for (const edge of edges) assert.ok(edges.has(edge.split(':').reverse().join(':')));
 });

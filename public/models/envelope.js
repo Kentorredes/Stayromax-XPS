@@ -10,6 +10,7 @@ export const assemblies = {
 };
 
 const styles = `
+  .envelope-explanation:not([hidden]) { margin-block: 12px; }
   .envelope-view { margin-block: 0 16px; }
   .envelope-diagram { display: block; width: 100%; height: auto; max-height: 280px;
     background: #edf3f5; border: 1px solid var(--line); border-radius: 8px; }
@@ -17,15 +18,13 @@ const styles = `
   .envelope-render { display: none; position: absolute; inset: 0;
     width: 100%; height: 100%; pointer-events: none;
     background: #edf3f5; border: 1px solid var(--line); border-radius: 8px; }
-  @media (min-width: 851px) {
-    body[data-webgl="ready"] .envelope-render[data-ready] { display: block; }
-    body[data-webgl="ready"] .envelope-viewport:has(.envelope-render[data-ready]) .envelope-diagram { visibility: hidden; }
-  }
+  body[data-webgl="ready"] .envelope-render[data-ready] { display: block; }
+  body[data-webgl="ready"] .envelope-viewport:has(.envelope-render[data-ready]) .envelope-diagram { visibility: hidden; }
   .envelope-view button { margin-block-start: 8px; min-height: 44px; padding-inline: 12px; }
   .envelope-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
   .envelope-modes button { border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.65); font-size: 13px; }
   .envelope-modes button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-  @media (max-width: 850px) { .envelope-modes { display: none; } }
+  body:not([data-webgl="ready"]) .envelope-modes { display: none; }
   .assembly-list .envelope-layer-button { min-height: 44px; flex: 1; text-align: start; }
   .assembly-list .envelope-layer-button[aria-pressed="true"] { color: #005b82; font-weight: 700; }
   .assembly-list[data-envelope] li { padding-block: 0; }
@@ -33,7 +32,7 @@ const styles = `
   .envelope-layer { transition: transform 360ms ease, opacity 180ms ease; }
   .envelope-diagram .envelope-flat { display: none; }
   @media (max-width: 850px) {
-    .envelope-diagram { max-height: 160px; }
+    .envelope-diagram { max-height: 225px; }
     .envelope-diagram .envelope-volume { display: none; }
     .envelope-diagram .envelope-flat { display: inline; }
   }
@@ -75,8 +74,37 @@ export function installEnvelopeExplorer() {
   let application, selected = -1, exploded = true, paused = false, mode = 'layers';
 
   function update() {
+    if (view.closest('#assemblies,.explorer-body')) {
+      explodeButton.textContent = mode === 'building'
+        ? (exploded ? (window.xpsText('Lower roof','أعد السقف')) : (window.xpsText('Lift roof','ارفع السقف')))
+        : exploded
+        ? (window.xpsText('Assemble layers','اجمع الطبقات'))
+        : (window.xpsText('Separate layers','افصل الطبقات'));
+    }
+    const tools=view.querySelector('.building-tools');
+    if(tools){
+      const surface=view.querySelector('.envelope-render');
+      const building=mode==='building';
+      tools.hidden=!building;
+      surface.dataset.view=mode;
+      surface.tabIndex=building?0:-1;
+      if(building)surface.removeAttribute('aria-hidden');
+      else surface.setAttribute('aria-hidden','true');
+      const tag=view.querySelector('.layer-tag');
+      tag.hidden=selected<0 || mode!=='layers';
+      tag.textContent=tag.hidden?'':(selected+1)+' · '+layerButtons[selected].textContent;
+    }
+    const explanation = view.querySelector('.envelope-explanation');
+    let caption = '';
+    if (mode === 'heat') {
+      caption = window.xpsText('The curved arrows illustrate how XPS slows heat transfer through the assembly.','توضّح الأسهم المنحنية كيف تحدّ ألواح العزل من انتقال الحرارة عبر الطبقات.');
+    } else if (mode === 'water' && application === 'foundation') {
+      caption = window.xpsText('Water drains along the outer layer. The membrane waterproofs the foundation wall.','تُصرّف المياه على طول الطبقة الخارجية، ويوفّر الغشاء العزل المائي لجدار الأساس.');
+    }
+    explanation.textContent = caption;
+    explanation.hidden = !caption;
     view.toggleAttribute('data-paused', paused);
-    explodeButton.setAttribute('aria-pressed', String(exploded));
+    
     for (const [index, { volume, strip, x, y, flatY, lift, flatLift }] of groups.entries()) {
       const opacity = selected < 0 || selected === index ? 1 : .27;
       volume.style.transform = `translate(${x}px, ${y - (exploded ? lift : 0)}px)`;
@@ -90,6 +118,8 @@ export function installEnvelopeExplorer() {
     }));
   }
 
+  const initialMode = new URLSearchParams(location.search).get('view');
+  if(document.body.dataset.route==='applications' && ['layers','building','heat','water','load'].includes(initialMode)) mode=initialMode;
   function mount(next) {
     const target = document.querySelector('#application-copy .assembly-list');
     if (target === list || (next && next !== target?.dataset.assembly)) return;
@@ -103,7 +133,6 @@ export function installEnvelopeExplorer() {
     }
     if (application !== key) selected = -1;
     application = key;
-    const ar = document.documentElement.lang === 'ar';
     const vertical = key === 'wall' || key === 'foundation';
     const layers = assemblies[key];
     view = document.createElement('div');
@@ -115,7 +144,7 @@ export function installEnvelopeExplorer() {
     explodeButton = document.createElement('button');
     explodeButton.type = 'button';
     explodeButton.className = 'btn btn-light';
-    explodeButton.textContent = ar ? 'عرض الطبقات مفككة' : 'Exploded view';
+    explodeButton.textContent = window.xpsText('Exploded view','عرض الطبقات مفككة');
     explodeButton.addEventListener('click', () => {
       exploded = !exploded;
       update();
@@ -130,18 +159,49 @@ export function installEnvelopeExplorer() {
     const modes = document.createElement('div');
     modes.className = 'envelope-modes';
     modes.setAttribute('role', 'group');
-    modes.setAttribute('aria-label', ar ? 'عرض الأداء' : 'Performance view');
+    modes.setAttribute('aria-label', window.xpsText('Performance view','عرض الأداء'));
     modeButtons = [['layers', 'Layers', 'الطبقات'], ['building', 'Building', 'المبنى'], ['heat', 'Heat', 'الحرارة'], ['water', 'Water', 'الماء'], ['load', 'Load', 'الأحمال']].map(([value, en, arabic]) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.envelopeMode = value;
-      button.textContent = ar ? arabic : en;
+      button.textContent = window.xpsText(en,arabic);
       button.setAttribute('aria-pressed', String(mode === value));
-      button.addEventListener('click', () => { mode = value; update(); });
+      button.addEventListener('click', () => {
+        selected = -1;
+        mode = value;
+        if(document.body.dataset.route==='applications'){
+          const url=new URL(location.href);
+          url.searchParams.set('view',mode);
+          history.replaceState(null,'',url);
+        }
+        update();
+      });
       return button;
     });
     modes.append(...modeButtons);
-    view.append(modes);
+    const explanation = document.createElement('p');
+    explanation.className = 'note envelope-explanation';
+    explanation.setAttribute('role', 'status');
+    view.append(modes, explanation);
+    if(list.closest('.explorer-body')){
+      const tools=document.createElement('div');
+      tools.className='building-tools';
+      const hint=window.xpsText('Drag to rotate','اسحب للتدوير');
+      const reset=document.createElement('button');
+      reset.type='button';
+      reset.dataset.homeAngle='';
+      reset.textContent=window.xpsText('Reset view','إعادة العرض');
+      const hintLabel=document.createElement('span');
+      hintLabel.textContent=hint+' · '+window.xpsText('Select a building element','اختر جزءًا من المبنى');
+      tools.append(hintLabel,reset);
+      view.append(tools);
+      const tag=document.createElement('span');
+      tag.className='layer-tag';
+      tag.hidden=true;
+      tag.setAttribute('role','status');
+      viewport.append(tag);
+      surface.setAttribute('aria-label',window.xpsText('Drag or use arrow keys to rotate. Home resets the view.','اسحب أو استخدم الأسهم للتدوير. اضغط Home لإعادة العرض.'));
+    }
 
     const total = layers.reduce((sum, [, thickness]) => sum + thickness, 0);
     let offset = 0;
@@ -169,17 +229,28 @@ export function installEnvelopeExplorer() {
     layerButtons = Array.from(list.children, (item, index) => {
       const button = document.createElement('button');
       button.type = 'button';
+      const color = layers[index][0];
+      item.style.setProperty('--sample', color);
+      item.style.setProperty('--number', ['#397fb4', '#475865'].includes(color) ? '#fff' : '#132632');
       button.className = 'envelope-layer-button';
       button.textContent = item.textContent;
       button.addEventListener('click', () => {
         selected = selected === index ? -1 : index;
+        mode = 'layers';
+        if(view.closest('.explorer-body')){
+          const url=new URL(location.href);
+          url.searchParams.set('view',mode);
+          history.replaceState(null,'',url);
+        }
         if (selected >= 0) exploded = true;
         update();
       });
       item.replaceChildren(button);
       return button;
     });
-    list.before(view);
+    const explorer = list.closest('.explorer-body');
+    if (explorer) explorer.prepend(view);
+    else list.before(view);
     update();
   }
 

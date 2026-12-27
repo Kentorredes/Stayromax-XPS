@@ -1,0 +1,42 @@
+
+.portfolio-lead h1 {font-size:clamp(38px,5vw,80px);font-weight:500;line-height:1.1;letter-spacing:-.045em;text-wrap:balance}
+[dir=rtl] .portfolio-lead h1,html[lang=hi] .portfolio-lead h1 {line-height:1.35;letter-spacing:normal}
+.portfolio-lead .actions {gap:20px;align-items:center}
+.portfolio-lead .text-link {margin-top:0}
+.portfolio .project-map {min-width:0;container-type:inline-size}
+.area-map {position:relative;isolation:isolate}
+.area-map svg {display:block;width:100%;height:auto}
+.area-map button {position:absolute;transform:translate(-50%,-50%);min-height:44px;display:grid;place-items:center;white-space:nowrap;font-size:clamp(11px,2.65cqw,15px);font-weight:600;color:#14396b}
+.area-map button span {background:white;padding:5px 9px;box-shadow:0 2px 12px #123c6414;border:1px solid #c3dce6;border-radius:4px}
+.area-map button:is(:hover,:focus-visible,[aria-pressed=true]) span {background:#14396b;color:white;border-color:#14396b}
+.project-map figcaption {text-align:center}
+.highlights {margin:clamp(40px,6vw,90px) 0;border-top:1px solid var(--line);padding-top:38px}
+.highlight-options {display:flex;gap:0 28px;flex-wrap:wrap;margin:22px 0}
+.highlight-options button {padding:12px 0;border-bottom:2px solid transparent;font-weight:600;color:var(--muted)}
+.highlight-options button:hover,.highlight-options button[aria-pressed=true] {border-color:#008cb7;color:#005b82}
+.highlights .park-feature {margin:0;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6%;background:#113667}
+.highlights article[hidden] {display:none}
+.park-feature h3 {font-size:clamp(25px,2.55vw,40px);margin-top:12px;line-height:1.25;font-weight:500}
+.park-feature .text-link {margin-top:0}
+.park-feature .text-link:hover {color:#c7f2ff}
+.park-feature dd {overflow-wrap:anywhere}
+.park-feature dt {flex-shrink:0;max-width:45%}
+#project-register,.register-entry summary {scroll-margin-top:120px}
+#project-register:focus {outline:none}
+#project-filters label {min-width:0}
+@media(max-width:850px){
+ .highlights .park-feature {grid-template-columns:minmax(0,1fr);gap:24px}
+ .portfolio .project-map {width:100%;max-width:540px;margin:auto}
+}
+@container (max-width:400px){
+ .area-map button span {padding:4px}
+}
+@media(max-width:540px){
+ .highlight-options {display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+ .highlight-options button {font-size:14px}
+ .portfolio-lead h1 {font-size:34px}
+ #project-filters {grid-template-columns:1fr}
+ .park-feature dl div {flex-wrap:wrap}
+ .park-feature dt {max-width:none}
+ .park-feature h3 {font-size:23px}
+}

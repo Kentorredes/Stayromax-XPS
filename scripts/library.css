@@ -1,0 +1,28 @@
+
+[data-page="resources"] .resource-tools { grid-template-columns:1.35fr 1fr 1fr; gap:18px; align-items:end }
+.resource-tools > div { min-width:0 }
+#company-profile.profile-row { margin:10px 0 24px; display:grid; grid-template-columns:78px 1fr auto; align-items:center; gap:24px; padding:22px 28px; background:#e7f2f6; border:0 }
+#company-profile.profile-row[hidden] {display:none}
+.profile-row > img,.library-pages img { width:100%; height:auto; box-shadow:0 5px 14px #112b421a }
+.library-pages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px 0}
+#company-profile.profile-row:has(details[open]) {grid-template-columns:minmax(0,1fr) auto;align-items:start}
+#company-profile.profile-row:has(details[open]) > img {display:none}
+[data-page="resources"] summary {cursor:pointer}
+#company-profile summary,#resource-list summary {color:#00638c;font-size:14px; padding:10px 0; width:fit-content}
+#resource-list {display:block}
+#resource-list .request-card {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:22px 0 12px}
+#resource-list .actions {margin:0;flex:none}
+#resource-list h3 {font-size:clamp(19px,2vw,24px);margin:5px 0}
+#resource-list p {font-size:15px;line-height:1.6;max-width:68ch}
+#resource-list details p {white-space:pre-line;padding:12px 16px;background:white;border-inline-start:2px solid #008bb7}
+@media(max-width:800px){
+ [data-page="resources"] .resource-tools {grid-template-columns:1fr 1fr;gap:12px}
+ .resource-tools > div:first-child {grid-column:1/-1}
+ #company-profile.profile-row {grid-template-columns:60px 1fr;gap:14px;padding:16px}
+ #company-profile .profile-actions,#company-profile details[open] .library-pages,#company-profile.profile-row:has(details[open]) > div {grid-column:1/-1}
+ .library-pages {grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ [data-page="resources"] .resource-tools {grid-template-columns:1fr}
+ #resource-list .request-card {flex-direction:column;align-items:start;gap:2px;padding-bottom:22px}
+}

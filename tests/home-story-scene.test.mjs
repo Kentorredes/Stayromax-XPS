@@ -14,12 +14,13 @@ test('homepage story content is static and follows the nine-chapter PRD', () => 
   const chapters = [...(main ?? '').matchAll(/<section\b[^>]*class="[^"]*\bstory-chapter\b[^"]*"[^>]*data-scene="([^"]+)"/gi)];
 
   assert.ok(main, 'index.html has a main landmark');
-  assert.match(main, /<h1\b[^>]*>Engineered for/i, 'hero heading is in static HTML');
+  assert.match(main, /<h1\b[^>]*>STAYROMAX XPS <span>Engineered for performance\.<\/span>/i, 'hero heading is in static HTML');
+  assert.doesNotMatch(main.split('</section>')[0], /(?:four|4) grades/i);
   assert.equal(chapters.length, 9, 'all nine PRD story chapters are in static HTML');
 });
 
 test('homepage story startup does not load an image fallback', () => {
-  assert.match(sceneStart, /document\.body\.dataset\.page\s*===\s*['"]home['"]\s*\?\s*['"]\.\/home-story-scene\.js['"]/);
+  assert.match(sceneStart, /import\('\.\/scene\.js'\)/);
   assert.doesNotMatch(indexHtml, /class=["'][^"']*\bfallback-product\b/i);
   assert.doesNotMatch(sceneStart + scene, /fallback-product|xps-panel-(?:800|1600)\.webp|XPS Insulation Panel\.jpg/i);
 });

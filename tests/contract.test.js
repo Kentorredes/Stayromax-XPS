@@ -97,7 +97,78 @@ check('cart count in header', wCartPage.document.querySelector('[data-count]').t
 const wLegacy = boot('cart.html', 'http://localhost/cart.html', w => w.localStorage.setItem('stayromax-cart', JSON.stringify([{ thickness: 75, finish: 'rough', edge: 'square', grade: 'V', quantity: 2 }])));
 const migrated = JSON.parse(wLegacy.localStorage.getItem('stayromax_cart'));
 check('legacy cart migrated', migrated && migrated.items.length === 1 && migrated.items[0].quantity === 2 && migrated.items[0].config.thickness === 75);
+check('legacy rough boards become smooth', migrated.items[0].config.finish === 'smooth' && !migrated.items[0].variantName.includes('rough'));
 check('migrated cart renders', Boolean(wLegacy.document.querySelector('.cart-item')));
+
+// Viewing another assembly should not change an existing specification.
+const chooser = boot('index.html', 'http://localhost/index.html');
+const pick = selector => chooser.document.querySelector(selector).click();
+pick('[data-application="floor"]');
+pick('[data-configure-use]');
+pick('[data-grade="VII"]');
+check('selected grade shows the matching flexural strength', chooser.document.querySelector('.grade-summary').textContent.includes('517 kPa'));
+pick('[data-add]');
+pick('[data-application="wall"]');
+check('browsing preserves the intended use', chooser.StayromaxApp.getConfig().use === 'floor');
+pick('[data-configure-use]');
+pick('[data-add]');
+const selections = JSON.parse(chooser.localStorage.getItem('stayromax_cart')).items;
+check('different applications remain separate in a quote', selections.length === 2 &&
+  selections[0].config.use === 'floor' && selections[1].config.use === 'wall' &&
+  selections.every(entry => entry.config.grade === 'VII'));
+pick('[data-grade="recommend"]');
+check('grade advice clears the previous selection', chooser.StayromaxApp.getConfig().grade === 'recommend');
+chooser.close();
+const listing = boot('products.html','http://localhost/products.html');
+const field = selector => listing.document.querySelector(selector);
+field('[data-grade="VII"]').click();
+field('[data-edge="square"]').click();
+field('#sample-thickness').value = '7';
+field('#sample-thickness').dispatchEvent(new listing.Event('input',{bubbles:true}));
+field('#sample-count').value = '12';
+field('#sample-count').dispatchEvent(new listing.Event('input',{bubbles:true}));
+check('live product settings preserve the comparison table',field('.grade-table') && field('.grade-summary').textContent.includes('517 kPa'));
+check('product coverage tracks quantity',field('[data-coverage]').textContent.includes('9 m²'));
+field('[data-add]').click();
+const board = JSON.parse(listing.localStorage.getItem('stayromax_cart')).items[0];
+check('configured sample reaches basket',board.quantity===12 && board.config.thickness===100 &&
+  board.config.grade==='VII' && board.config.edge==='square' && board.config.finish==='smooth');
+field('[data-close-cart]').click();
+field('[data-sample="insert"]').click();
+check('Type 13 insert excludes board settings',!field('[data-grade]') && !field('[data-measure]') && field('.range-copy dl').textContent.includes('13'));
+field('[data-sample="board"]').click();
+check('returning to board retains settings',field('#sample-thickness').value==='7' && field('[data-edge="square"]').getAttribute('aria-pressed')==='true');
+listing.close();
+const estimate = boot('products.html','http://localhost/products.html');
+const input = selector=>estimate.document.querySelector(selector);
+input('[data-more-area]').click();
+input('#board-area').value='100';
+input('.estimate-line:last-child input').value='50';
+input('#cutting').value='5';
+input('[data-calculate]').click();
+check('allowance applied once to total',input('#sample-count').value==='210');
+input('[data-drop-area]').click();
+input('#board-area').value='0.76';
+input('#cutting').value='';
+input('[data-calculate]').click();
+check('round incomplete boards up',input('#sample-count').value==='2');
+input('#board-area').value='7499.25';
+input('#cutting').value='1';
+input('[data-calculate]').click();
+check('too many boards never silently truncated',input('#sample-count').value==='2' && input('#area-result').textContent.includes('9,999'));
+estimate.close();
+const shared=boot('cart.html','http://localhost/cart.html?boards=1903005u0130004');
+check('share preview has mixed thickness volume',shared.document.querySelector('main .board-totals').textContent.includes('31.575 m³'));
+check('shared link does not change basket until requested',!shared.localStorage.getItem('stayromax_cart'));
+shared.document.querySelector('[data-import-boards]').click();
+const recovered=JSON.parse(shared.localStorage.getItem('stayromax_cart')).items;
+check('QR import restores configurations',recovered.length===2 && recovered[0].quantity===210 && recovered[1].config.edge==='square');
+shared.close();
+const broken=boot('cart.html','http://localhost/cart.html?boards=19030000');
+check('cannot import invalid quantity',!broken.document.querySelector('[data-import-boards]'));
+broken.close();
+
+
 
 console.log(failures ? `\n${failures} failure(s)` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

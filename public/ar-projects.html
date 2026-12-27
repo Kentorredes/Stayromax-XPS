@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f7f8"><meta name="description" content="تصفّح سجل مشاريع مصنع الشرق للبوليسترين واطلب عرض سعر لألواح ستايروماكس لمشروع مماثل."><title>مشاريع العزل الحراري | ستايروماكس إكس بي إس</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2300a6d6' d='M4 7h24v18H4z'/%3E%3C/svg%3E"><link rel="preload" as="font" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" type="font/woff2" crossorigin=""><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="assets/fonts/fonts.css"><script type="importmap">{"imports":{"three":"./assets/three-r143.js"}}</script><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://stayromax-xps.pages.dev/ar-projects"><link rel="alternate" hreflang="en" href="https://stayromax-xps.pages.dev/projects"><link rel="alternate" hreflang="ar" href="https://stayromax-xps.pages.dev/ar-projects"><link rel="alternate" hreflang="x-default" href="https://stayromax-xps.pages.dev/projects"><meta property="og:title" content="مشاريع العزل الحراري | ستايروماكس إكس بي إس"><meta property="og:description" content="تصفّح سجل مشاريع مصنع الشرق للبوليسترين واطلب عرض سعر لألواح ستايروماكس لمشروع مماثل."><meta property="og:image" content="https://stayromax-xps.pages.dev/assets/images/stayromax-ar.png"><meta property="og:image:alt" content="ألواح ستايروماكس للعزل من مصنع الشرق للبوليسترين"><meta property="og:type" content="website"><meta property="og:url" content="https://stayromax-xps.pages.dev/ar-projects"><meta property="og:site_name" content="STAYROMAX XPS"><meta property="og:locale" content="ar_SA"><meta property="og:locale:alternate" content="en_SA"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta name="twitter:title" content="مشاريع العزل الحراري | ستايروماكس إكس بي إس"><meta name="twitter:description" content="تصفّح سجل مشاريع مصنع الشرق للبوليسترين واطلب عرض سعر لألواح ستايروماكس لمشروع مماثل."><meta name="twitter:image" content="https://stayromax-xps.pages.dev/assets/images/stayromax-ar.png"><meta name="twitter:image:alt" content="ألواح ستايروماكس للعزل من مصنع الشرق للبوليسترين"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"مشاريع العزل الحراري | ستايروماكس إكس بي إس","description":"تصفّح سجل مشاريع مصنع الشرق للبوليسترين واطلب عرض سعر لألواح ستايروماكس لمشروع مماثل.","url":"https://stayromax-xps.pages.dev/ar-projects","inLanguage":"ar","publisher":{"@type":"Organization","@id":"https://stayromax-xps.pages.dev/#spf","name":"Al-Sharq Polystyrene Factory","url":"https://stayromax-xps.pages.dev/","email":"info@spf-xps.com","telephone":"+966508886726","address":{"@type":"PostalAddress","addressLocality":"Dammam","addressCountry":"SA"}}}</script><link rel="alternate" hreflang="ur" href="https://stayromax-xps.pages.dev/ur-projects"><link rel="alternate" hreflang="hi" href="https://stayromax-xps.pages.dev/hi-projects"><style data-startup="">
+/* Keep navigation and the primary actions available through scene startup. */
+#site-header, .story-chapter.hero .copy :is(h1,p,.actions) { animation: none; }
+body:not([data-webgl="ready"]) .hero .mobile-board-slot {
+  background: url("assets/images/xps-board-preview.webp") center / contain no-repeat;
+}
+@media (min-width:851px) {
+  body:not([data-webgl="ready"]) .story-chapter.hero::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 4%;
+    top: 52%;
+    transform: translateY(-50%) rotate(-23deg);
+    width: min(44vw,720px);
+    aspect-ratio: 3 / 2;
+    background: url("assets/images/xps-board-preview.webp") center / contain no-repeat;
+    pointer-events: none;
+  }
+}
+#request-form[data-kind="quote"] button[type="submit"] { margin-block: 6px; }
+@media (max-width:600px) {
+  #request-form[data-kind="quote"] button[type="submit"] { width: 100%; justify-content: center; }
+  .range-stage { gap: 20px; }
+  .range-preview .sample-tools { margin-bottom: 4px; }
+  /* Keep both floating actions in the fixed navigation area, clear of scrolling content. */
+  .motion-control[aria-label]:not([hidden]), #xps-whatsapp {
+    z-index: 31;
+    top: 25px;
+    bottom: auto;
+    width: 40px;
+    height: 40px;
+    box-shadow: none;
+    left: auto;
+    right: auto;
+    inset-inline-start: 130px;
+  }
+  #xps-whatsapp { inset-inline-start: 174px; }
+  body:has(.motion-control[hidden]) #xps-whatsapp { inset-inline-start: 130px; }
+}
+
+@media (max-width:389px) {
+  #site-header { inset-inline: 6px; }
+  #site-header .brand img { width: clamp(68px,22vw,86px); transform: scale(1.34); }
+  .motion-control[aria-label]:not([hidden]), #xps-whatsapp,
+  body:has(.motion-control[hidden]) #xps-whatsapp {
+    width: 36px;
+    height: 36px;
+    top: 27px;
+    inset-inline-start: calc(22vw + 19px);
+  }
+  #xps-whatsapp { inset-inline-start: calc(22vw + 57px); }
+  #site-header .locale-picker summary svg { display: none; }
+  #site-header .locale-picker summary { min-width: 36px; }
+}
+@media (max-width:850px) {
+  body:not([data-webgl="ready"]) .hero:not(:has(.mobile-board-slot)) .hero-bottom::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: clamp(190px,56vw,320px);
+    background: url("assets/images/xps-board-preview.webp") center / contain no-repeat;
+  }
+  .hero:not(:has(.mobile-board-slot)) .hero-bottom { flex-direction: column; }
+}
+
+@media (min-width:851px) {
+  body[data-webgl="failed"] #scene-message {
+    position: relative;
+    inset: auto;
+    margin: 12px auto;
+    text-align: center;
+  }
+}
+
+.estimate-line { display:flex; align-items:center; gap:8px; margin-block:6px; }
+.estimate-line input { flex:1; min-width:0; }
+.estimate-line button { min-width:44px; height:44px; font-size:24px; }
+.area-estimate [data-more-area] { margin-bottom:12px; font-size:14px; }
+.area-entry #cutting { min-width:0; width:100%; }
+.sample-estimate summary { font-size:15px; color:#10336b; cursor:pointer; padding:10px 0; border-block:1px solid var(--line); }
+.sample-estimate .small { font-size:13px; }
+.selection-download { font-size:14px; text-align:start; }
+.selection-download[aria-busy=true] { cursor:progress; opacity:.6; }
+.board-totals { grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); }
+.board-totals strong { font-size:clamp(16px,1.4vw,23px); overflow-wrap:anywhere; }
+.board-totals > div:last-child:nth-child(odd) { min-width:0; }
+@media(max-width:410px){ .area-entry { display:flex; flex-wrap:wrap; } }
+
+.portfolio-lead h1 {font-size:clamp(38px,5vw,80px);font-weight:500;line-height:1.1;letter-spacing:-.045em;text-wrap:balance}
+[dir=rtl] .portfolio-lead h1,html[lang=hi] .portfolio-lead h1 {line-height:1.35;letter-spacing:normal}
+.portfolio-lead .actions {gap:20px;align-items:center}
+.portfolio-lead .text-link {margin-top:0}
+.portfolio .project-map {min-width:0;container-type:inline-size}
+.area-map {position:relative;isolation:isolate}
+.area-map svg {display:block;width:100%;height:auto}
+.area-map button {position:absolute;transform:translate(-50%,-50%);min-height:44px;display:grid;place-items:center;white-space:nowrap;font-size:clamp(11px,2.65cqw,15px);font-weight:600;color:#14396b}
+.area-map button span {background:white;padding:5px 9px;box-shadow:0 2px 12px #123c6414;border:1px solid #c3dce6;border-radius:4px}
+.area-map button:is(:hover,:focus-visible,[aria-pressed=true]) span {background:#14396b;color:white;border-color:#14396b}
+.project-map figcaption {text-align:center}
+.highlights {margin:clamp(40px,6vw,90px) 0;border-top:1px solid var(--line);padding-top:38px}
+.highlight-options {display:flex;gap:0 28px;flex-wrap:wrap;margin:22px 0}
+.highlight-options button {padding:12px 0;border-bottom:2px solid transparent;font-weight:600;color:var(--muted)}
+.highlight-options button:hover,.highlight-options button[aria-pressed=true] {border-color:#008cb7;color:#005b82}
+.highlights .park-feature {margin:0;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6%;background:#113667}
+.highlights article[hidden] {display:none}
+.park-feature h3 {font-size:clamp(25px,2.55vw,40px);margin-top:12px;line-height:1.25;font-weight:500}
+.park-feature .text-link {margin-top:0}
+.park-feature .text-link:hover {color:#c7f2ff}
+.park-feature dd {overflow-wrap:anywhere}
+.park-feature dt {flex-shrink:0;max-width:45%}
+#project-register,.register-entry summary {scroll-margin-top:120px}
+#project-register:focus {outline:none}
+#project-filters label {min-width:0}
+@media(max-width:850px){
+ .highlights .park-feature {grid-template-columns:minmax(0,1fr);gap:24px}
+ .portfolio .project-map {width:100%;max-width:540px;margin:auto}
+}
+@container (max-width:400px){
+ .area-map button span {padding:4px}
+}
+@media(max-width:540px){
+ .highlight-options {display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+ .highlight-options button {font-size:14px}
+ .portfolio-lead h1 {font-size:34px}
+ #project-filters {grid-template-columns:1fr}
+ .park-feature dl div {flex-wrap:wrap}
+ .park-feature dt {max-width:none}
+ .park-feature h3 {font-size:23px}
+}
+</style></head>
+<body data-page="projects" data-route="projects" data-webgl="loading"><canvas id="product-canvas" aria-hidden="true"></canvas><a href="#main" class="skip" id="skip-link">انتقل إلى المحتوى</a><header class="site-header" id="site-header"><div class="header-inner"><a class="brand" href="ar"><img src="Logos/stayromax-vector- SVG.svg" alt="STAYROMAX" width="151" height="43"><span>إكس بي إس<br>عزل حراري</span></a><nav class="nav" aria-label="التنقل الرئيسي"><a href="ar-products" class="">المنتجات</a><a href="ar-solutions" class="">الحلول</a><a href="ar-applications" class="">التطبيقات</a><details class="nav-details"><summary>الشركة</summary><div class="nav-pop"><a href="ar-about" class="">عن المصنع</a><a href="assets/stayromax-xps-profile.pdf" target="_blank" rel="noopener">الملف التعريفي (PDF)</a><a href="ar-manufacturing" class="">التصنيع</a><a href="ar-quality" class="">الجودة والوثائق</a><a href="ar-projects" class="">المشاريع</a><a href="ar-careers" class="">الوظائف</a><a href="ar-contact" class="">تواصل معنا</a></div></details><a href="ar-resources" class="">الموارد الفنية</a><a href="ar-quote" class="nav-quote">طلب عرض سعر</a></nav><div class="header-tools"><details class="locale-picker"><summary class="language" aria-label="اللغة · العربية">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.5" fill="none"><circle cx="12" cy="12" r="10"></circle><ellipse cx="12" cy="12" rx="4.5" ry="10"></ellipse><path d="M2 12h20"></path></svg>
+    <bdi>AR</bdi><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></summary>
+    <div class="locale-options"><button type="button" data-language="en" aria-pressed="false"><bdi lang="en">English</bdi></button><button type="button" data-language="ar" aria-pressed="true"><bdi lang="ar">العربية</bdi><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button><button type="button" data-language="ur" aria-pressed="false"><bdi lang="ur">اردو</bdi></button><button type="button" data-language="hi" aria-pressed="false"><bdi lang="hi">हिन्दी</bdi></button></div></details><button class="basket-button" data-open-cart="" aria-label="افتح سلة طلب السعر (0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2 12h12l2-9H6M9 20h.01M18 20h.01"></path></svg><span class="count" data-count="">0</span></button><button class="menu-button" data-menu="" aria-label="افتح قائمة التنقل" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div></div><nav class="mobile-panel" aria-label="قائمة الجوال"><a href="ar-products" class="">المنتجات</a><a href="ar-applications" class="">التطبيقات</a><a href="ar-solutions" class="">الحلول</a><a href="ar-manufacturing" class="">التصنيع</a><a href="ar-quality" class="">الجودة والوثائق</a><a href="ar-resources" class="">الموارد الفنية</a><a href="ar-projects" class="">المشاريع</a><a href="ar-about" class="">عن المصنع</a><a href="assets/stayromax-xps-profile.pdf" target="_blank" rel="noopener">الملف التعريفي (PDF)</a><a href="ar-careers" class="">الوظائف</a><a href="ar-contact" class="">تواصل معنا</a><a href="ar-quote" class="">طلب عرض سعر</a></nav></header><main class="page-content" id="main" tabindex="-1"><section class="route-page"><div class="wrap"><div class="portfolio">
+    <div class="breadcrumbs"><a href="ar" class="">الرئيسية</a><span>/</span>المشاريع</div>
+    <div class="portfolio-lead">
+      <div><h1>مشاريع العزل بألواح إكس بي إس</h1>
+        <p>استعرض سجل مشاريع المصنع في الإسكان والمدارس والحدائق والبنية التحتية. اختر مشروعًا مشابهًا وأرفق مرجعه بطلب عرض السعر.</p>
+        <div class="actions"><a class="btn btn-primary" href="#project-register">تصفّح المراجع<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a>
+        <a class="text-link" href="Projects/Completed Projects List.pdf" download="">تنزيل السجل (PDF)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"></path></svg></a></div>
+      </div>
+      <figure class="project-map"><div class="area-map" dir="ltr">
+    <svg viewBox="0 0 600 460" aria-hidden="true">
+      <defs><pattern id="area-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#6faac6"></circle></pattern></defs>
+      <polygon points="80,116 103,119 113,112 118,104 134,101 137,93 144,89 123,66 165,55 169,51 194,58 226,74 285,120 324,122 343,124 348,135 363,134 371,154 381,159 385,167 399,177 400,187 398,194 401,202 407,208 410,216 413,222 419,226 425,225 429,233 430,239 438,262 501,274 505,269 515,285 501,331 438,354 377,363 358,373 343,397 333,401 328,393 320,395 299,392 296,390 271,391 266,393 257,387 251,398 254,408 244,415 242,405 235,398 234,389 223,381 212,362 206,343 191,327 182,323 168,301 165,285 166,272 154,246 145,237 133,232 126,219 127,214 122,202 115,197 107,180 94,161 84,146 73,146 77,133 77,125 80,116" fill="url(#area-dots)" stroke="#72a8c1"></polygon>
+      <path d="M73 164L92 98" stroke="#135383"></path><circle cx="73" cy="164" r="4" fill="#123e72"></circle><path d="M318 221L265 125" stroke="#135383"></path><circle cx="318" cy="221" r="4" fill="#123e72"></circle><path d="M397 168L475 87" stroke="#135383"></path><circle cx="397" cy="168" r="4" fill="#123e72"></circle><path d="M312 227L183 214" stroke="#135383"></path><circle cx="312" cy="227" r="4" fill="#123e72"></circle><path d="M325 226L333 279" stroke="#135383"></path><circle cx="325" cy="226" r="4" fill="#123e72"></circle><path d="M413 245L499 307" stroke="#135383"></path><circle cx="413" cy="245" r="4" fill="#123e72"></circle><path d="M173 296L112 323" stroke="#135383"></path><circle cx="173" cy="296" r="4" fill="#123e72"></circle><path d="M248 369L150 410" stroke="#135383"></path><circle cx="248" cy="369" r="4" fill="#123e72"></circle><path d="M252 394L365 414" stroke="#135383"></path><circle cx="252" cy="394" r="4" fill="#123e72"></circle>
+    </svg>
+    <button type="button" data-area="sindalah" aria-controls="project-register" style="left:15.333333333333334%;top:21.304347826086957%" aria-pressed="false"><span dir="auto">جزيرة سندالة</span></button><button type="button" data-area="diriyah" aria-controls="project-register" style="left:44.166666666666664%;top:27.17391304347826%" aria-pressed="false"><span dir="auto">الدرعية</span></button><button type="button" data-area="jubail" aria-controls="project-register" style="left:79.16666666666667%;top:18.91304347826087%" aria-pressed="false"><span dir="auto">الجبيل</span></button><button type="button" data-area="qiddiya" aria-controls="project-register" style="left:30.5%;top:46.52173913043479%" aria-pressed="false"><span dir="auto">القدية</span></button><button type="button" data-area="riyadh" aria-controls="project-register" style="left:55.5%;top:60.652173913043484%" aria-pressed="false"><span dir="auto">الرياض</span></button><button type="button" data-area="east" aria-controls="project-register" style="left:83.16666666666667%;top:66.73913043478261%" aria-pressed="false"><span dir="auto">المنطقة الشرقية</span></button><button type="button" data-area="west" aria-controls="project-register" style="left:18.666666666666668%;top:70.21739130434783%" aria-pressed="false"><span dir="auto">مكة المكرمة – جدة</span></button><button type="button" data-area="khamis" aria-controls="project-register" style="left:25%;top:89.1304347826087%" aria-pressed="false"><span dir="auto">خميس مشيط</span></button><button type="button" data-area="jizan" aria-controls="project-register" style="left:60.833333333333336%;top:90%" aria-pressed="false"><span dir="auto">جازان</span></button>
+  </div><figcaption>اختر موقعًا لتصفية السجل. تشير العلامات إلى مناطق تقريبية.</figcaption></figure>
+    </div>
+    <section class="highlights"><h2>مراجع مختارة</h2>
+    <div class="highlight-options"><button type="button" data-feature="1" aria-controls="feature-1" aria-pressed="true">أجبال</button><button type="button" data-feature="5" aria-controls="feature-5" aria-pressed="false">القدية</button><button type="button" data-feature="21" aria-controls="feature-21" aria-pressed="false">جزيرة سندالة</button><button type="button" data-feature="25" aria-controls="feature-25" aria-pressed="false">روشن سدرة</button></div>
+    <article id="feature-1" class="park-feature">
+        <div><span><bdi>#1</bdi> · عزل الأسطح والتراسات</span>
+        <h3>أجبال جاردن · حديقة الزهور</h3>
+        <p>يذكر طلب اعتماد المواد لوح عزل مبثوقًا بسماكة ٥٠ مم وكثافة ٣٢–٣٥ كجم/م³. تواصل مع المصنع لتأكيد تفاصيل التنفيذ النهائي.</p>
+        <div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=1&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><button type="button" class="text-link" data-show-record="1">عرض القيد في السجل<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></button></div></div>
+        <dl><div><dt>العميل</dt><dd><bdi>Ajbal</bdi></dd></div><div><dt>الاستشاري</dt><dd><bdi>ACKD Consult</bdi></dd></div><div><dt>المقاول</dt><dd><bdi>RUWA</bdi></dd></div>
+        <div><dt>المرجع أو العقد</dt><dd dir="ltr">AGR-MS-ST-017</dd></div></dl>
+      </article><article id="feature-5" class="park-feature" hidden="">
+        <div><span><bdi>#5</bdi> · البنية التحتية والصناعة</span>
+        <h3>منتجع القدية · محطة التبريد المركزي 05</h3>
+        
+        <div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=5&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><button type="button" class="text-link" data-show-record="5">عرض القيد في السجل<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></button></div></div>
+        <dl><div><dt>الموقع</dt><dd><bdi>القدية</bdi></dd></div><div><dt>تاريخ الوثيقة</dt><dd><bdi>11.09.2025</bdi></dd></div>
+        <div><dt>المرجع أو العقد</dt><dd dir="ltr">QC00912024-TDC-TEC-MTS-CIV-5A-A01-00016 · JCB-WTRAN-011715</dd></div></dl>
+      </article><article id="feature-21" class="park-feature" hidden="">
+        <div><span><bdi>#21</bdi> · الحدائق وتنسيق المواقع</span>
+        <h3>جزيرة سندالة · تنسيق المواقع للمرحلة 4A</h3>
+        <p>NEOM · نيوم</p>
+        <div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=21&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><button type="button" class="text-link" data-show-record="21">عرض القيد في السجل<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></button></div></div>
+        <dl><div><dt>الموقع</dt><dd><bdi>جزيرة سندالة</bdi></dd></div><div><dt>تاريخ الوثيقة</dt><dd><bdi>03.02.2024</bdi></dd></div>
+        <div><dt>المرجع أو العقد</dt><dd dir="ltr">13-211002-4800000206-NAP-LAN-MAT-000033 · Rev 01 · 4800000206/062</dd></div></dl>
+      </article><article id="feature-25" class="park-feature" hidden="">
+        <div><span><bdi>#25</bdi> · الإسكان</span>
+        <h3>روشن سدرة · المرحلة الثانية</h3>
+        <p>ROSHN · Gulf Green Co.</p>
+        <div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=25&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><button type="button" class="text-link" data-show-record="25">عرض القيد في السجل<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></button></div></div>
+        <dl><div><dt>الموقع</dt><dd><bdi>الرياض</bdi></dd></div><div><dt>تاريخ الوثيقة</dt><dd><bdi>16.05.2026</bdi></dd></div>
+        <div><dt>المرجع أو العقد</dt><dd dir="ltr">00102-SPJ-001505-MAT-ARC-000227</dd></div></dl>
+      </article></section>
+    <section id="project-register" tabindex="-1"><h2>سجل المشاريع</h2>
+      <p>يمثّل كل صف قيدًا في سجل المصنع. التواريخ تخصّ الوثائق، وقد يضم المشروع أكثر من حزمة أو مراجعة.</p>
+      <div id="project-filters">
+        <label><span class="field-label">البحث في السجل</span><input id="project-search" type="search" name="search" value="" placeholder="المشروع أو الشركة أو المرجع"></label>
+        <label><span class="field-label">القطاع</span><select name="sector"><option value="" selected="">كل القطاعات</option><option value="parks">الحدائق وتنسيق المواقع</option><option value="education">التعليم</option><option value="culture">الثقافة والرياضة</option><option value="infrastructure">البنية التحتية والصناعة</option><option value="commerce">تجاري</option><option value="housing">الإسكان</option><option value="health">الرعاية الصحية</option><option value="other">مراجع أخرى</option></select></label>
+        <label><span class="field-label">الموقع</span><select name="place"><option value="" selected="">كل المواقع</option><option value="diriyah">الدرعية</option><option value="qiddiya">القدية</option><option value="jizan">جازان</option><option value="east">المنطقة الشرقية</option><option value="sindalah">جزيرة سندالة</option><option value="west">مكة المكرمة – جدة</option><option value="riyadh">الرياض</option><option value="khamis">خميس مشيط</option><option value="jubail">الجبيل</option><option value="unknown">الموقع غير محدد</option></select></label>
+        <div class="library-info"><span id="reference-count" role="status">عدد النتائج 29 من 29</span><button data-clear-projects="">مسح عوامل التصفية</button></div>
+      </div>
+      <p id="project-empty" hidden="">لا توجد مراجع مطابقة. غيّر عبارة البحث أو امسح عوامل التصفية.</p>
+      <details class="register-entry" data-record="1">
+    <summary><span class="record-no" dir="ltr">01</span>
+      <strong>أجبال جاردن · حديقة الزهور</strong><span>الحدائق وتنسيق المواقع</span>
+      <bdi dir="ltr">13.01.2026</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>Ajbal · ACKD Consult · RUWA</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>AGR-MS-ST-017</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=1&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="2">
+    <summary><span class="record-no" dir="ltr">02</span>
+      <strong>صيانة مدارس الباطن · المرحلة الأولى</strong><span>التعليم</span>
+      <bdi dir="ltr">02.10.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>304758 · 23 · TBC005992</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=2&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="3">
+    <summary><span class="record-no" dir="ltr">03</span>
+      <strong>صيانة مدارس الباطن · المرحلة الثانية</strong><span>التعليم</span>
+      <bdi dir="ltr">02.10.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>304759 · 23 · TBC005994</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=3&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="4">
+    <summary><span class="record-no" dir="ltr">04</span>
+      <strong>دار الأوبرا الملكية بالدرعية · البوليفارد الجنوبي الغربي DG2</strong><span>الثقافة والرياضة</span>
+      <bdi dir="ltr">22.12.2025 – 25.12.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الدرعية</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>BV-BSW-105-0000-ECM-MAT-CE-000053 · BV-BSW-105-0000-ECM-RCS-CE-000090</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=4&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="5">
+    <summary><span class="record-no" dir="ltr">05</span>
+      <strong>منتجع القدية · محطة التبريد المركزي 05</strong><span>البنية التحتية والصناعة</span>
+      <bdi dir="ltr">11.09.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>القدية</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>QC00912024-TDC-TEC-MTS-CIV-5A-A01-00016 · JCB-WTRAN-011715</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=5&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="6">
+    <summary><span class="record-no" dir="ltr">06</span>
+      <strong>منتجع القدية · محطة التبريد المركزي 05</strong><span>البنية التحتية والصناعة</span>
+      <bdi dir="ltr">28.08.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>القدية</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>QC00912024-TDC-TEC-CRS-CIV-5A-A01-00037 · JCB-WTRAN-011715</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=6&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="7">
+    <summary><span class="record-no" dir="ltr">07</span>
+      <strong>مجمع أجدان إنفينيتي · الأغذية والمشروبات</strong><span>تجاري</span>
+      <bdi dir="ltr">10.11.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>ACO-AJD-INF-ARC-DS-006 · 1905-PHIA-ACO-LOA-001</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=7&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="8">
+    <summary><span class="record-no" dir="ltr">08</span>
+      <strong>البنية التحتية البلدية · منطقة جازان</strong><span>البنية التحتية والصناعة</span>
+      <bdi dir="ltr">03.11.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>جازان</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>05 · 04</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=8&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="9">
+    <summary><span class="record-no" dir="ltr">09</span>
+      <strong>ترميم مباني مدارس قانا الفرسالي · المشروع الأول</strong><span>التعليم</span>
+      <bdi dir="ltr">18.09.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>NA10-NOJ-QAN-MAT-AR-APC-00053-1 · NA10</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=9&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="10">
+    <summary><span class="record-no" dir="ltr">10</span>
+      <strong>فيلا المجدوعي · موقع 841</strong><span>الإسكان</span>
+      <bdi dir="ltr">23.07.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>MAT-CIV-017-01 · 841</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=10&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="11">
+    <summary><span class="record-no" dir="ltr">11</span>
+      <strong>منتجع القدية · محطة التبريد المركزي 2001</strong><span>البنية التحتية والصناعة</span>
+      <bdi dir="ltr">23.07.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>القدية</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>699221-V-2001-0426 · Rev 01</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=11&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="12">
+    <summary><span class="record-no" dir="ltr">12</span>
+      <strong>منتجع القدية · محطة التبريد المركزي 2001</strong><span>البنية التحتية والصناعة</span>
+      <bdi dir="ltr">06.07.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>القدية</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>699221-V-2001-0426 · 699221-0163</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=12&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="13">
+    <summary><span class="record-no" dir="ltr">13</span>
+      <strong>المشرقية</strong><span>الإسكان</span>
+      <bdi dir="ltr">17.05.2022</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>National Housing Company (NHC)</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>RH2102 · MSH-B-AR-281</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=13&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="14">
+    <summary><span class="record-no" dir="ltr">14</span>
+      <strong>الأصالة</strong><span>الإسكان</span>
+      <bdi dir="ltr">27.11.2022</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>National Housing Company (NHC)</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>MNZ-ASA-2B-AR-37</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=14&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=2" target="_blank" rel="noopener">صفحة السجل 2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="15">
+    <summary><span class="record-no" dir="ltr">15</span>
+      <strong>شقق عليا قرطبة · P1020QA</strong><span>الإسكان</span>
+      <bdi dir="ltr">24.02.2022</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>AECC-P1020-QA-MAT-A-0004 · Rev 00</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=15&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="16">
+    <summary><span class="record-no" dir="ltr">16</span>
+      <strong>مدرسة مسبقة الصنع · برنامج الباطن</strong><span>التعليم</span>
+      <bdi dir="ltr">23.04.2022</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>المنطقة الشرقية</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>PRE-FAB-G01-MS-ARCH-035-REV-001 · TBC-C&amp;O-301</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=16&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="17">
+    <summary><span class="record-no" dir="ltr">17</span>
+      <strong>مدارس بطن الشرق · جميع الجدران</strong><span>التعليم</span>
+      <bdi dir="ltr">19.12.2021</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>SAC-CON-ALL-ARC-MS-015-R00-GEN · 550</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=17&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="18">
+    <summary><span class="record-no" dir="ltr">18</span>
+      <strong>الصالات الرياضية</strong><span>الثقافة والرياضة</span>
+      <bdi dir="ltr">30.08.2023</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>Saudi Semat</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>MPH-10 · 1316</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=18&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="19">
+    <summary><span class="record-no" dir="ltr">19</span>
+      <strong>فلل ميان</strong><span>الإسكان</span>
+      <bdi dir="ltr">15.11.2023</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>PM-MV-1012-MSB-ST-8-Rev0 · 1, 220</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=19&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="20">
+    <summary><span class="record-no" dir="ltr">20</span>
+      <strong>حديقة الملك سلمان · أعمال تنسيق المواقع CP-6.00</strong><span>الحدائق وتنسيق المواقع</span>
+      <bdi dir="ltr">02.04.2024</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>KSP-NJV-LSN-COM-ARC-PQD-0364 · Rev 00 · 20230718011</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=20&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="21">
+    <summary><span class="record-no" dir="ltr">21</span>
+      <strong>جزيرة سندالة · تنسيق المواقع للمرحلة 4A</strong><span>الحدائق وتنسيق المواقع</span>
+      <bdi dir="ltr">03.02.2024</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>جزيرة سندالة</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>NEOM · نيوم</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>13-211002-4800000206-NAP-LAN-MAT-000033 · Rev 01 · 4800000206/062</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=21&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="22">
+    <summary><span class="record-no" dir="ltr">22</span>
+      <strong>جزيرة سندالة · المجموعة الثانية</strong><span>مراجع أخرى</span>
+      <bdi dir="ltr">09.11.2023</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>جزيرة سندالة</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>NEOM · نيوم</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>DAH-WTRAN-011405 · 13-122001-4800000206-NAP-LAN-MAT-000011</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=22&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="23">
+    <summary><span class="record-no" dir="ltr">23</span>
+      <strong>تجديد حديقة بارك العثيم</strong><span>الحدائق وتنسيق المواقع</span>
+      <bdi dir="ltr">—</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>جازان</dd></div>
+      
+      <div><dt>المرجع أو العقد</dt><dd><bdi>C.R. 1010097128</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=23&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="24">
+    <summary><span class="record-no" dir="ltr">24</span>
+      <strong>السدن · برنامج الشركة الوطنية للإسكان</strong><span>الإسكان</span>
+      <bdi dir="ltr">24.07.2025</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>مكة المكرمة – جدة</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>National Housing Company (NHC)</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>CACC-CBEC-MK02SJ-SAT-STR-0023 · Rev 00</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=24&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="25">
+    <summary><span class="record-no" dir="ltr">25</span>
+      <strong>روشن سدرة · المرحلة الثانية</strong><span>الإسكان</span>
+      <bdi dir="ltr">16.05.2026</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الرياض</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>ROSHN · Gulf Green Co.</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>00102-SPJ-001505-MAT-ARC-000227</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=25&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="26">
+    <summary><span class="record-no" dir="ltr">26</span>
+      <strong>مول خميس مشيط</strong><span>تجاري</span>
+      <bdi dir="ltr">27.04.2026</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>خميس مشيط</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>Maitham Al Wakeel Contracting</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>CF 1.8/mar-arch-012</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=26&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="27">
+    <summary><span class="record-no" dir="ltr">27</span>
+      <strong>مشروع رياس لسوائل الغاز الطبيعي</strong><span>البنية التحتية والصناعة</span>
+      <bdi dir="ltr">18.05.2026</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الجبيل</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>Wahath Al Awazel International</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>غير مذكور</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=27&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="28">
+    <summary><span class="record-no" dir="ltr">28</span>
+      <strong>مشروع مورسيا</strong><span>مراجع أخرى</span>
+      <bdi dir="ltr">16.05.2026</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الرياض</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>STATION</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>RW-1448-1-ABR CONTRACTING</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=28&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details><details class="register-entry" data-record="29">
+    <summary><span class="record-no" dir="ltr">29</span>
+      <strong>مركز وي كير الطبي</strong><span>الرعاية الصحية</span>
+      <bdi dir="ltr">—</bdi></summary>
+    <div class="record-body"><dl>
+      <div><dt>الموقع</dt><dd>الموقع غير محدد</dd></div>
+      <div><dt>الجهات المذكورة</dt><dd><bdi>Ibtikar Al Arouba Construction</bdi></dd></div>
+      <div><dt>المرجع أو العقد</dt><dd><bdi>IBT001/22 · Site 40</bdi></dd></div>
+    </dl><div class="plant-links"><a class="text-link" href="ar-quote#/quote?product=xps-board&amp;reference=29&amp;lang=ar">اطلب تسعير مشروع مشابه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="text-link" href="Projects/Completed Projects List.pdf#page=3" target="_blank" rel="noopener">صفحة السجل 3<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div></div>
+  </details>
+    </section>
+  </div></div></section></main><footer class="site-footer" id="site-footer"><div class="wrap"><div class="footer-grid"><div class="footer-brand"><img src="Logos/stayromax-vector- SVG.svg" alt="STAYROMAX" width="170" height="48"><p>عزل إكس بي إس من شركة مصنع الشرق للبوليسترين المحدودة. يُصنّع في الدمام، المملكة العربية السعودية.</p><div class="footer-xps"><a dir="ltr" href="tel:+966508886726">0508886726</a><a dir="ltr" href="mailto:info@spf-xps.com">info@spf-xps.com</a></div></div><div class="footer-nav"><h3>استكشف</h3><a href="ar-solutions" class="">الحلول</a><a href="ar-products" class="">المنتجات</a><a href="ar-applications" class="">التطبيقات</a><a href="ar-resources" class="">الموارد الفنية</a><a href="ar-quote" class="">طلب عرض سعر</a></div><div class="footer-nav"><h3>مصنع الشرق للبوليسترين</h3><a href="ar-about" class="">عن المصنع</a><a href="assets/stayromax-xps-profile.pdf" target="_blank" rel="noopener">الملف التعريفي (PDF)</a><a href="ar-manufacturing" class="">التصنيع</a><a href="ar-quality" class="">الجودة والوثائق</a><a href="ar-projects" class="">المشاريع</a><a href="ar-careers" class="">الوظائف</a><a href="ar-contact" class="">تواصل معنا</a></div></div><div class="endorsement"><img src="Logos/Al_Sharq_Polystyrene_Factory - SVG.svg" alt="رمز الاستجابة السريعة للمصنع" width="145" height="70"><p>ستايروماكس علامة تجارية لمنتجات شركة مصنع الشرق للبوليسترين المحدودة، إحدى شركات مجموعة يوسف محمد الدوسري وأولاده القابضة.</p></div><div class="footer-bottom"><span>© 2026 شركة مصنع الشرق للبوليسترين المحدودة</span><span>المدينة الصناعية الثانية، الدمام</span><a href="ar-resources">المعلومات الفنية</a></div></div></footer><button class="motion-control" id="motion-control" title="إيقاف الحركة" aria-label="إيقاف الحركة" aria-pressed="false" hidden=""><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4" height="16" rx="1.4"></rect><rect x="14.5" y="4" width="4" height="16" rx="1.4"></rect></svg></button><div class="scene-message" id="scene-message" role="status"></div><dialog id="cart-dialog" aria-label="اختياراتك" data-lenis-prevent=""></dialog><div class="toast" id="toast" role="status"></div><noscript><section class="wrap"><p>فعّل JavaScript لاستخدام العروض ثلاثية الأبعاد وخيارات المنتج ونماذج الطلب.</p></section></noscript>
+<script src="languages.js"></script>
+<script src="site.js"></script>
+
+<script type="module" src="scene-start.js"></script></body></html>

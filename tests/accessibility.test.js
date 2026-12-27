@@ -47,8 +47,8 @@ const w = boot('quote.html', 'http://localhost/quote.html');
 const doc = w.document;
 
 // L1: localized language button label.
-doc.querySelector('[data-language]').click();
-check('language button label localized in Arabic', (doc.querySelector('[data-language]').getAttribute('aria-label') || '').includes('الإنجليزية'));
+doc.querySelector('[data-language="ar"]').click();
+check('language button label localized in Arabic', (doc.querySelector('.locale-picker summary').getAttribute('aria-label') || '').includes('اللغة'));
 
 // M8: saved requests are visible and manageable.
 fill(doc);

@@ -5,14 +5,14 @@
   "description": "STAYROMAX XPS — Static bilingual website with Three.js 3D product visualization",
   "scripts": {
     "dev": "npx serve public -l 3000",
-    "build": "echo 'Static site - no build step'",
+    "build": "node scripts/build-pages.js",
     "preview": "npx serve public -l 3000",
     "lint": "npm run lint:css && npm run lint:js",
     "lint:css": "npx stylelint public/**/*.css packages/ui/**/*.css",
     "lint:js": "npx eslint public/**/*.js",
     "format": "npx prettier --write public/**/*.{html,css,js,json} packages/**/*.{css,ts,json}",
     "validate": "npx htmlhint public/**/*.html",
-    "test": "node --test tests/quote-form.test.js tests/runtime.test.js tests/contract.test.js tests/accessibility.test.js tests/home-3d-correlation.test.mjs",
+    "test": "node --test tests/quote-form.test.js tests/runtime.test.js tests/contract.test.js tests/accessibility.test.js tests/home-3d-correlation.test.mjs tests/seo.test.js",
     "clean": "rm -rf public/assets/optimized"
   },
   "devDependencies": {
