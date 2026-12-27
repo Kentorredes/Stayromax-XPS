@@ -1,3 +1,17 @@
+@font-face {
+  font-family: "Noto Devanagari";
+  src: url("assets/fonts/noto-devanagari.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Arabic";
+  src: url("assets/fonts/noto-arabic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 
 /* Keep navigation and the primary actions available through scene startup. */
 #site-header, .story-chapter.hero .copy :is(h1,p,.actions) { animation: none; }

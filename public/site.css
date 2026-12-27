@@ -978,21 +978,7 @@ xps-sample canvas:active { cursor: grabbing; }
   .footer-bottom { text-align: center; }
 }
 
-/* Language picker and local script fonts */
-@font-face {
-  font-family: "Noto Devanagari";
-  src: url("assets/fonts/noto-devanagari.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Noto Arabic";
-  src: url("assets/fonts/noto-arabic.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
+/* Language picker and font stacks */
 html:lang(ur) body, .locale-options bdi[lang=ur] { --font: Manrope, "Noto Arabic", "IBM Plex Sans Arabic", sans-serif; }
 html:lang(hi) body, .locale-options bdi[lang=hi] { --font: Manrope, "Noto Devanagari", sans-serif; }
 .locale-options bdi[lang=ar] { --font: "IBM Plex Sans Arabic", sans-serif; }
