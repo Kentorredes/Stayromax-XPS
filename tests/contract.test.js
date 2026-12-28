@@ -119,7 +119,10 @@ check('different applications remain separate in a quote', selections.length ===
 pick('[data-grade="recommend"]');
 check('grade advice clears the previous selection', chooser.StayromaxApp.getConfig().grade === 'recommend');
 chooser.close();
-const listing = boot('products.html','http://localhost/products.html');
+const listing = boot('products.html','http://localhost/products.html', w =>
+  w.localStorage.setItem('stayromax:config:xps-board', JSON.stringify({thickness:150})));
+check('Products starts at 100 mm independently of the homepage', listing.StayromaxApp.getConfig().thickness === 100 &&
+  listing.document.getElementById('sample-thickness').value === '7');
 const field = selector => listing.document.querySelector(selector);
 field('[data-grade="VII"]').click();
 field('[data-edge="square"]').click();

@@ -37,7 +37,7 @@ let globe, spin, arcs, pulse, pulseMat, tHub, globeHub;
 const PANEL_COUNT = 12;
 const HOUSE_SCALE = .3;
 const FORMATIONS = { board: [], house: [], globe: [] };
-let morph, panelMaterial, stampMesh, printMesh;
+let morph, panelMaterial, printMesh;
 const panels = [];
 const morphQa = new THREE.Quaternion(), morphQb = new THREE.Quaternion(), morphQc = new THREE.Quaternion();
 let globeSegs = 28, globeRad = 3;
@@ -1088,10 +1088,6 @@ function createPanels() {
     morph.add(panel);
     panels.push(panel);
   }
-  stampMesh = new THREE.Mesh(new THREE.PlaneGeometry(.27, .09), stampMaterial);
-  stampMesh.position.set(-.29, -.125, -config.thickness / 2000 - .002);
-  stampMesh.rotation.y = Math.PI;
-  morph.add(stampMesh);
   const backTexture = new THREE.TextureLoader().load('assets/images/back-print.png', () => { dirty = true; });
   backTexture.encoding = THREE.sRGBEncoding;
   backTexture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -1118,7 +1114,6 @@ function boardFormation() {
       s: [1.25 - lap, .6 - lap, step]
     });
   }
-  if (stampMesh) stampMesh.position.z = -half - .002;
   if (printMesh) printMesh.position.z = half + .002;
 }
 function houseFormation() {
@@ -1814,10 +1809,6 @@ function frame(now) {
     morph.scale.setScalar(current.scale);
     morph.quaternion.copy(quaternion);
     applyFormations(1 - current.house - current.globe, current.house, current.globe);
-    if (stampMesh) {
-      stampMesh.material.opacity = .75 * inkOpacity * current.opacity;
-      stampMesh.visible = stampMesh.material.opacity > .01;
-    }
     if (printMesh) {
       printMesh.scale.y = 1;
       printMesh.material.opacity = inkOpacity * .84;
@@ -1938,7 +1929,7 @@ const api = {
     mode = next === 'inspect' ? 'inspect' : 'story';
     diagnostics.mode = mode; canvas.dataset.mode = mode;
     canvas.style.pointerEvents = mode === 'inspect' ? 'auto' : 'none';
-    canvas.style.touchAction = mode === 'inspect' ? 'none' : 'auto';
+    canvas.style.touchAction = mode === 'inspect' ? 'pan-y pinch-zoom' : 'auto';
     canvas.tabIndex = mode === 'inspect' ? 0 : -1;
     canvas.setAttribute('aria-hidden', mode === 'inspect' ? 'false' : 'true');
     canvas.setAttribute('aria-label', window.xpsText('3D product inspection. Drag or use arrow keys to rotate.','عرض المنتج ثلاثي الأبعاد. اسحب أو استخدم مفاتيح الأسهم للتدوير.'));

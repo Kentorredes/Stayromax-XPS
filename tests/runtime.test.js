@@ -133,6 +133,12 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 30));
   check('edge inspection preserves the homepage', home.document.body.dataset.inspect === 'true' && detail.isConnected && Boolean(home.document.getElementById('main')));
   home.document.dispatchEvent(new home.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   check('Escape restores the story view', home.document.body.dataset.inspect === 'false' && detail.isConnected);
+  const inspectButton = home.document.querySelector('button[data-inspect]');
+  inspectButton.click();
+  home.scrollY = 160;
+  home.dispatchEvent(new home.Event('scroll'));
+  check('scroll exits board inspection and resets the control', home.document.body.dataset.inspect === 'false' &&
+    inspectButton.textContent === 'Inspect in 360°');
   home.close();
 
   const range = boot('http://localhost/quote.html#/products');

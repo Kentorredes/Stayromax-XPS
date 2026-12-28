@@ -25,6 +25,11 @@ test('phone board slots are installed on home, including manufacturing', () => {
 
 const scene = read('public/scene.js');
 
+test('the homepage board carries only the front print', () => {
+  assert.doesNotMatch(scene, /stampMesh/);
+  assert.match(scene, /printMesh\.position\.set\(0, 0, config\.thickness \/ 2000 \+ /);
+});
+
 test('the globe lives in the board scene and belongs to Manufacturing', () => {
   assert.match(scene, /function updateGlobe\(/);
   assert.match(scene, /function createGlobe\(/);
