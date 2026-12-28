@@ -169,3 +169,13 @@ test('the globe is its own object with its own colour', () => {
   assert.match(scene, /InstancedMesh/, 'land stays dotted');
   assert.doesNotMatch(scene, /landTexture/);
 });
+
+test('mobile scrolling uses cached section bounds and a shared renderer', () => {
+  const pose = scene.slice(scene.indexOf('function phonePose('), scene.indexOf('function paintPhoneSlot('));
+  assert.match(pose, /if \(phoneLayoutDirty\) measurePhoneSlots\(\)/);
+  assert.doesNotMatch(pose, /getBoundingClientRect|querySelectorAll|clipPath/);
+  assert.match(scene, /new ResizeObserver/);
+  assert.equal(scene.match(/new THREE\.WebGLRenderer\(/g).length, 1);
+  assert.match(scene, /context\.drawImage\(canvas,/);
+  assert.match(sceneStart, /function track\(\) \{\s*if \(innerWidth <= 850\) return;/);
+});

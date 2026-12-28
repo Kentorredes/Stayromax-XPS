@@ -112,6 +112,7 @@ function installChapters() {
   document.querySelector('main').before(rail);
   let current = -1;
   function track() {
+    if (innerWidth <= 850) return;
     const line = innerHeight * .4;
     let i = 0;
     while (i+1 < sections.length && sections[i+1].getBoundingClientRect().top <= line) i++;

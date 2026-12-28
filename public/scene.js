@@ -1390,6 +1390,12 @@ function makeShadow() {
 }
 
 function refreshChapters() {
+  phoneLayout?.disconnect();
+  phoneLayoutDirty = true;
+  if (!mobile() || document.body.dataset.route !== 'home') {
+    phoneSlots = [];
+    phoneActive = phoneEnvelope = null;
+  }
   chapters = [...document.querySelectorAll('.story-chapter[data-scene]')].map(element => ({
     name: element.dataset.scene,
     y: element.getBoundingClientRect().top + scrollY,
@@ -1549,39 +1555,112 @@ function travelGlobe(travel, showLabel) {
   shadow.scale.multiplyScalar(1 - launch);
 }
 
+// The browser scrolls each section's last frame with its text. Only the active
+// section borrows the shared WebGL renderer, just like the assembly explorer.
+let phoneSlots = [], phoneLayoutDirty = true, phoneActive, phoneEnvelope;
+let scrollUntil = 0, lastPaint = 0, lastScrollY = -1;
+const phoneLayout = typeof ResizeObserver === 'function'
+  ? new ResizeObserver(() => { phoneLayoutDirty = true; }) : null;
+
+function measurePhoneSlots() {
+  const y = scrollY;
+  phoneSlots = [];
+  phoneEnvelope = null;
+  for (const chapter of document.querySelectorAll('.story-chapter')) {
+    phoneLayout?.observe(chapter);
+    const slot = chapter.querySelector('.mobile-board-slot');
+    const name = chapter.dataset.scene;
+    if (!slot || !poses[name]) continue;
+    phoneLayout?.observe(slot);
+    const { top, width, height } = slot.getBoundingClientRect();
+    if (!width || !height) continue;
+    phoneSlots.push({ slot, name, top: top + y, width, height });
+  }
+  const surface = envelopeView?.surface?.parentElement;
+  if (surface?.isConnected) {
+    const rect = surface.getBoundingClientRect();
+    phoneEnvelope = { top: rect.top + y, bottom: rect.bottom + y };
+    phoneLayout?.observe(surface);
+  }
+  phoneLayoutDirty = false;
+  envelopeDirty = true;
+  dirty = true;
+}
+
+function phonePose(now, active) {
+  if (phoneLayoutDirty) measurePhoneSlots();
+  const height = lastHeight || innerHeight;
+  const y = scrollY;
+  const moving = now < scrollUntil;
+  const changed = lastScrollY !== y;
+  lastScrollY = y;
+  let selected, distance = Infinity;
+  for (const item of phoneSlots) {
+    const top = item.top - y;
+    if (top + item.height <= 0 || top >= innerHeight) continue;
+    const gap = Math.abs(top + item.height / 2 - innerHeight / 2);
+    // Seed the incoming view while the previous section is still on screen.
+    if (!item.context) { selected = item; break; }
+    if (gap < distance) { distance = gap; selected = item; }
+  }
+  const switched = selected !== phoneActive;
+  phoneActive = selected;
+  diagnostics.chapter = selected?.name || '';
+  if (!selected) return null;
+  const { slot, name, width } = selected;
+  const center = selected.top - y + selected.height / 2;
+  const animated = name === 'engineering' || name === 'manufacturing' ||
+    (name === 'hero' && now - entryStart < 1700) ||
+    (name === 'edges' && ((!manualJoint && !jointClosed) ||
+      closure !== Number(jointClosed) || jointFocus !== Number(mode === 'inspect')));
+  const scrub = name === 'cells' || name === 'final';
+  if (!switched && !dirty && !drag && !selected.refine && !(active && animated) && !(changed && scrub)) return null;
+  if (!switched && moving && !dirty && !drag && now - lastPaint < 32) {
+    selected.refine = true;
+    return null;
+  }
+  if (!selected.context) {
+    const view = slot.querySelector('canvas') || slot.appendChild(document.createElement('canvas'));
+    view.style.cssText = 'display:block;width:100%;height:100%;pointer-events:none';
+    selected.context = view.getContext('2d');
+  }
+  selected.elapsed = switched ? 0 : Math.min(.05, (now - lastPaint) / 1000);
+  lastPaint = now;
+  selected.refine = moving && active && (animated || scrub);
+  const world = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const pose = poses[name];
+  const rise = name === 'final' && active ? ramp(center / height, 1, .68) : 1;
+  return { ...pose, rx: lerp(-1.5, pose.rx, rise), cellFocus: smooth(clamp((height - center) / height, 0, 1)),
+    heroWeight: Number(name === 'hero'), performanceWeight: Number(name === 'engineering'),
+    x: 0, y: 0, scale: Math.min(1.7, world * width / height * .7, world * selected.height / height * .9),
+    explode: 1, mobileSlot: true };
+}
+
+function paintPhoneSlot({ context, width, height, refine }) {
+  const ratio = renderer.getPixelRatio();
+  const scale = refine ? Math.min(1, 1 / ratio) : 1;
+  const w = Math.round(width * ratio), h = Math.round(height * ratio);
+  const sw = Math.round(w * scale), sh = Math.round(h * scale);
+  const view = context.canvas;
+  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
+  const vw = canvas.width * scale, vh = canvas.height * scale;
+  // Crop a centered view without reallocating the WebGL buffer on scroll.
+  renderer.setViewport((sw - vw) / (2 * ratio), (sh - vh) / (2 * ratio), vw / ratio, vh / ratio);
+  renderer.setScissor(0, 0, sw / ratio, sh / ratio);
+  renderer.setScissorTest(true);
+  try {
+    renderer.render(scene, camera);
+    context.clearRect(0, 0, w, h);
+    context.drawImage(canvas, 0, canvas.height - sh, sw, sh, 0, 0, w, h);
+  } finally {
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, canvas.width / ratio, canvas.height / ratio);
+  }
+}
+
 function targetPose() {
   const route = document.body.dataset.route || 'home';
-  if (route !== 'product' && (!mobile() || route !== 'home')) canvas.style.clipPath = '';
-  if (mobile() && route === 'home') {
-    const height = canvas.clientHeight || innerHeight;
-    let selected, distance = Infinity;
-    for (const slot of document.querySelectorAll('.mobile-board-slot')) {
-      const rect = slot.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= height || !rect.height) continue;
-      const center = (rect.top + rect.bottom) / 2;
-      const gap = Math.abs(center - height / 2);
-      if (gap < distance) {
-        distance = gap;
-        selected = { rect, center, name: slot.parentElement.dataset.scene };
-      }
-    }
-    if (!selected) {
-      canvas.style.opacity = '0';
-      diagnostics.chapter = '';
-      return { ...poses.hero, opacity: 0, explode: 1, mobileSlot: true };
-    }
-    const { rect, center, name } = selected;
-    const worldHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    canvas.style.clipPath = 'inset(' + Math.max(0, rect.top) + 'px 0 ' + Math.max(0, height - rect.bottom) + 'px 0)';
-    canvas.style.opacity = '1';
-    diagnostics.chapter = name;
-    const pose = poses[name];
-    const cellFocus = smooth(clamp((height - center) / height, 0, 1));
-    const fit = Math.min(1.7, worldHeight * rect.width / height * .7, worldHeight * rect.height / height * .9);
-    const rise = name === 'final' && !paused && !motionQuery.matches ? ramp(center / height, 1, .68) : 1;
-    return { ...pose, rx: lerp(-1.5, pose.rx, rise), cellFocus, heroWeight: Number(name === 'hero'), performanceWeight: Number(name === 'engineering'), x: 0, y: (.5 - center / height) * worldHeight, scale: fit,
-      opacity: pose.opacity, explode: 1, mobileSlot: true };
-  }
+  if (route !== 'product') canvas.style.clipPath = '';
   if (route === 'product') {
     const rect = document.querySelector('.product-visual')?.getBoundingClientRect();
     const height = canvas.clientHeight || innerHeight;
@@ -1652,10 +1731,14 @@ function targetPose() {
 }
 
 
+let lastWidth = 0, lastHeight = 0;
 function resize() {
   if (!renderer) return;
   const width = canvas.clientWidth || innerWidth;
   const height = canvas.clientHeight || innerHeight;
+  if (mobile() && document.body.dataset.route === 'home' && initialized &&
+      width === lastWidth && height === lastHeight) return;
+  lastWidth = width; lastHeight = height;
   camera.aspect = width / height; camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile() ? 1.25 : 1.5));
   renderer.setSize(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight, false);
@@ -1666,21 +1749,29 @@ function resize() {
 function frame(now) {
   raf = requestAnimationFrame(frame);
   if (document.hidden || !initialized) return;
+  const phone = mobile() && document.body.dataset.route === 'home';
   const dt = Math.min((now - (lastTime || now)) / 1000, .05); lastTime = now;
   // Sustained slow frames lower only render resolution, never scene geometry.
   slowFrameCount = dt > .028 ? slowFrameCount + 1 : Math.max(0, slowFrameCount - 1);
-  if (slowFrameCount > 90 && renderer.getPixelRatio() > 1) {
+  if (!phone && slowFrameCount > 90 && renderer.getPixelRatio() > 1) {
     renderer.setPixelRatio(1); renderer.setSize(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight, false); slowFrameCount = 0;
   }
   const active = !paused && !motionQuery.matches;
   if (active) time += dt;
-  const target = targetPose();
+  if (phone && canvas.style.opacity !== '0') canvas.style.opacity = '0';
+  const target = phone ? phonePose(now, active) : targetPose();
+  if (phone && phoneEnvelope && (envelopeDirty || envelopeSpread !== Number(envelopeView?.exploded) ||
+      (active && ['heat', 'water', 'load'].includes(envelopeView?.mode))) &&
+      phoneEnvelope.top < scrollY + innerHeight && phoneEnvelope.bottom > scrollY) {
+    renderEnvelope(dt, !active);
+  }
   const thickness = displayThickness();
   if (config.thickness !== thickness) {
     config.thickness = thickness;
     createBoard();
     if (morph) boardFormation();
   }
+  if (!target) return;
   const entryT = active ? clamp((now - entryStart - 200) / 1400, 0, 1) : 1;
   const entering = diagnostics.chapter === 'hero' && !inspectPose && scrollY < 10;
   const lift = entering ? (1 - entryT) ** 3 : 0;
@@ -1735,7 +1826,7 @@ function frame(now) {
   }
   product.visible = true;
   if (morph) morph.visible = document.body.dataset.route === 'home';
-  updateJoint(dt, active, jointProgress);
+  updateJoint(phone ? phoneActive.elapsed : dt, active, jointProgress);
   if (cells.visible) {
     const focus = active ? target.cellFocus ?? 0 : .67;
     cellZoom += (focus - cellZoom) * damping;
@@ -1756,6 +1847,13 @@ function frame(now) {
   }
   const visible = current.opacity > .02 || current.globe > .01;
   stableFrames = delta < .0001 ? stableFrames + 1 : 0;
+  if (phone) {
+    paintPhoneSlot(phoneActive);
+    diagnostics.frames++;
+    canvas.dataset.chapter = diagnostics.chapter;
+    dirty = false;
+    return;
+  }
   const renderedEnvelope = renderEnvelope(dt, !active, target.travel);
   if (!renderedEnvelope && !visible && !dirty && stableFrames > 2) return;
   if (!renderedEnvelope && !active && !dirty && stableFrames > 2 && !drag) return;
@@ -1863,6 +1961,7 @@ document.addEventListener('stayromax:application', event => api.setApplication(e
 document.addEventListener('stayromax:envelope-view', ({ detail }) => {
   if (detail?.surface !== envelopeView?.surface) {
     setupPicking(detail?.surface);
+    phoneLayoutDirty = true;
     envelopeContext = detail?.surface.getContext('2d');
     if (detail) envelopeSpread = Number(detail.exploded);
   }
@@ -1874,7 +1973,10 @@ document.addEventListener('stayromax:envelope-view', ({ detail }) => {
 document.addEventListener('stayromax:pause', event => api.pause(event.detail));
 document.addEventListener('stayromax:route', () => { ensureStoryGroups(); refreshChapters(); });
 addEventListener('resize', resize, { passive: true });
-addEventListener('scroll', () => { dirty = true; }, { passive: true });
+addEventListener('scroll', () => {
+  if (mobile() && document.body.dataset.route === 'home') scrollUntil = performance.now() + 145;
+  else dirty = true;
+}, { passive: true });
 addEventListener('pointermove', event => {
   if (drag) {
     manualY += (event.clientX - drag.x) * .008; manualX += (event.clientY - drag.y) * .008;
