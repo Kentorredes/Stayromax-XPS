@@ -53,7 +53,7 @@ test('search and social previews work without JavaScript in all languages', () =
     assert.equal((pathname.slice(1) || 'index') + '.html', file);
     assert.equal(hidden, doc.body.dataset.page === 'cart');
     assert.equal(Boolean(doc.querySelector('link[rel="modulepreload"][href="assets/three-r143.js"]')),
-      doc.body.dataset.family !== 'geofoam' && ['home','products','product','applications'].includes(doc.body.dataset.page), file);
+      ['home','products','product','applications'].includes(doc.body.dataset.page), file);
     assert.equal(pending.delete(canonical), !hidden);
     assert.ok(read('robots.txt').includes(origin + '/sitemap.xml'));
     assert.equal(doc.querySelector('link[hreflang="' + lang + '"]').href, canonical);

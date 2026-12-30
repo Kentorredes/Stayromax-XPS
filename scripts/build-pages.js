@@ -46,7 +46,7 @@ for (const name of [...files,...familyPages.map(key=>key+'.html')]) {
     const font = { en:'manrope-400-latin', ar:'ibm-plex-sans-arabic-400-arabic', hi:'noto-devanagari', ur:'noto-arabic' }[lang];
     const css = head.querySelector('link[rel=stylesheet]');
     css.insertAdjacentHTML('beforebegin', '<link rel="preload" as="font" href="assets/fonts/' + font + '.woff2" type="font/woff2" crossorigin>');
-    if (family !== 'geofoam' && ['home', 'product', 'applications', 'products'].includes(doc.body.dataset.page)) {
+    if (['home', 'product', 'applications', 'products'].includes(doc.body.dataset.page)) {
       css.insertAdjacentHTML('beforebegin', '<link rel="modulepreload" href="assets/three-r143.js">');
     }
     const startup = doc.createElement('style');
@@ -82,6 +82,7 @@ for (const name of [...files,...familyPages.map(key=>key+'.html')]) {
       hi: '3D दृश्य, उत्पाद विकल्प और अनुरोध फ़ॉर्म के लिए JavaScript चालू करें।'
     };
     html = html.replace(/<noscript><section[^]*?<\/section><\/noscript>/, '<noscript><section class="wrap"><p>' + fallback[lang] + '</p></section></noscript>');
+    if (family === 'geofoam') html = html.replace(/^[ \t]+$/gm, '');
     write(target, html.replace(/\r?\n/g, '\n'));
     window.close();
   }
