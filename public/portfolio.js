@@ -59,7 +59,19 @@
     local("Allowance", "الهدر", "اضافی مقدار", "अतिरिक्त मात्रा"),
   ];
   const standardBlock = window.spfProducts.geofoam.blockMm;
-  const fillValues = {};
+  const geoKey = "stayromax:geofoam-estimate";
+  let fillValues = {};
+  try {
+    fillValues = JSON.parse(localStorage.getItem(geoKey)) || {};
+  } catch { /* storage is optional */ }
+  function saveFill() {
+    try {
+      localStorage.setItem(geoKey, JSON.stringify(fillValues));
+    } catch { /* storage is optional */ }
+  }
+  const geoGrades = window.spfProducts.geofoam.grades;
+  const gradeName = (g) =>
+    g.proposed ? g.id + " (" + local("Proposed", "مقترح", "مجوزہ", "प्रस्तावित") + ")" : g.id;
   function fields(block) {
     return names()
       .slice(0, block ? 3 : 4)
@@ -89,6 +101,29 @@
         );
       })
       .join("");
+  }
+  function gradeTable() {
+    const heads = [
+      local("Grade", "الفئة", "گریڈ", "ग्रेड"),
+      local("Density", "الكثافة", "کثافت", "घनत्व"),
+      local("Compressive at 1% strain", "الانضغاط عند انفعال 1%", "1% دباؤ پر مزاحمت", "1% विकृति पर संपीड़न"),
+      local("Flexural strength", "مقاومة الانحناء", "موڑنے کی مزاحمت", "बंकन सामर्थ्य"),
+      local("Reference board", "اللوح المرجعي", "حوالہ بورڈ", "संदर्भ बोर्ड"),
+      local("Status", "الحالة", "حالت", "स्थिति"),
+    ];
+    const row = (g) =>
+      `<tr><th scope="row"><bdi dir="ltr">${g.id}</bdi></th><td><bdi dir="ltr">${g.density} kg/m³</bdi></td><td><bdi dir="ltr">${g.compressive} kPa</bdi></td><td><bdi dir="ltr">${g.flexural} kPa</bdi></td><td><bdi dir="ltr">${g.ref}</bdi></td><td>${
+        g.proposed
+          ? `<span class="status-badge proposed">${local("Proposed — not offered for order", "مقترح — غير متاح للطلب", "مجوزہ — آرڈر کے لیے دستیاب نہیں", "प्रस्तावित — ऑर्डर के लिए उपलब्ध नहीं")}</span>`
+          : local("Confirm availability with SPF", "تأكد من التوفر مع المصنع", "دستیابی SPF سے تصدیق کریں", "उपलब्धता SPF से पुष्ट करें")
+      }</td></tr>`;
+    const standard = geoGrades.filter((g) => !g.proposed);
+    const proposed = geoGrades.filter((g) => g.proposed);
+    return `<div class="table-scroll" role="region" aria-label="${local("Geofoam grades", "فئات الجيوفوم", "جیوفوم گریڈ", "जियोफोम ग्रेड")}" tabindex="0"><table class="spec-table geo-table">
+      <thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead>
+      <tbody id="geo-grade-body">${standard.map(row).join("")}</tbody></table></div>
+      ${proposed.length ? `<template id="geo-proposed-row">${proposed.map(row).join("")}</template>` : ""}
+      <p class="note">${local("Values as published in the official STAYROMAX Geofoam grade table. Compressive values are measured at 1% strain and are not an allowable long-term design load. ASTM test methods: D1622 (density), D1621 (compression), C203 (flexure). Confirm the approved datasheet and test reports before specification. Proposed grades are shown for information only and are not offered for order.", "القيم كما وردت في جدول فئات جيوفوم ستايروماكس الرسمي. تُقاس قيم الانضغاط عند انفعال 1% وليست حمل تصميم مسموحًا به على المدى الطويل. طرق الاختبار: D1622 للكثافة وD1621 للانضغاط وC203 للانحناء وفق ASTM. أكّد ورقة البيانات المعتمدة وتقارير الاختبار قبل الاعتماد. الفئات المقترحة معروضة للاطلاع فقط وغير متاحة للطلب.", "اقدار سرکاری STAYROMAX جیوفوم گریڈ ٹیبل کے مطابق ہیں۔ دباؤ کی قدریں 1% تبدیلی پر ناپی جاتی ہیں اور طویل مدتی قابل اجازت بوجھ نہیں۔ آزمائشی طریقے: ASTM D1622 (کثافت)، D1621 (دباؤ)، C203 (موڑنے کی مزاحمت)۔ وضاحت سے پہلے منظور شدہ ڈیٹا شیٹ اور ٹیسٹ رپورٹس کی تصدیق کریں۔ مجوزہ گریڈ صرف معلومات کے لیے ہیں، آرڈر کے لیے دستیاب نہیں۔", "मान सरकारी STAYROMAX जियोफोम ग्रेड तालिका के अनुसार हैं। संपीड़न मान 1% विकृति पर मापे जाते हैं और अनुमत दीर्घकालिक भार नहीं हैं। परीक्षण विधियाँ: ASTM D1622 (घनत्व), D1621 (संपीड़न), C203 (बंकन)। विनिर्देश से पहले स्वीकृत डेटाशीट और परीक्षण रिपोर्ट की पुष्टि करें। प्रस्तावित ग्रेड केवल जानकारी के लिए हैं, ऑर्डर के लिए उपलब्ध नहीं।")}</p>`;
   }
   function geoView(tools) {
     const dimensionLabel = local(
@@ -126,31 +161,58 @@
       <div class="block-standard">${local("Standard block size", "مقاس القطعة القياسي", "بلاک کا معیاری سائز", "मानक ब्लॉक का आकार")} <strong><bdi dir="ltr">${standardBlock.join(" × ")} mm</bdi></strong></div>
       <label class="unit-toggle"><input type="checkbox" name="units"> ${local("Use a different confirmed size", "استخدم مقاسًا آخر مؤكّدًا", "دوسرا تصدیق شدہ سائز استعمال کریں", "अन्य पुष्ट आकार इस्तेमाल करें")}</label>
       <div class="fill-fields unit-fields" hidden>${fields(true)}</div>
+      <label class="geo-grade-select">${local("Grade for review", "الفئة للمراجعة", "جائزے کے لیے گریڈ", "समीक्षा के लिए ग्रेड")}
+        <select name="grade"><option value="">${local("To be advised", "حسب التوصية", "مشورے کے مطابق", "सलाह के अनुसार")}</option>${geoGrades.filter((g) => !g.proposed).map((g) => `<option value="${g.id}">${gradeName(g)}</option>`).join("")}</select>
+        <small class="geo-grade-note">${local("Proposed grades are not offered for order. SPF confirms the grade for your project.", "الفئات المقترحة غير متاحة للطلب. يؤكد المصنع الفئة المناسبة لمشروعك.", "مجوزہ گریڈ آرڈر کے لیے دستیاب نہیں۔ SPF آپ کے منصوبے کے لیے گریڈ کی تصدیق کرتا ہے۔", "प्रस्तावित ग्रेड ऑर्डर के लिए उपलब्ध नहीं हैं। SPF आपकी परियोजना के लिए ग्रेड की पुष्टि करता है।")}</small>
+      </label>
       <button class="btn btn-primary" type="submit">${local("Calculate", "احسب", "حساب کریں", "गणना करें")}</button>
       <output aria-live="polite" id="fill-result"></output>
       <p class="note">${local("Estimates depend on cutting and layout. Quantities and suitability require review.", "تتأثر التقديرات بالقص والتوزيع. تخضع الكمية والملاءمة للمراجعة.", "کٹائی اور ترتیب سے مقدار بدل سکتی ہے۔ موزونیت کی تصدیق ضروری ہے۔", "कटाई और बिछाने से मात्रा बदल सकती है। उपयुक्तता की समीक्षा ज़रूरी है।")}</p>
+      <div class="geo-actions"><a class="btn btn-primary" id="fill-quote" href="${path("quote")}?product=geofoam">${local("Review in quote", "راجع في طلب السعر", "کوٹیشن میں جائزہ لیں", "कोटेशन में समीक्षा करें")}</a><button type="button" class="btn btn-light" id="fill-print">${local("Print estimate", "اطبع التقدير", "تخمینہ پرنٹ کریں", "अनुमान प्रिंट करें")}</button><a class="text-link" href="#geo-grades">${local("Grade table & test conditions", "جدول الفئات وظروف الاختبار", "گریڈ ٹیبل اور آزمائشی حالات", "ग्रेड तालिका और परीक्षण शर्तें")}</a></div>
+      <p class="geo-estimate-print">${local("Printed estimate includes dimensions, block size, cutting allowance, rounded quantity and grade for review.", "يتضمن التقدير المطبوع الأبعاد ومقاس القطعة وهدر القص والعدد المقرّب والفئة للمراجعة.", "پرنٹ شدہ تخمینہ میں ابعاد، بلاک سائز، کٹائی کا اضافہ، گول تعداد اور جائزے کا گریڈ شامل ہے۔", "मुद्रित अनुमान में माप, ब्लॉक आकार, कटाई भत्ता, पूर्णांकित संख्या और समीक्षा ग्रेड शामिल हैं।")}</p>
       <details class="fill-review"><summary>${review()}</summary>
       <label>${local("Project details (optional)", "تفاصيل المشروع (اختياري)", "منصوبے کی تفصیل (اختیاری)", "परियोजना का विवरण (वैकल्पिक)")}<textarea maxlength="350" name="notes" rows="3"></textarea></label>
       <pre id="fill-preview" dir="auto"></pre>
-      <p class="note">${local("Check the draft and send it in your chosen app.", "راجع المسودة وأرسلها من التطبيق الذي تختاره.", "مسودہ چیک کر کے اپنی ایپ سے بھیجیں۔", "मसौदा जाँचें और अपने ऐप से भेजें।")}</p>
+      <p class="note">${local("Check the draft and send it in your chosen app. Nothing is sent automatically.", "راجع المسودة وأرسلها من التطبيق الذي تختاره. لا يُرسل شيء تلقائيًا.", "مسودہ چیک کر کے اپنی ایپ سے بھیجیں۔ کچھ خودکار نہیں بھیجا جاتا۔", "मसौदा जाँचें और अपने ऐप से भेजें। कुछ भी स्वतः नहीं भेजा जाता।")}</p>
       <div class="actions"><a class="text-link" id="fill-request" href="mailto:info@spf-xps.com?subject=XPS%20Geofoam">${window.xpsText("Email", "البريد الإلكتروني")} ↗</a>
-      <a class="text-link" id="fill-chat" href="https://wa.me/966508886726" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div></details></form><p class="note">${local("Ask SPF to confirm grade availability. Have a project engineer review loads, water exposure and protection requirements.", "تحقّق من الفئات المتاحة مع المصنع. يراجع مهندس المشروع الأحمال والتعرّض للمياه ومتطلبات الحماية.", "گریڈ کی تصدیق کریں۔ بوجھ، پانی اور تحفظ کے لیے انجینئر سے رجوع کریں۔", "ग्रेड की पुष्टि करें। भार, पानी और सुरक्षा की जाँच इंजीनियर से कराएँ।")}</p></div></article>`;
+      <a class="text-link" id="fill-chat" href="https://wa.me/966508886726" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div></details></form>
+      <section class="geo-grade-panel" id="geo-grades" aria-labelledby="geo-grades-title"><h3 id="geo-grades-title">${local("Geofoam grades & test conditions", "فئات الجيوفوم وظروف الاختبار", "جیوفوم گریڈ اور آزمائشی حالات", "जियोफोम ग्रेड और परीक्षण शर्तें")}</h3>${gradeTable()}${geoGrades.some((g) => g.proposed) ? `<button type="button" class="text-link" data-reveal-proposed>${local("Show proposed grade status", "اعرض حالة الفئة المقترحة", "مجوزہ گریڈ کی حالت دکھائیں", "प्रस्तावित ग्रेड की स्थिति दिखाएँ")}</button>` : ""}</section>
+      <p class="note">${local("Ask SPF to confirm grade availability. Have a project engineer review loads, water exposure and protection requirements. Construction assemblies are illustrative and subject to project-specific engineering review.", "تحقّق من الفئات المتاحة مع المصنع. يراجع مهندس المشروع الأحمال والتعرّض للمياه ومتطلبات الحماية. تركيبات البناء توضيحية وتخضع لمراجعة هندسية خاصة بالمشروع.", "گریڈ کی تصدیق کریں۔ بوجھ، پانی اور تحفظ کے لیے انجینئر سے رجوع کریں۔ تعمیراتی تفصیلات توضیحی ہیں اور منصوبے کے انجینئر کے جائزے سے مشروط ہیں۔", "ग्रेड की पुष्टि करें। भार, पानी और सुरक्षा की जाँच इंजीनियर से कराएँ। निर्माण संरचनाएँ उदाहरणात्मक हैं और परियोजना-विशिष्ट इंजीनियरिंग समीक्षा के अधीन हैं।")}</p></div></article>`;
   }
-  function prepareFill(form) {
-    const summary = [
+  function geoDraftSummary(form) {
+    const values = new FormData(form);
+    const dims = (prefix) => [0, 1, 2].map((i) => values.get(prefix + i));
+    const unit = values.has("units") ? dims("unit") : standardBlock;
+    const grade = geoGrades.find((g) => g.id === values.get("grade"));
+    return [
       geo(),
       review(),
       form.dataset.summary,
+      [local("Fill dimensions (m)", "أبعاد الردم (م)", "بھرائی کے ابعاد (میٹر)", "भराव माप (मीटर)"), dims("fill").join(" × ")].join(": "),
+      [local("Block size (mm)", "مقاس القطعة (مم)", "بلاک سائز (ملی میٹر)", "ब्लॉक आकार (मिमी)"), unit.join(" × ")].join(": "),
+      [local("Grade for review", "الفئة للمراجعة", "جائزے کے لیے گریڈ", "समीक्षा के लिए ग्रेड"), grade ? gradeName(grade) : local("To be advised", "حسب التوصية", "مشورے کے مطابق", "सलाह के अनुसार")].join(": "),
       form.elements.notes.value.trim(),
+      local("Compressive values are at 1% strain and are not an allowable long-term design load. Confirm quantities, grade availability and suitability with SPF and the project engineer.", "تُقاس قيم الانضغاط عند انفعال 1% وليست حمل تصميم مسموحًا به على المدى الطويل. أكّد الكميات وتوفر الفئة والملاءمة مع المصنع ومهندس المشروع.", "دباؤ کی قدریں 1% تبدیلی پر ہیں اور طویل مدتی قابل اجازت بوجھ نہیں۔ مقدار، گریڈ کی دستیابی اور موزونیت SPF اور منصوبے کے انجینئر سے تصدیق کریں۔", "संपीड़न मान 1% विकृति पर हैं और अनुमत दीर्घकालिक भार नहीं हैं। मात्रा, ग्रेड की उपलब्धता और उपयुक्तता SPF तथा परियोजना इंजीनियर से पुष्ट करें।"),
     ]
       .filter(Boolean)
       .join("\n");
+  }
+  function prepareFill(form) {
+    const summary = geoDraftSummary(form);
     form.querySelector("#fill-preview").textContent = summary;
     const text = encodeURIComponent(summary);
     form.querySelector("#fill-request").href =
       "mailto:info@spf-xps.com?subject=XPS%20Geofoam&body=" + text;
     form.querySelector("#fill-chat").href =
       "https://wa.me/966508886726?text=" + text;
+    const values = new FormData(form);
+    const query = new URLSearchParams({ product: "geofoam" });
+    ["fill0", "fill1", "fill2", "fill3", "grade"].forEach((key) => {
+      const val = values.get(key);
+      if (val !== null && val !== "") query.set(key === "fill0" ? "length" : key === "fill1" ? "width" : key === "fill2" ? "depth" : key === "fill3" ? "allowance" : "grade", val);
+    });
+    const quote = form.querySelector("#fill-quote");
+    if (quote) quote.href = path("quote") + "?" + query;
   }
   function estimate(form) {
     const values = new FormData(form);
@@ -552,17 +614,71 @@
         const input = event.target;
         fillValues[input.name] =
           input.type === "checkbox" ? input.checked : input.value;
-        if (input.name !== "notes") {
+        saveFill();
+        if (input.name !== "notes" && input.name !== "grade") {
           toggle();
           form.querySelector("output").replaceChildren();
           delete form.dataset.summary;
         }
         prepareFill(form);
       };
+      form.onchange = (event) => {
+        const input = event.target;
+        if (input.name === "grade" || input.name === "units") {
+          fillValues[input.name] =
+            input.type === "checkbox" ? input.checked : input.value;
+          saveFill();
+          prepareFill(form);
+        }
+      };
       form.onsubmit = (e) => {
         e.preventDefault();
         estimate(form);
       };
+      const print = document.getElementById("fill-print");
+      if (print) {
+        print.onclick = () => {
+          const text = geoDraftSummary(form);
+          const title = geo();
+          const html =
+            '<!doctype html><html lang="' +
+            lang() +
+            '" dir="' +
+            (lang() === "ar" || lang() === "ur" ? "rtl" : "ltr") +
+            '"><head><meta charset="utf-8"><title>' +
+            title +
+            '</title><style>body{font:15px/1.55 system-ui,sans-serif;color:#132a3a;margin:32px;max-width:820px}h1{color:#10336b;font-size:24px}pre{white-space:pre-wrap;font:inherit;border:1px solid #c9d7de;border-radius:8px;padding:16px;background:#f4f9fb}@media print{body{margin:12mm}}</style></head><body><h1>' +
+            title +
+            " — " +
+            local("Fill estimate (draft for review)", "تقدير الردم (مسودة للمراجعة)", "بھرائی کا تخمینہ (جائزے کے لیے مسودہ)", "भराव अनुमान (समीक्षा हेतु मसौदा)") +
+            "</h1><pre>" +
+            text.replaceAll("<", "&lt;") +
+            "</pre></body></html>";
+          const win = window.open("", "_blank");
+          if (win) {
+            win.document.open();
+            win.document.write(html);
+            win.document.close();
+            win.focus();
+            setTimeout(() => {
+              try {
+                win.print();
+              } catch {
+                /* printing is browser controlled */
+              }
+            }, 150);
+          }
+        };
+      }
+      const reveal = wrap.querySelector("[data-reveal-proposed]");
+      if (reveal) {
+        reveal.onclick = () => {
+          const tpl = wrap.querySelector("#geo-proposed-row");
+          const body = wrap.querySelector("#geo-grade-body");
+          if (tpl && body) body.append(tpl.content.cloneNode(true));
+          reveal.remove();
+        };
+      }
     } else {
       main.querySelector("#product-grades-title").parentElement.remove();
     }

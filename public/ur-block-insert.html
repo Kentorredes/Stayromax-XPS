@@ -476,6 +476,31 @@ xps-sample[kind="geofoam"] :is(canvas, .sample-fallback svg) {
     <h2 id="insert-title">ڈرائنگ میں کیا شامل کریں؟</h2>
     <p>بیرونی پیمائش، اندرونی جوڑوں کی جگہ اور ہر خانے کا خلا دکھائیں۔ ڈھلوان یا گہرائی کی تبدیلی درج کریں۔</p>
     <a class="text-link" href="mailto:info@spf-xps.com?subject=STAYROMAX%20XPS%20block%20insert">ڈرائنگ SPF کو ای میل کریں<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a>
+    <div class="insert-config" id="insert-configurator">
+    <h2>ایک قسم 13 بلاک ڈالنے کو ترتیب دیں۔</h2>
+    <p>قسم 13 رف-فنش داخلے ایک چنائی کے بلاک کیوٹی کو فٹ کرنے کے لیے بنائے جاتے ہیں۔ تصدیق شدہ ڈیزائن کا انتخاب کریں یا کسی اور پروفائل کے لیے ڈرائنگ بھیجیں۔ SPF کے ساتھ کثافت اور ڈیزائن کی دستیابی کی تصدیق کریں۔</p>
+    <form id="insert-config" class="geo-form">
+      <fieldset class="insert-designs"><legend>تصدیق شدہ جہتی ڈیزائن (سینٹی میٹر) — بلاک → داخل کریں۔</legend>
+        <label><input type="radio" name="profile" value="01"><span><strong><bdi dir="ltr">01</bdi></strong><small><bdi dir="ltr">40 × 25 × 20 cm → 40 × 20 × 10 cm</bdi></small></span></label><label><input type="radio" name="profile" value="02"><span><strong><bdi dir="ltr">02</bdi></strong><small><bdi dir="ltr">40 × 30 × 20 cm → 40 × 20 × 10 cm</bdi></small></span></label><label><input type="radio" name="profile" value="03"><span><strong><bdi dir="ltr">03</bdi></strong><small><bdi dir="ltr">40 × 25 × 20 cm → 40 × 20 × 11.5 cm</bdi></small></span></label><label><input type="radio" name="profile" value="04"><span><strong><bdi dir="ltr">04</bdi></strong><small><bdi dir="ltr">40 × 30 × 20 cm → 40 × 20 × 11.5 cm</bdi></small></span></label><label><input type="radio" name="profile" value="05"><span><strong><bdi dir="ltr">05</bdi></strong><small><bdi dir="ltr">40 × 20 × 20 cm → 40 × 20 × 7.5 cm</bdi></small></span></label><label><input type="radio" name="profile" value="06"><span><strong><bdi dir="ltr">06</bdi></strong><small><bdi dir="ltr">40 × 19 × 20 cm → 40 × 19 × 7.5 cm</bdi></small></span></label><label><input type="radio" name="profile" value="07"><span><strong><bdi dir="ltr">07</bdi></strong><small><bdi dir="ltr">39 × 20 × 20 cm → 39 × 20 × 6 cm</bdi></small></span></label><label><input type="radio" name="profile" value="08"><span><strong><bdi dir="ltr">08</bdi></strong><small><bdi dir="ltr">39.5 × 20 × 20 cm → 39.5 × 20 × 6 cm</bdi></small></span></label><label><input type="radio" name="profile" value="09"><span><strong><bdi dir="ltr">09</bdi></strong><small><bdi dir="ltr">40 × 20 × 20 cm → 40 × 20 × 6 cm</bdi></small></span></label>
+        <label><input type="radio" name="profile" value="other"><span><strong>دیگر پروفائل</strong><small>ڈرائنگ کے مطابق جانچ</small></span></label>
+      </fieldset>
+      <div class="fill-fields">
+        <label>کثافت داخل کریں (kg/m³)<select name="density"><option value="30–32">30–32</option><option value="32–35">32–35</option><option value="38–42">38–42</option><option value="42–45">42–45</option></select></label>
+        <label>داخلوں کی تعداد<input name="qty" type="number" inputmode="numeric" min="1" max="100000" step="1" value="" placeholder="جیسے 500"></label>
+        <label class="wide">ڈرائنگ / خاکے کا حوالہ<input name="sketch" maxlength="120" value="" placeholder="ڈرائنگ نمبر، نظر ثانی یا خاکہ نوٹ"></label>
+        <label class="wide">پروجیکٹ کی تفصیلات (اختیاری)<textarea name="notes" rows="3" maxlength="400"></textarea></label>
+      </div>
+      <div class="insert-guide"><h3>بلاک گہا کی پیمائش کیسے کریں۔</h3><ol>
+        <li>باہر کے بلاک کی لمبائی، چوڑائی اور اونچائی سینٹی میٹر میں ناپیں۔</li>
+        <li>جالوں اور پسلیوں کو چھوڑ کر ہر گہا کے اندر واضح لمبائی، چوڑائی اور گہرائی کی پیمائش کریں۔</li>
+        <li>کسی بھی ٹیپر، کنارے، کھلنے یا گہرائی میں تبدیلی کو نوٹ کریں۔</li>
+        <li>فی بلاک اور کل مقدار کے علاوہ ایک ڈرائنگ حوالہ کے لیے درکار داخلوں کو شمار کریں۔</li>
+      </ol></div>
+      <p class="note">دوسرے پروفائل کے لیے، بھیجنے سے پہلے اپنی بلاک ڈرائنگ کو اپنے ای میل یا واٹس ایپ ایپ میں منسلک کریں۔ یہ فارم صرف ایک مسودہ تیار کرتا ہے۔ کچھ بھی خود بخود نہیں بھیجا جاتا ہے۔</p>
+      <pre class="insert-draft-preview" id="insert-draft-preview" dir="auto"></pre>
+      <div class="actions"><a class="btn btn-primary" id="insert-quote" href="ur-quote?product=block-insert">اقتباس میں جائزہ لیں۔<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="btn btn-light" id="insert-email" href="mailto:info@spf-xps.com?subject=XPS%20%D8%A8%D9%84%D8%A7%DA%A9%20%D8%AF%D8%A7%D8%AE%D9%84%20%DA%A9%D8%B1%D9%86%DB%92%20%DA%A9%DB%8C%20%D8%AF%D8%B1%D8%AE%D9%88%D8%A7%D8%B3%D8%AA&amp;body=">ای میل مسودہ کھولیں<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="btn btn-light" id="insert-chat" href="https://wa.me/966508886726?text=" target="_blank" rel="noopener noreferrer">واٹس ایپ مسودہ کھولیں</a></div>
+    </form>
+  </div>
   </section></div></section></main><footer class="site-footer" id="site-footer"><div class="wrap">
     <div class="spf-columns">
       <div class="spf-brand">

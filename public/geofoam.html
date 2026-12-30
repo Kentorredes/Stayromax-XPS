@@ -473,16 +473,32 @@ xps-sample[kind="geofoam"] :is(canvas, .sample-fallback svg) {
       <div class="block-standard">Standard block size <strong><bdi dir="ltr">2500 × 700 × 400 mm</bdi></strong></div>
       <label class="unit-toggle"><input type="checkbox" name="units"> Use a different confirmed size</label>
       <div class="fill-fields unit-fields" hidden=""><label>Length <bdi>L (mm)</bdi><input name="unit0" type="number" inputmode="decimal" min="1" max="100000" step="1" disabled="" value=""></label><label>Width <bdi>W (mm)</bdi><input name="unit1" type="number" inputmode="decimal" min="1" max="100000" step="1" disabled="" value=""></label><label>Depth <bdi>D (mm)</bdi><input name="unit2" type="number" inputmode="decimal" min="1" max="100000" step="1" disabled="" value=""></label></div>
+      <label class="geo-grade-select">Grade for review
+        <select name="grade"><option value="">To be advised</option><option value="G1">G1</option><option value="G2">G2</option><option value="G4">G4</option></select>
+        <small class="geo-grade-note">Proposed grades are not offered for order. SPF confirms the grade for your project.</small>
+      </label>
       <button class="btn btn-primary" type="submit">Calculate</button>
       <output aria-live="polite" id="fill-result"></output>
       <p class="note">Estimates depend on cutting and layout. Quantities and suitability require review.</p>
+      <div class="geo-actions"><a class="btn btn-primary" id="fill-quote" href="/quote?product=geofoam&amp;allowance=0">Review in quote</a><button type="button" class="btn btn-light" id="fill-print">Print estimate</button><a class="text-link" href="#geo-grades">Grade table &amp; test conditions</a></div>
+      <p class="geo-estimate-print">Printed estimate includes dimensions, block size, cutting allowance, rounded quantity and grade for review.</p>
       <details class="fill-review"><summary>Request a project review</summary>
       <label>Project details (optional)<textarea maxlength="350" name="notes" rows="3"></textarea></label>
       <pre id="fill-preview" dir="auto">XPS Geofoam
-Request a project review</pre>
-      <p class="note">Check the draft and send it in your chosen app.</p>
-      <div class="actions"><a class="text-link" id="fill-request" href="mailto:info@spf-xps.com?subject=XPS%20Geofoam&amp;body=XPS%20Geofoam%0ARequest%20a%20project%20review">Email ↗</a>
-      <a class="text-link" id="fill-chat" href="https://wa.me/966508886726?text=XPS%20Geofoam%0ARequest%20a%20project%20review" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div></details></form><p class="note">Ask SPF to confirm grade availability. Have a project engineer review loads, water exposure and protection requirements.</p></div></article></div></section></main><footer class="site-footer" id="site-footer"><div class="wrap">
+Request a project review
+Fill dimensions (m):  ×  × 
+Block size (mm): 2500 × 700 × 400
+Grade for review: To be advised
+Compressive values are at 1% strain and are not an allowable long-term design load. Confirm quantities, grade availability and suitability with SPF and the project engineer.</pre>
+      <p class="note">Check the draft and send it in your chosen app. Nothing is sent automatically.</p>
+      <div class="actions"><a class="text-link" id="fill-request" href="mailto:info@spf-xps.com?subject=XPS%20Geofoam&amp;body=XPS%20Geofoam%0ARequest%20a%20project%20review%0AFill%20dimensions%20(m)%3A%20%20%C3%97%20%20%C3%97%20%0ABlock%20size%20(mm)%3A%202500%20%C3%97%20700%20%C3%97%20400%0AGrade%20for%20review%3A%20To%20be%20advised%0ACompressive%20values%20are%20at%201%25%20strain%20and%20are%20not%20an%20allowable%20long-term%20design%20load.%20Confirm%20quantities%2C%20grade%20availability%20and%20suitability%20with%20SPF%20and%20the%20project%20engineer.">Email ↗</a>
+      <a class="text-link" id="fill-chat" href="https://wa.me/966508886726?text=XPS%20Geofoam%0ARequest%20a%20project%20review%0AFill%20dimensions%20(m)%3A%20%20%C3%97%20%20%C3%97%20%0ABlock%20size%20(mm)%3A%202500%20%C3%97%20700%20%C3%97%20400%0AGrade%20for%20review%3A%20To%20be%20advised%0ACompressive%20values%20are%20at%201%25%20strain%20and%20are%20not%20an%20allowable%20long-term%20design%20load.%20Confirm%20quantities%2C%20grade%20availability%20and%20suitability%20with%20SPF%20and%20the%20project%20engineer." target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div></details></form>
+      <section class="geo-grade-panel" id="geo-grades" aria-labelledby="geo-grades-title"><h3 id="geo-grades-title">Geofoam grades &amp; test conditions</h3><div class="table-scroll" role="region" aria-label="Geofoam grades" tabindex="0"><table class="spec-table geo-table">
+      <thead><tr><th scope="col">Grade</th><th scope="col">Density</th><th scope="col">Compressive at 1% strain</th><th scope="col">Flexural strength</th><th scope="col">Reference board</th><th scope="col">Status</th></tr></thead>
+      <tbody id="geo-grade-body"><tr><th scope="row"><bdi dir="ltr">G1</bdi></th><td><bdi dir="ltr">32–35 kg/m³</bdi></td><td><bdi dir="ltr">105 kPa</bdi></td><td><bdi dir="ltr">414 kPa</bdi></td><td><bdi dir="ltr">XPS 29</bdi></td><td>Confirm availability with SPF</td></tr><tr><th scope="row"><bdi dir="ltr">G2</bdi></th><td><bdi dir="ltr">38–40 kg/m³</bdi></td><td><bdi dir="ltr">160 kPa</bdi></td><td><bdi dir="ltr">517 kPa</bdi></td><td><bdi dir="ltr">XPS 36</bdi></td><td>Confirm availability with SPF</td></tr><tr><th scope="row"><bdi dir="ltr">G4</bdi></th><td><bdi dir="ltr">48–50 kg/m³</bdi></td><td><bdi dir="ltr">280 kPa</bdi></td><td><bdi dir="ltr">689 kPa</bdi></td><td><bdi dir="ltr">XPS 48</bdi></td><td>Confirm availability with SPF</td></tr></tbody></table></div>
+      <template id="geo-proposed-row"><tr><th scope="row"><bdi dir="ltr">G3</bdi></th><td><bdi dir="ltr">42–45 kg/m³</bdi></td><td><bdi dir="ltr">220 kPa</bdi></td><td><bdi dir="ltr">600 kPa</bdi></td><td><bdi dir="ltr">XPS 36</bdi></td><td><span class="status-badge proposed">Proposed — not offered for order</span></td></tr></template>
+      <p class="note">Values as published in the official STAYROMAX Geofoam grade table. Compressive values are measured at 1% strain and are not an allowable long-term design load. ASTM test methods: D1622 (density), D1621 (compression), C203 (flexure). Confirm the approved datasheet and test reports before specification. Proposed grades are shown for information only and are not offered for order.</p><button type="button" class="text-link" data-reveal-proposed="">Show proposed grade status</button></section>
+      <p class="note">Ask SPF to confirm grade availability. Have a project engineer review loads, water exposure and protection requirements. Construction assemblies are illustrative and subject to project-specific engineering review.</p></div></article></div></section></main><footer class="site-footer" id="site-footer"><div class="wrap">
     <div class="spf-columns">
       <div class="spf-brand">
         <a href="index.html"><img src="Logos/stayromax-vector- SVG.svg" alt="STAYROMAX" width="151" height="43"></a>

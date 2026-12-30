@@ -476,6 +476,31 @@ xps-sample[kind="geofoam"] :is(canvas, .sample-fallback svg) {
     <h2 id="insert-title">ड्रॉइंग में क्या शामिल करें?</h2>
     <p>बाहरी माप, हर वेब की जगह और हर खांचे का खाली माप दिखाएं। ढलान या गहराई में बदलाव चिह्नित करें।</p>
     <a class="text-link" href="mailto:info@spf-xps.com?subject=STAYROMAX%20XPS%20block%20insert">SPF को ड्रॉइंग ईमेल करें<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a>
+    <div class="insert-config" id="insert-configurator">
+    <h2>टाइप 13 ब्लॉक इंसर्ट कॉन्फ़िगर करें</h2>
+    <p>चिनाई वाले ब्लॉक कैविटी में फिट करने के लिए टाइप 13 रफ-फिनिश इंसर्ट बनाए जाते हैं। एक सत्यापित डिज़ाइन चुनें या किसी अन्य प्रोफ़ाइल के लिए एक चित्र भेजें। SPF के साथ घनत्व और डिज़ाइन उपलब्धता की पुष्टि करें।</p>
+    <form id="insert-config" class="geo-form">
+      <fieldset class="insert-designs"><legend>सत्यापित आयाम वाले डिज़ाइन (सेमी) - ब्लॉक → डालें</legend>
+        <label><input type="radio" name="profile" value="01"><span><strong><bdi dir="ltr">01</bdi></strong><small><bdi dir="ltr">40 × 25 × 20 cm → 40 × 20 × 10 cm</bdi></small></span></label><label><input type="radio" name="profile" value="02"><span><strong><bdi dir="ltr">02</bdi></strong><small><bdi dir="ltr">40 × 30 × 20 cm → 40 × 20 × 10 cm</bdi></small></span></label><label><input type="radio" name="profile" value="03"><span><strong><bdi dir="ltr">03</bdi></strong><small><bdi dir="ltr">40 × 25 × 20 cm → 40 × 20 × 11.5 cm</bdi></small></span></label><label><input type="radio" name="profile" value="04"><span><strong><bdi dir="ltr">04</bdi></strong><small><bdi dir="ltr">40 × 30 × 20 cm → 40 × 20 × 11.5 cm</bdi></small></span></label><label><input type="radio" name="profile" value="05"><span><strong><bdi dir="ltr">05</bdi></strong><small><bdi dir="ltr">40 × 20 × 20 cm → 40 × 20 × 7.5 cm</bdi></small></span></label><label><input type="radio" name="profile" value="06"><span><strong><bdi dir="ltr">06</bdi></strong><small><bdi dir="ltr">40 × 19 × 20 cm → 40 × 19 × 7.5 cm</bdi></small></span></label><label><input type="radio" name="profile" value="07"><span><strong><bdi dir="ltr">07</bdi></strong><small><bdi dir="ltr">39 × 20 × 20 cm → 39 × 20 × 6 cm</bdi></small></span></label><label><input type="radio" name="profile" value="08"><span><strong><bdi dir="ltr">08</bdi></strong><small><bdi dir="ltr">39.5 × 20 × 20 cm → 39.5 × 20 × 6 cm</bdi></small></span></label><label><input type="radio" name="profile" value="09"><span><strong><bdi dir="ltr">09</bdi></strong><small><bdi dir="ltr">40 × 20 × 20 cm → 40 × 20 × 6 cm</bdi></small></span></label>
+        <label><input type="radio" name="profile" value="other"><span><strong>अन्य प्रोफ़ाइल</strong><small>ड्रॉइंग के अनुसार जाँच</small></span></label>
+      </fieldset>
+      <div class="fill-fields">
+        <label>घनत्व सम्मिलित करें (किग्रा/वर्ग मीटर)<select name="density"><option value="30–32">30–32</option><option value="32–35">32–35</option><option value="38–42">38–42</option><option value="42–45">42–45</option></select></label>
+        <label>आवेषण की संख्या<input name="qty" type="number" inputmode="numeric" min="1" max="100000" step="1" value="" placeholder="जैसे 500"></label>
+        <label class="wide">ड्राइंग/स्केच संदर्भ<input name="sketch" maxlength="120" value="" placeholder="ड्राइंग संख्या, पुनरीक्षण या स्केच नोट"></label>
+        <label class="wide">परियोजना विवरण (वैकल्पिक)<textarea name="notes" rows="3" maxlength="400"></textarea></label>
+      </div>
+      <div class="insert-guide"><h3>ब्लॉक कैविटी को कैसे मापें</h3><ol>
+        <li>बाहरी ब्लॉक की लंबाई, चौड़ाई और ऊंचाई सेमी में मापें।</li>
+        <li>जाले और पसलियों को छोड़कर, प्रत्येक गुहा के अंदर स्पष्ट लंबाई, चौड़ाई और गहराई को मापें।</li>
+        <li>किसी भी टेपर, कगार, उद्घाटन या गहराई में परिवर्तन पर ध्यान दें।</li>
+        <li>प्रति ब्लॉक आवश्यक आवेषण और कुल मात्रा, साथ ही एक ड्राइंग संदर्भ की गणना करें।</li>
+      </ol></div>
+      <p class="note">किसी अन्य प्रोफ़ाइल के लिए, भेजने से पहले अपने ब्लॉक ड्राइंग को अपने ईमेल या व्हाट्सएप ऐप में संलग्न करें। यह प्रपत्र केवल एक मसौदा तैयार करता है; कुछ भी स्वचालित रूप से नहीं भेजा जाता है.</p>
+      <pre class="insert-draft-preview" id="insert-draft-preview" dir="auto"></pre>
+      <div class="actions"><a class="btn btn-primary" id="insert-quote" href="hi-quote?product=block-insert">उद्धरण में समीक्षा करें<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="btn btn-light" id="insert-email" href="mailto:info@spf-xps.com?subject=XPS%20%E0%A4%AC%E0%A5%8D%E0%A4%B2%E0%A5%89%E0%A4%95%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AE%E0%A4%BF%E0%A4%B2%E0%A4%BF%E0%A4%A4%20%E0%A4%85%E0%A4%A8%E0%A5%81%E0%A4%B0%E0%A5%8B%E0%A4%A7&amp;body=">ईमेल ड्राफ़्ट खोलें<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="btn btn-light" id="insert-chat" href="https://wa.me/966508886726?text=" target="_blank" rel="noopener noreferrer">WhatsApp ड्राफ़्ट खोलें</a></div>
+    </form>
+  </div>
   </section></div></section></main><footer class="site-footer" id="site-footer"><div class="wrap">
     <div class="spf-columns">
       <div class="spf-brand">
