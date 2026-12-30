@@ -99,3 +99,82 @@ body:not([data-webgl="ready"]) .hero .mobile-board-slot {
 .board-totals strong { font-size:clamp(16px,1.4vw,23px); overflow-wrap:anywhere; }
 .board-totals > div:last-child:nth-child(odd) { min-width:0; }
 @media(max-width:410px){ .area-entry { display:flex; flex-wrap:wrap; } }
+
+.privacy-copy {max-width: 68ch; line-height: 1.75; padding-bottom: 3rem}
+.privacy-copy h2 {font-size: clamp(1.4rem, 3vw, 2rem); margin-block: 2rem .6rem}
+.privacy-copy p {margin-block: .75rem}
+.privacy-copy a {margin-inline-end: 1rem}
+.privacy-note, #request-form .save-request {font-size: .9rem; line-height: 1.65; margin-block: 0 1.25rem}
+.privacy-note a {text-decoration: underline; text-underline-offset: .2em}
+#request-form .save-request {display: flex; gap: .7rem; align-items: flex-start; cursor: pointer}
+#request-form #save-request {width: 1.2rem; height: 1.2rem; min-height: 0; margin: .15rem 0; flex: none; appearance: auto; accent-color: #113571}
+
+/* Corporate footer */
+.spf-columns {display:grid; grid-template-columns:1.45fr .9fr .95fr 1.15fr; gap:clamp(24px,4vw,72px); color:#38515f; font-size:14px; line-height:1.65}
+.spf-columns > * {min-width:0}
+.spf-columns h2 {font:inherit; font-size:16px; font-weight:700; letter-spacing:normal; color:#142f45; margin:0 0 14px}
+.spf-columns a, .spf-legal a {display:inline-flex; align-items:center; gap:.4em; min-height:36px}
+.spf-columns a:hover, .spf-legal a:hover {color:#123572; text-decoration:underline; text-underline-offset:4px}
+.spf-brand img {width:132px; height:auto}
+.spf-brand p {margin:8px 0 14px; max-width:35ch; line-height:1.7}
+.spf-brand .spf-profile {color:#123572; gap:12px; font-weight:600}
+.spf-profile svg {width:21px; height:21px; flex:none}
+.spf-profile bdi {display:block; font-size:12px; font-weight:400; color:#48616d}
+.spf-links {display:flex; flex-direction:column; align-items:flex-start}
+.spf-channels,.spf-legal,.spf-legal div {display:flex; flex-wrap:wrap; align-items:center; gap:0 18px}
+.spf-contact a,.spf-address a {color:#123572; font-weight:600}
+.spf-contact h2 a {min-height:0; color:inherit; font-weight:inherit}
+.spf-address {font-style:normal; margin-top:14px; line-height:1.65}
+.spf-address a {display:flex; width:fit-content; font-size:13px; margin-top:4px}
+.spf-legal {justify-content:space-between; padding:18px 0 calc(46px + env(safe-area-inset-bottom, 0px)); margin-top:36px; border-top:1px solid #c4d3da; color:#425c69; font-size:13px}
+@media(max-width:1000px){
+  .spf-columns {grid-template-columns:1fr 1fr; gap:32px}
+  .spf-brand p {max-width:44ch}
+  .spf-columns a,.spf-legal a {min-height:44px}
+}
+@media(max-width:600px){
+  .spf-columns {gap:28px 18px; font-size:13px}
+  .spf-brand,.spf-contact {grid-column:1/-1}
+  .spf-columns h2 {margin-bottom:6px}
+  .spf-contact {padding-top:18px; border-top:1px solid #c4d3da}
+  .spf-legal {margin-top:20px; padding-bottom:env(safe-area-inset-bottom, 0px); flex-direction:column-reverse; gap:8px}
+}
+
+/* Keep keyboard controls visible against light and dark surfaces. */
+body :is(a, button, summary, select, input, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #005b82;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+#product-canvas:focus-visible {outline-offset:-5px}
+#main .cart-item h2 {font-size:17px}
+@media (pointer:coarse) {
+  .locale-options button, .nav-pop a, .remove-item {min-height:44px}
+  .remove-item {min-width:44px}
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after {transition-duration:0s !important; transition-delay:0s !important}
+}
+
+/* Keep the product information usable when the device has no WebGL. */
+body[data-webgl="failed"] :is([data-macro], [data-joint], #product-canvas),
+body[data-webgl="failed"] .story-chapter:not(.hero) .mobile-board-slot {display:none}
+
+/* Technical references and board declarations */
+.grade-table .test-ref {display:block; font-size:12px; line-height:1.6; font-weight:500; color:#3f5c70; text-align:inherit}
+.grade-table td[colspan] {white-space:normal; text-align:start; line-height:1.65}
+.grade-table td[colspan] a {display:flex; width:fit-content; margin-top:.5rem}
+.epd-list {border-top:1px solid var(--line)}
+.epd-list a {display:grid; grid-template-columns:1fr auto auto; gap:clamp(8px,2vw,28px); align-items:center; padding:22px 0; border-bottom:1px solid var(--line); color:#11356e}
+.epd-list a:hover strong {text-decoration:underline; text-underline-offset:4px}
+.epd-list bdi[dir] {font-size:14px; font-variant-numeric:tabular-nums}
+.epd-list span {font-size:20px}
+.epd-link, #board-epds .text-link {margin-top:18px}
+.profile-scope,.register-scope,.availability-note {display:block; max-width:62ch; font-size:13px; line-height:1.65; margin-top:12px}
+@media(max-width:480px) {
+  .epd-list a {grid-template-columns:1fr auto; gap:4px; padding:14px 0}
+  .epd-list span {grid-column:2; grid-row:1/3}
+}
+
+[dir="rtl"] .epd-list bdi[dir] {justify-self:start}
+.epd-list a > bdi[dir] {justify-self:stretch; text-align:match-parent}

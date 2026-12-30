@@ -184,3 +184,16 @@ test('mobile scrolling uses cached section bounds and a shared renderer', () => 
   assert.match(scene, /context\.drawImage\(canvas,/);
   assert.match(sceneStart, /function track\(\) \{\s*if \(innerWidth <= 850\) return;/);
 });
+
+test('3D resources load locally under the Pages policy', async () => {
+  const { createHash } = await import('node:crypto');
+  const headers = read('public/_headers');
+  const map = read('public/index.html').match(/<script type="importmap">(.*?)<\/script>/)[1];
+  const digest = createHash('sha256').update(map).digest('base64');
+  assert.ok(headers.includes("'sha256-" + digest + "'"));
+  assert.match(headers, /worker-src 'self' blob:/);
+  assert.doesNotMatch(scene + sceneStart, /https:\/\/(unpkg\.com|www\.gstatic\.com)/);
+  for (const file of ['draco_decoder.wasm','draco_wasm_wrapper.js','GLTFLoader.js','DRACOLoader.js','lenis-1.3.23.js']) {
+    assert.ok(readFileSync(resolve(root, 'public/assets/vendor', file)).length > 0);
+  }
+});

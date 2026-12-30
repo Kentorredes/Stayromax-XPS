@@ -30,7 +30,7 @@ document.addEventListener('stayromax:route', startScene);
 startScene();
 if (document.body.dataset.route === 'home' &&
     matchMedia('(pointer: fine) and (min-width: 851px) and (prefers-reduced-motion: no-preference)').matches) {
-  import('https://unpkg.com/lenis@1.3.23/dist/lenis.mjs').then(({default:Lenis}) => {
+  import('./assets/vendor/lenis-1.3.23.js').then(({default:Lenis}) => {
     const lenis = new Lenis({
       duration: .88, smoothWheel: true, touchMultiplier: 1.5,
       // Let native wheel events through while the animation loop is stopped.

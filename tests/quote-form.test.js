@@ -87,6 +87,8 @@ set('request-company', 'Al-Rashid Contracting');
 set('request-city', 'الرياض');
 set('request-quantity', '5000 m²');
 set('request-message', 'مشروع سكني');
+check('saving defaults off', !doc.getElementById('save-request').checked);
+doc.getElementById('save-request').checked = true;
 form().dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
 
 const quotes = window.StayromaxApp.getQuotes();
@@ -105,11 +107,12 @@ check('form reset after success', doc.getElementById('request-name').value === '
 
 set('request-role', 'contractor');
 set('request-name','Ahmed');
-set('request-phone','0501234567');
+check('saving resets after submission', !doc.getElementById('save-request').checked);
 set('request-email','ahmed@example.com');
 set('request-product','assistance');
 set('request-message','A & B');
 form().querySelector('button[value="email"]').click();
+check('email only without saving', window.StayromaxApp.getQuotes().length === 1);
 check('email uses XPS address and encoded details',opened[1]?.startsWith('mailto:info@spf-xps.com?') && opened[1].includes('A%20%26%20B'));
 check('email has a retry link',doc.querySelector('#form-status a')?.href === opened[1]);
 

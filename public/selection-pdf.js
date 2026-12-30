@@ -15,7 +15,7 @@ export async function downloadSelection(data) {
     picture('assets/images/xps-board-preview.webp'),PDFDocument.create(),document.fonts.ready
   ]);
   doc.setTitle('STAYROMAX XPS | '+data.title);
-  doc.setAuthor('Al-Sharq Polystyrene Factory');
+  doc.setAuthor('SPF Company Limited');
   const qr=QrCode.encodeText(data.url,Ecc.MEDIUM);
   const sheet=document.createElement('canvas');
   sheet.width=1500; sheet.height=2122;

@@ -9,17 +9,26 @@ const write = (file, source) => {
   fs.writeFileSync(path, source);
 };
 const app = read('site.js');
+// Reject divergence in the existing configurator while it shares data with the new routes.
+const {board} = require('../public/product-data.js');
+assert.deepEqual(JSON.parse(app.match(/const thicknesses=(\[[^;]+\]);/)[1]),board.thicknesses);
+assert.ok(read('selection-pdf.js').includes(board.lengthMm+' × '+board.widthMm));
 const urls = new Set();
 const titles = new Set();
 let origin;
-for (const name of fs.readdirSync('public').filter(f => f.endsWith('.html') && !/^(ar|hi|ur)[-.]|^scroll-preview/.test(f))) {
-  const original = read(name);
+const familyPages = ['block-insert','geofoam'];
+const files = fs.readdirSync('public').filter(f => f.endsWith('.html') && !/^(ar|hi|ur)[-.]|^scroll-preview/.test(f) && !familyPages.includes(f.slice(0,-5)));
+for (const name of [...files,...familyPages.map(key=>key+'.html')]) {
+  const family = familyPages.includes(name.slice(0,-5)) ? name.slice(0,-5) : '';
+  const original = family ? read('products.html').replace('<body ', '<body data-family="'+family+'" ') : read(name);
   for (const lang of ['en', 'ar', 'ur', 'hi']) {
     const { window } = new JSDOM(original, {
       url: 'http://localhost/' + name + '?lang=' + lang, runScripts: 'outside-only', pretendToBeVisual: true
     });
     window.matchMedia = () => ({matches: false, addEventListener() {}});
     window.eval(read('languages.js'));
+    window.eval(read('product-data.js'));
+    window.eval(read('portfolio.js'));
     window.eval(app);
     const doc = window.document;
     const canonical = new URL(doc.querySelector('link[rel=canonical]').href);
@@ -37,7 +46,7 @@ for (const name of fs.readdirSync('public').filter(f => f.endsWith('.html') && !
     const font = { en:'manrope-400-latin', ar:'ibm-plex-sans-arabic-400-arabic', hi:'noto-devanagari', ur:'noto-arabic' }[lang];
     const css = head.querySelector('link[rel=stylesheet]');
     css.insertAdjacentHTML('beforebegin', '<link rel="preload" as="font" href="assets/fonts/' + font + '.woff2" type="font/woff2" crossorigin>');
-    if (['home', 'product', 'applications', 'products'].includes(doc.body.dataset.page)) {
+    if (family !== 'geofoam' && ['home', 'product', 'applications', 'products'].includes(doc.body.dataset.page)) {
       css.insertAdjacentHTML('beforebegin', '<link rel="modulepreload" href="assets/three-r143.js">');
     }
     const startup = doc.createElement('style');
@@ -49,13 +58,15 @@ for (const name of fs.readdirSync('public').filter(f => f.endsWith('.html') && !
     if (doc.body.dataset.page === 'projects') startup.textContent += fs.readFileSync('scripts/portfolio.css','utf8');
     if (doc.body.dataset.page === 'resources') startup.textContent += fs.readFileSync('scripts/library.css','utf8');
     if (['solutions','applications'].includes(doc.body.dataset.page)) startup.textContent += fs.readFileSync('scripts/guide.css','utf8');
+    startup.textContent += read('portfolio.css');
     head.appendChild(startup);
-    if (['home','products'].includes(doc.body.dataset.page)) {
+    if (!family && ['home','products'].includes(doc.body.dataset.page)) {
       css.insertAdjacentHTML('beforebegin', '<link rel="preload" as="image" href="assets/images/xps-board-preview.webp">');
     }
     let html = original.replace(/<head>[\s\S]*?<\/head>/, () => head.outerHTML);
     html = html.replace(/<html [^>]+>/, '<html lang="' + lang + '" dir="' + doc.documentElement.dir + '">')
-      .replace(/(?:<script src="languages.js"><\/script>\s*)?<script src="site.js">/, '<script src="languages.js"></script>\n<script src="site.js">');
+      .replace(/<script src="(?:languages|product-data|portfolio)\.js"><\/script>\s*/g,'')
+      .replace('<script src="site.js"></script>', '<script src="languages.js"></script>\n<script src="product-data.js"></script>\n<script src="portfolio.js"></script>\n<script src="site.js"></script>');
     for (const id of ['site-header', 'main', 'site-footer', 'motion-control', 'skip-link', 'cart-dialog']) {
       const node = doc.getElementById(id);
       const tag = node.localName;

@@ -1,4 +1,4 @@
-const pageFiles = {"home":"index","products":"products","product":"product","solutions":"solutions","applications":"applications","manufacturing":"manufacturing","quality":"quality","resources":"resources","projects":"projects","about":"about","careers":"careers","contact":"contact","cart":"cart","quote":"quote"};
+const pageFiles = {"terms":"terms","privacy":"privacy","home":"index","products":"products","product":"product","solutions":"solutions","applications":"applications","manufacturing":"manufacturing","quality":"quality","resources":"resources","projects":"projects","about":"about","careers":"careers","contact":"contact","cart":"cart","quote":"quote"};
 /* STAYROMAX static prototype. Local state only; no submissions or payments. */
 (() => {
 'use strict';
@@ -115,32 +115,43 @@ function t(en,ar) {
 window.xpsText = t;
 
 function languageMenu() {
-  return `<details class="locale-picker"><summary class="language" aria-label="${t('Language','اللغة')} · ${languages[lang]}">
+  return `<details class="locale-picker"><summary class="language" aria-label="${lang.toUpperCase()} · ${t('Language','اللغة')} · ${languages[lang]}">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.5" fill="none"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
     <bdi>${lang.toUpperCase()}</bdi><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></summary>
     <div class="locale-options">${Object.entries(languages).map(([code,label]) =>
       `<button type="button" data-language="${code}" aria-pressed="${lang === code}"><bdi lang="${code}">${label}</bdi>${code === lang ? icon('check') : ''}</button>`).join('')}</div></details>`;
 }
-document.addEventListener('click',event => {
-  const menu = document.querySelector('.locale-picker[open]');
-  if (menu && !menu.contains(event.target)) menu.open = false;
-  const panel = document.querySelector('.mobile-panel.open');
-  if (panel && !event.target.closest('.mobile-panel,[data-menu]')) {
-    panel.classList.remove('open');
-    document.querySelector('[data-menu]')?.setAttribute('aria-expanded','false');
+function setNavigation(open) {
+  const button = document.querySelector('[data-menu]');
+  document.querySelector('.mobile-panel')?.classList.toggle('open', open);
+  button?.setAttribute('aria-expanded', String(open));
+  button?.setAttribute('aria-label', open ? t('Close navigation menu','أغلق قائمة التنقل') : t('Open navigation menu','افتح قائمة التنقل'));
+}
+function closeOutsideMenus(event) {
+  for (const menu of document.querySelectorAll('.locale-picker[open], .nav-details[open]')) {
+    if (!menu.contains(event.target)) menu.open = false;
   }
-});
+  if (document.querySelector('.mobile-panel.open') && !event.target.closest('.mobile-panel,[data-menu]')) setNavigation(false);
+}
+document.addEventListener('click',closeOutsideMenus);
+document.addEventListener('focusin',closeOutsideMenus);
 document.addEventListener('keydown',event => {
-  const menu = document.querySelector('.locale-picker[open]');
-  if (menu && event.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); }
+  if (event.key !== 'Escape') return;
+  const menu = document.querySelector('.locale-picker[open], .nav-details[open]');
+  if (menu) { menu.open = false; menu.querySelector('summary').focus(); }
+  if (document.querySelector('.mobile-panel.open')) {
+    setNavigation(false);
+    document.querySelector('[data-menu]')?.focus({preventScroll:true});
+  }
+  if (inspect) setInspect(false);
 });
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=(name='arrow')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',cart:'<path d="M3 4h2l2 12h12l2-9H6M9 20h.01M18 20h.01"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',check:'<path d="m5 12 4 4L19 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/>',layers:'<path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 18l9 5 9-5"/>'})[name]}</svg>`;
 const siteOrigin = 'https://stayromax-xps.pages.dev';
 const pageCopy = {
   home: ['XPS insulation boards made in Dammam', 'ألواح عزل XPS مصنّعة في الدمام',
-    'Explore STAYROMAX extruded polystyrene insulation from Al-Sharq Polystyrene Factory in Dammam, Saudi Arabia. Compare board grades and request a quote.',
-    'تعرّف على ألواح ستايروماكس من البوليسترين المبثوق التي ينتجها مصنع الشرق للبوليسترين في الدمام بالسعودية. قارن فئات العزل واطلب عرض سعر.'],
+    'Explore STAYROMAX extruded polystyrene insulation from SPF Company Limited in Dammam, Saudi Arabia. Compare board grades and request a quote.',
+    'تعرّف على ألواح ستايروماكس من البوليسترين المبثوق التي ينتجها SPF Company Limited في الدمام بالسعودية. قارن فئات العزل واطلب عرض سعر.'],
   products: ['XPS insulation boards and block inserts', 'ألواح العزل وحشوات البلوك من XPS',
     'Rotate STAYROMAX XPS boards and block inserts in 3D. Compare board grades or request a review of your block drawing.',
     'استكشف ألواح ستايروماكس وحشوات البلوك بالأبعاد الثلاثة وقارن الفئات أو اطلب مراجعة رسم البلوك.'],
@@ -148,14 +159,14 @@ const pageCopy = {
     'Select the board grade, thickness and edge profile. Inspect the board in 3D and add your selection to a STAYROMAX quotation request.',
     'اختر الفئة والسماكة ونوع الحافة، وافحص اللوح بالأبعاد الثلاثة ثم أضف اختياراتك إلى طلب عرض السعر.'],
   solutions: ['XPS insulation selection guide', 'دليل اختيار العزل الحراري',
-    'Compare insulation requirements for your building application and prepare a board selection for technical review by Al-Sharq Polystyrene Factory.',
-    'قارن متطلبات العزل حسب موضع الاستخدام في المبنى، وحدّد مواصفات اللوح لمراجعتها مع الفريق الفني في مصنع الشرق للبوليسترين.'],
+    'Compare insulation requirements for your building application and prepare a board selection for technical review by SPF Company Limited.',
+    'قارن متطلبات العزل حسب موضع الاستخدام في المبنى، وحدّد مواصفات اللوح لمراجعتها مع الفريق الفني في SPF Company Limited.'],
   applications: ['Roof, wall, floor and foundation insulation', 'عزل الأسطح والجدران والأرضيات والأساسات',
     'See where STAYROMAX XPS fits within roof, wall, floor and foundation assemblies. Explore the layers of each construction detail.',
     'استكشف موضع ألواح ستايروماكس ضمن طبقات الأسطح والجدران والأرضيات والأساسات، وتعرّف على تفاصيل كل تطبيق.'],
   manufacturing: ['XPS manufacturing in Dammam', 'تصنيع ألواح العزل في الدمام',
-    'Explore the manufacturing process for STAYROMAX XPS insulation boards at Al-Sharq Polystyrene Factory in Dammam, Saudi Arabia.',
-    'تعرّف على مراحل تصنيع ألواح ستايروماكس للعزل الحراري في مصنع الشرق للبوليسترين بمدينة الدمام في المملكة العربية السعودية.'],
+    'Explore the manufacturing process for STAYROMAX XPS insulation boards at SPF Company Limited in Dammam, Saudi Arabia.',
+    'تعرّف على مراحل تصنيع ألواح ستايروماكس للعزل الحراري في SPF Company Limited بمدينة الدمام في المملكة العربية السعودية.'],
   quality: ['Quality and product documentation', 'الجودة ووثائق المنتج',
     'Review quality information for STAYROMAX XPS boards and request the technical documentation needed for your project submission.',
     'اطّلع على معلومات الجودة لألواح ستايروماكس واطلب الوثائق الفنية اللازمة لاعتماد المواد في مشروعك.'],
@@ -163,17 +174,19 @@ const pageCopy = {
     'Find STAYROMAX XPS product information, technical data sheets and test report request options for designers and contractors.',
     'ابحث عن معلومات ألواح ستايروماكس ونشرات البيانات الفنية وخيارات طلب تقارير الاختبار للمصممين والمقاولين.'],
   projects: ['Insulation project references', 'مشاريع العزل الحراري',
-    'Browse the project references of Al-Sharq Polystyrene Factory and request a STAYROMAX XPS quotation for a similar project.',
-    'تصفّح سجل مشاريع مصنع الشرق للبوليسترين واطلب عرض سعر لألواح ستايروماكس لمشروع مماثل.'],
-  about: ['About Al-Sharq Polystyrene Factory', 'عن مصنع الشرق للبوليسترين',
+    'Browse the project references of SPF Company Limited and request a STAYROMAX XPS quotation for a similar project.',
+    'تصفّح سجل مشاريع SPF Company Limited واطلب عرض سعر لألواح ستايروماكس لمشروع مماثل.'],
+  about: ['About SPF Company Limited', 'عن SPF Company Limited',
     'Meet the Saudi manufacturer behind STAYROMAX XPS and learn about its insulation products and factory in Dammam.',
-    'تعرّف على مصنع الشرق للبوليسترين في الدمام، المصنّع السعودي لألواح ستايروماكس للعزل الحراري.'],
-  careers: ['Careers at Al-Sharq Polystyrene Factory', 'العمل في مصنع الشرق للبوليسترين',
-    'Learn how to contact Al-Sharq Polystyrene Factory in Dammam about career opportunities and submit an employment enquiry.',
-    'تعرّف على طريقة التواصل مع مصنع الشرق للبوليسترين بالدمام للاستفسار عن فرص العمل وتقديم طلب توظيف.'],
+    'تعرّف على SPF Company Limited في الدمام، المصنّع السعودي لألواح ستايروماكس للعزل الحراري.'],
+  careers: ['Careers at SPF Company Limited', 'العمل في SPF Company Limited',
+    'Learn how to contact SPF Company Limited in Dammam about career opportunities and submit an employment enquiry.',
+    'تعرّف على طريقة التواصل مع SPF Company Limited بالدمام للاستفسار عن فرص العمل وتقديم طلب توظيف.'],
+  terms: ["Terms of use", "شروط الاستخدام", "How to use the STAYROMAX XPS website, product information and quotation tools provided by SPF Company Limited.", "كيفية استخدام موقع ستايروماكس XPS ومعلومات المنتجات وأدوات طلب عروض الأسعار التي توفرها SPF Company Limited."],
+  privacy: ["Privacy policy", "سياسة الخصوصية", "How SPF Company Limited handles inquiries, quotation drafts and browser storage.", "كيف تتعامل SPF Company Limited مع الاستفسارات ومسودات الطلبات وتخزين البيانات في المتصفح."],
   contact: ['Contact XPS sales and technical support', 'تواصل مع فريق المبيعات والدعم الفني',
-    'Contact Al-Sharq Polystyrene Factory about STAYROMAX XPS specifications or project requirements. Call 0508886726 or email info@spf-xps.com.',
-    'تواصل مع مصنع الشرق للبوليسترين لمناقشة مواصفات ألواح ستايروماكس أو متطلبات مشروعك عبر 0508886726 أو info@spf-xps.com.'],
+    'Contact SPF Company Limited about STAYROMAX XPS specifications or project requirements. Call 0508886726 or email info@spf-xps.com.',
+    'تواصل مع SPF Company Limited لمناقشة مواصفات ألواح ستايروماكس أو متطلبات مشروعك عبر 0508886726 أو info@spf-xps.com.'],
   quote: ['Request an XPS board quote', 'طلب عرض سعر لألواح العزل',
     'Prepare a quotation request with board specifications, quantities and delivery details for the STAYROMAX XPS sales team.',
     'جهّز طلب عرض سعر يتضمن مواصفات الألواح والكميات وبيانات التسليم لفريق مبيعات ستايروماكس.'],
@@ -191,7 +204,7 @@ function updateMetadata() {
   const description = t(copy[2], copy[3]);
   const url = siteOrigin + pagePath(route, lang);
   const image = siteOrigin + '/assets/images/stayromax-' + (lang === 'ar' ? 'ar' : 'en') + '.png';
-  const alt = t('STAYROMAX XPS insulation boards from Al-Sharq Polystyrene Factory', 'ألواح ستايروماكس للعزل من مصنع الشرق للبوليسترين');
+  const alt = t('STAYROMAX XPS insulation boards from SPF Company Limited', 'ألواح ستايروماكس للعزل من SPF Company Limited');
   document.title = title;
   const head = document.head;
   function set(selector, tag, attributes) {
@@ -212,7 +225,7 @@ function updateMetadata() {
     'locale:alternate': t('ar_SA','en_SA'), 'image:width': 1200, 'image:height': 630, 'image:type': 'image/png' };
   for (const [key, value] of Object.entries(graph)) meta('og:' + key, value, 'property');
   for (const [key, value] of Object.entries({ ...social, card: 'summary_large_image' })) meta('twitter:' + key, value);
-  const publisher = { '@type': 'Organization', '@id': siteOrigin + '/#spf', name: 'Al-Sharq Polystyrene Factory',
+  const publisher = { '@type': 'Organization', '@id': siteOrigin + '/#spf', name: 'SPF Company Limited',
     url: siteOrigin + '/', email: 'info@spf-xps.com', telephone: '+966508886726',
     address: { '@type': 'PostalAddress', addressLocality: 'Dammam', addressCountry: 'SA' } };
   const schema = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url, inLanguage: lang, publisher };
@@ -228,7 +241,7 @@ function localizeLinks() {
     link.setAttribute('href', (match[1] === 'index' ? lang : lang + '-' + match[1]) + (match[2] || ''));
   }
 }
-const names={home:['Home','الرئيسية'],products:['Products','المنتجات'],product:['XPS insulation board','لوح العزل XPS'],applications:['Applications','التطبيقات'],solutions:['Solutions','الحلول'],manufacturing:['Manufacturing','التصنيع'],quality:['Quality & documentation','الجودة والوثائق'],resources:['Technical resources','الموارد الفنية'],projects:['Projects','المشاريع'],about:['About SPF','عن المصنع'],careers:['Careers','الوظائف'],contact:['Contact','تواصل معنا'],cart:['Your selection','اختياراتك'],quote:['Request a quote','طلب عرض سعر']};
+const names={terms:["Terms of use", "شروط الاستخدام"],privacy:["Privacy policy", "سياسة الخصوصية"],home:['Home','الرئيسية'],products:['Products','المنتجات'],product:['XPS insulation board','لوح العزل XPS'],applications:['Applications','التطبيقات'],solutions:['Solutions','الحلول'],manufacturing:['Manufacturing','التصنيع'],quality:['Quality & documentation','الجودة والوثائق'],resources:['Technical resources','الموارد الفنية'],projects:['Projects','المشاريع'],about:['About SPF','عن المصنع'],careers:['Careers','الوظائف'],contact:['Contact','تواصل معنا'],cart:['Your selection','اختياراتك'],quote:['Request a quote','طلب عرض سعر']};
 const n=k=>t(...names[k]);
 const link=(r,label=n(r),cls='')=>`<a href="${lang !== 'en' ? pagePath(r, lang).slice(1) : pageFiles[r] + '.html'}" class="${cls}">${label}</a>`;
 const btn=(r,label,primary=true)=>link(r,`${label}${icon()}`,`btn ${primary?'btn-primary':'btn-light'}`);
@@ -311,7 +324,7 @@ function profileLink(){
 }
 function profileSection(compact=false){
   const title=t('Company Profile','الملف التعريفي للشركة');
-  const metadata=`<small>${t('English and Arabic · 22 pages','العربية والإنجليزية · 22 صفحة')} · <bdi dir="ltr">PDF · 13.3 MB</bdi></small>`;
+  const metadata=`<small>${t('English and Arabic · 22 pages','العربية والإنجليزية · 22 صفحة')} · <bdi dir="ltr">PDF · 13.3 MB</bdi></small><small class="profile-scope">${t("This PDF uses the former company name. Insulation boards are supplied smooth only. The rough finish is exclusive to Type 13 block inserts.", "يحمل الملف اسم الشركة السابق. تتوفر ألواح العزل بسطح أملس فقط، ويقتصر السطح الخشن على حشوات البلوك من النوع 13.")}</small>`;
   const actions=`<div class="profile-actions">
     <a class="btn" href="${profilePdf}" target="_blank" rel="noopener">${compact?t('View profile','عرض الملف'):t('View Company Profile','عرض الملف التعريفي')} <span aria-hidden="true">↗</span></a>
     <a href="${profilePdf}" download>${t('Download PDF','تحميل PDF')} <span aria-hidden="true">↓</span></a>
@@ -333,8 +346,40 @@ function profileSection(compact=false){
     </a>
   </section>`;
 }
-function header(){return `<div class="header-inner"><a class="brand" href="index.html"><img src="${assets.logo}" alt="STAYROMAX" width="151" height="43"><span>${t('XPS','XPS')}<br>${t('INSULATION','عزل حراري')}</span></a><nav class="nav" aria-label="${t('Main navigation','التنقل الرئيسي')}">${link('products')}${link('solutions')}${link('applications')}<details class="nav-details"><summary>${t('Company','الشركة')}</summary><div class="nav-pop">${['about','manufacturing','quality','projects','careers','contact'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</div></details>${link('resources')}${link('quote',t('Request a quote','طلب عرض سعر'),'nav-quote')}</nav><div class="header-tools">${languageMenu()}<button class="basket-button" data-open-cart aria-label="${t('Open quotation basket','افتح سلة طلب السعر')} (${cart.reduce((s,c)=>s+c.quantity,0)})">${icon('cart')}<span class="count" data-count>${cart.reduce((s,c)=>s+c.quantity,0)}</span></button><button class="menu-button" data-menu aria-label="${t('Open navigation menu','افتح قائمة التنقل')}" aria-expanded="false">${icon('menu')}</button></div></div><nav class="mobile-panel" aria-label="${t('Mobile navigation','قائمة الجوال')}">${Object.keys(names).filter(k=>!['product','cart','home'].includes(k)).map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</nav>`}
-function footer(){return `<div class="wrap"><div class="footer-grid"><div class="footer-brand"><img src="${assets.logo}" alt="STAYROMAX" width="170" height="48"><p>${t('XPS insulation by Al-Sharq Polystyrene Factory Co. Ltd. Engineered in Dammam, Saudi Arabia.','عزل XPS من شركة مصنع الشرق للبوليسترين المحدودة. يُصنّع في الدمام، المملكة العربية السعودية.')}</p><div class="footer-xps"><a dir="ltr" href="tel:+${SALES_WHATSAPP}">${XPS_MOBILE}</a><a dir="ltr" href="mailto:${XPS_EMAIL}">${XPS_EMAIL}</a></div></div><div class="footer-nav"><h3>${t('Explore','استكشف')}</h3>${['solutions','products','applications','resources','quote'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</div><div class="footer-nav"><h3>${t('Al-Sharq Polystyrene Factory','مصنع الشرق للبوليسترين')}</h3>${['about','manufacturing','quality','projects','careers','contact'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</div></div><div class="endorsement"><img src="${assets.spf}" alt="${t('SPF QR code','رمز الاستجابة السريعة للمصنع')}" width="145" height="70"><p>${t('STAYROMAX is a product brand of Al-Sharq Polystyrene Factory Co. Ltd., a member of Yousef M. Al-Dossary & Sons Holding Group Co.','ستايروماكس علامة تجارية لمنتجات شركة مصنع الشرق للبوليسترين المحدودة، إحدى شركات مجموعة يوسف محمد الدوسري وأولاده القابضة.')}</p></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} ${t('Al-Sharq Polystyrene Factory Co. Ltd.','شركة مصنع الشرق للبوليسترين المحدودة')}</span><span>${t('Second Industrial City, Dammam','المدينة الصناعية الثانية، الدمام')}</span><a href="resources.html">${t('Technical information','المعلومات الفنية')}</a></div></div>`}
+const basketLabel = total => t('Open quotation basket','افتح سلة طلب السعر') + ' · ' + total;
+function header(){return `<div class="header-inner"><a class="brand" href="index.html"><img src="${assets.logo}" alt="STAYROMAX" width="151" height="43"><span>${t('XPS','XPS')}<br>${t('INSULATION','عزل حراري')}</span></a><nav class="nav" aria-label="${t('Main navigation','التنقل الرئيسي')}">${link('products')}${link('solutions')}${link('applications')}<details class="nav-details"><summary>${t('Company','الشركة')}</summary><div class="nav-pop">${['about','manufacturing','quality','projects','careers','contact'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</div></details>${link('resources')}${link('quote',t('Request a quote','طلب عرض سعر'),'nav-quote')}</nav><div class="header-tools">${languageMenu()}<button class="basket-button" data-open-cart aria-label="${basketLabel(cart.reduce((s,c)=>s+c.quantity,0))}">${icon('cart')}<span class="count" data-count>${cart.reduce((s,c)=>s+c.quantity,0)}</span></button><button class="menu-button" data-menu aria-controls="mobile-navigation" aria-label="${t('Open navigation menu','افتح قائمة التنقل')}" aria-expanded="false">${icon('menu')}</button></div></div><nav class="mobile-panel" id="mobile-navigation" aria-label="${t('Mobile navigation','قائمة الجوال')}">${Object.keys(names).filter(k=>!['product','cart','home','terms','privacy'].includes(k)).map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</nav>`}
+const factoryMap = 'https://www.google.com/maps/search/?api=1&query=' +
+  encodeURIComponent('Second Industrial City, Dammam, Saudi Arabia');
+function factoryAddress() {
+  return `<address class="spf-address">${t('Second Industrial City, Dammam, Saudi Arabia','المدينة الصناعية الثانية، الدمام، المملكة العربية السعودية')}
+    <a href="${factoryMap}" target="_blank" rel="noopener noreferrer">${t('View industrial area on Google Maps','عرض المنطقة الصناعية على خرائط جوجل')} <span aria-hidden="true">↗</span></a></address>`;
+}
+function footer() {
+  const column = (title, pages) => `<nav class="spf-links" aria-label="${title}">
+    <h2>${title}</h2>${pages.map(page => link(page)).join('')}
+  </nav>`;
+  return `<div class="wrap">
+    <div class="spf-columns">
+      <div class="spf-brand">
+        <a href="index.html"><img src="${assets.logo}" alt="STAYROMAX" width="151" height="43"></a>
+        <p>${t('STAYROMAX is a product brand of SPF Company Limited, a member of Yousef M. Al-Dossary & Sons Holding Group Co.','ستايروماكس علامة تجارية لمنتجات SPF Company Limited، إحدى شركات مجموعة يوسف محمد الدوسري وأولاده القابضة.')}</p>
+        <a class="spf-profile" href="${profilePdf}" download>${icon('download')}<span>${t('Company Profile','الملف التعريفي')} <bdi dir="ltr">PDF · 13.3 MB</bdi></span></a>
+      </div>
+      ${column(t('Explore','استكشف'), ['products','solutions','applications','resources','quote'])}
+      ${column(t('Company','الشركة'), ['about','manufacturing','quality','projects','careers'])}
+      <section class="spf-contact">
+        <h2>${link('contact',t('Contact the XPS team','تواصل مع فريق XPS'))}</h2>
+        <div class="spf-channels"><a href="tel:+${SALES_WHATSAPP}"><bdi dir="ltr">${XPS_MOBILE}</bdi></a>
+        <a href="https://wa.me/${SALES_WHATSAPP}" target="_blank" rel="noopener noreferrer">${t('WhatsApp','واتساب')} <span aria-hidden="true">↗</span></a></div>
+        <a href="mailto:${XPS_EMAIL}"><bdi dir="ltr">${XPS_EMAIL}</bdi></a>
+        ${factoryAddress()}
+      </section>
+    </div>
+    <div class="spf-legal"><bdi dir="ltr">© ${new Date().getFullYear()} SPF Company Limited</bdi>
+      <div>${link('privacy')}${link('terms')}</div>
+    </div>
+  </div>`;
+}
 
 function applicationContent(){const d={roof:{title:t('The envelope, layer by layer.','الغلاف، طبقةً بعد طبقة.'),p:t('The blue STAYROMAX XPS boards sit above the waterproofing membrane and below the separation layer.','تقع ألواح ستايروماكس XPS الزرقاء فوق غشاء العزل المائي وتحت طبقة الفصل.'),layers:[t('Protective finish / ballast','طبقة الحماية / الحصى'),t('Separation layer','طبقة الفصل'),t('STAYROMAX XPS insulation','عزل ستايروماكس XPS'),t('Waterproofing membrane','غشاء العزل المائي'),t('Structural roof slab','البلاطة الإنشائية')]},wall:{title:t('XPS in a cavity wall','عزل الجدار المزدوج بألواح XPS'),p:t('The blue boards line the inner wall. A drainage cavity separates them from the outer masonry.','تغطي الألواح الزرقاء الجدار الداخلي، ويفصلها عن الجدار الخارجي فراغ لتصريف المياه.'),layers:[t('Outer masonry leaf','الطبقة الخارجية للمباني'),t('Drainage cavity','تجويف التصريف'),t('STAYROMAX XPS insulation','عزل ستايروماكس XPS'),t('Inner structural wall','الجدار الداخلي')]},floor:{title:t('XPS beneath the floor','عزل الأرضيات بألواح XPS'),p:t('The blue boards sit beneath the screed and above the moisture barrier. Check the design loads when selecting a grade.','تقع الألواح الزرقاء تحت طبقة التسوية وفوق حاجز الرطوبة. راجع الأحمال التصميمية عند اختيار فئة العزل.'),layers:[t('Floor finish','تشطيب الأرضية'),t('Screed / load distribution layer','طبقة التسوية وتوزيع الأحمال'),t('STAYROMAX XPS insulation','عزل ستايروماكس XPS'),t('Moisture protection','حاجز الرطوبة'),t('Structural slab','البلاطة الإنشائية')]},foundation:{title:t('Performance below grade.','الأداء تحت مستوى الأرض.'),p:t('Explore insulation on a foundation wall. Load, moisture and waterproofing details must be reviewed for each project.','استكشف العزل على جدار أساس. يجب مراجعة الأحمال والرطوبة وتفاصيل العزل المائي لكل مشروع.'),layers:[t('Protection / drainage layer','طبقة الحماية والتصريف'),t('STAYROMAX XPS insulation','عزل ستايروماكس XPS'),t('Waterproofing membrane','غشاء العزل المائي'),t('Structural foundation wall','جدار الأساس الإنشائي')]},specialized:{title:t('Engineered forms for difficult conditions.','أشكال هندسية للظروف الصعبة.'),p:t('Void formers, lift-pit fill, block inserts and custom shapes use the same XPS platform in project-specific geometries. Geometry and load requirements are reviewed per application.','تستخدم حشوات الفراغات وملء حفر المصاعد وإدخالات البلوك والأشكال المخصصة المنصة نفسها من XPS بأشكال خاصة بكل مشروع. تُراجع الأبعاد ومتطلبات الأحمال لكل تطبيق.'),layers:[t('Project-specific finish or protection','حماية أو تشطيب حسب المشروع'),t('STAYROMAX XPS engineered shape','شكل هندسي من ستايروماكس XPS'),t('Supporting structure or void','الإنشاء الداعم أو الفراغ')]}};const a=d[application];const tabs=`<div class="application-tabs" aria-label="${t('Application assembly','تركيب التطبيق')}">${[['roof','Inverted roof','السقف المقلوب'],['wall','Cavity wall','الجدار المزدوج'],['floor','Floor','الأرضية'],['foundation','Foundation','الأساسات'],['specialized','Specialized','متخصصة']].map(([v,en,ar])=>`<button data-application="${v}" aria-pressed="${v===application}">${t(en,ar)}</button>`).join('')}</div>`;if(route==="applications")return assemblyDetail(a,tabs);return `<h2>${a.title}</h2><p>${a.p}</p>${tabs}<ol class="assembly-list" data-assembly="${application}">${a.layers.map(x=>`<li>${x}</li>`).join('')}</ol><p class="note">${t('Illustrative assembly, not a construction detail. Consult the project designer and current technical documentation.','تركيب توضيحي وليس تفصيلًا تنفيذيًا. يُرجى الرجوع إلى مصمم المشروع والوثائق الفنية الحالية.')}</p>${route==='home'?`<a class="text-link" data-configure-use href="#configure">${t('Configure for this application','حدّد مواصفات اللوح لهذا التطبيق')}${icon()}</a>`:`<a class="text-link" data-configure-use href="${pagePath('product',lang).slice(1)}">${t('Configure for this application','حدّد مواصفات اللوح لهذا التطبيق')}${icon()}</a>`}`}
 const productGrades = [
@@ -351,18 +396,18 @@ const loadLevels = [
 ];
 const specNote = () => t('Values as published in the STAYROMAX company profile. Confirm them against the current approved technical datasheet before specification. Compressive resistance is measured at 10% deformation and is not an allowable long-term design load.', 'القيم كما وردت في الملف التعريفي لستايروماكس. يجب تأكيدها مقابل ورقة البيانات الفنية المعتمدة الحالية قبل اعتماد المواصفات. تُقاس مقاومة الانضغاط عند تشوه 10% وليست حمل تصميم مسموحًا به على المدى الطويل.');
 function gradeCard(g) {
-  return `<article class="grade-card"><div class="grade-head"><h3>Type ${g.id}</h3><strong dir="ltr">${g.compressive} kPa</strong></div><p class="small">${t('Compressive resistance at 10% deformation', 'مقاومة الانضغاط عند تشوه 10%')}</p><dl class="grade-facts"><div><dt>${t('Density', 'الكثافة')}</dt><dd dir="ltr">${g.density} kg/m³</dd></div><div><dt>${t('Flexural strength', 'مقاومة الانحناء')}</dt><dd dir="ltr">${g.flexural} kPa</dd></div><div><dt>${t('Thermal resistance, 25.4 mm', 'المقاومة الحرارية، 25.4 مم')}</dt><dd dir="ltr">0.88 K·m²/W</dd></div></dl></article>`;
+  return `<article class="grade-card"><div class="grade-head"><h3>Type ${g.id}</h3><strong dir="ltr">${g.compressive} kPa</strong></div><p class="small">${t('Compressive resistance at 10% deformation', 'مقاومة الانضغاط عند تشوه 10%')}</p><dl class="grade-facts"><div><dt>${t('Density', 'الكثافة')}</dt><dd dir="ltr">${g.density} kg/m³</dd></div><div><dt>${t('Flexural strength', 'مقاومة الانحناء')}</dt><dd dir="ltr">${g.flexural} kPa</dd></div><div><dt>${t("Minimum thermal resistance at 25.4 mm, mean temperature 24°C", "الحد الأدنى للمقاومة الحرارية عند سماكة 25.4 مم ومتوسط حرارة 24°م")}</dt><dd dir="ltr">0.88 K·m²/W</dd></div></dl></article>`;
 }
 function gradeTable() {
   const rows = [
-    [t('Compressive resistance @ 10% deformation', 'مقاومة الانضغاط عند تشوه 10%'), 'kPa', g => g.compressive],
-    [t('Density', 'الكثافة'), 'kg/m³', g => g.density],
-    [t('Flexural strength', 'مقاومة الانحناء'), 'kPa', g => g.flexural],
-    [t('Thermal resistance, 25.4 mm', 'المقاومة الحرارية، 25.4 مم'), 'K·m²/W', () => '0.88'],
-    [t('Water absorption', 'امتصاص الماء'), '% vol', () => '0.3'],
-    [t('Oxygen index, min.', 'مؤشر الأكسجين، الأدنى'), '% vol', () => '≥24'],
+    [t('Compressive resistance @ 10% deformation', 'مقاومة الانضغاط عند تشوه 10%'), 'kPa', g => g.compressive, 'D1621'],
+    [t('Density', 'الكثافة'), 'kg/m³', g => g.density, 'D1622'],
+    [t('Flexural strength', 'مقاومة الانحناء'), 'kPa', g => g.flexural, 'C203'],
+    [t("Minimum thermal resistance at 25.4 mm, mean temperature 24°C", "الحد الأدنى للمقاومة الحرارية عند سماكة 25.4 مم ومتوسط حرارة 24°م"), 'K·m²/W', () => '0.88', 'C518'],
+    [t("Water absorption by total immersion", "امتصاص الماء بالغمر الكامل"), '% vol', () => '0.3', 'C272'],
+    [t('Oxygen index, min.', 'مؤشر الأكسجين، الأدنى'), '% vol', () => '≥24', 'D2863'],
   ];
-  return `<p class="compare-hint">${t('Scroll sideways to compare all four grades.', 'مرّر الجدول أفقيًا لمقارنة الفئات الأربع.')}</p><div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0"><table class="spec-table grade-table"><thead><tr><th scope="col">${t('Property', 'الخاصية')}</th><th scope="col">${t('Unit', 'الوحدة')}</th>${productGrades.map(g => `<th scope="col">Type ${g.id}</th>`).join('')}</tr></thead><tbody>${rows.map(([label, unit, value]) => `<tr><th scope="row">${label}</th><td><bdi dir="ltr">${unit}</bdi></td>${productGrades.map(g => `<td><bdi dir="ltr">${value(g)}</bdi></td>`).join('')}</tr>`).join('')}<tr><th scope="row">${t('Fire rating (ASTM E 84)', 'تصنيف الحريق (ASTM E 84)')}</th><td>${t('Class', 'الفئة')}</td><td colspan="4">Class A / Class 1</td></tr></tbody></table></div>`;
+  return `<p class="compare-hint">${t('Scroll sideways to compare all four grades.', 'مرّر الجدول أفقيًا لمقارنة الفئات الأربع.')}</p><div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0"><table class="spec-table grade-table"><thead><tr><th scope="col">${t('Property', 'الخاصية')}</th><th scope="col">${t('Unit', 'الوحدة')}</th>${productGrades.map(g => `<th scope="col">Type ${g.id}</th>`).join('')}</tr></thead><tbody>${rows.map(([label, unit, value, method]) => `<tr><th scope="row">${label}<small class="test-ref" dir="ltr">ASTM ${method}</small></th><td><bdi dir="ltr">${unit}</bdi></td>${productGrades.map(g => `<td><bdi dir="ltr">${value(g)}</bdi></td>`).join('')}</tr>`).join('')}<tr><th scope="row">${t("Surface burning characteristics", "خصائص الاحتراق السطحي")}<small class="test-ref" dir="ltr">ASTM E84 / UL 723</small></th><td colspan="5">${t("Check the report for the tested grade, thickness and mounting. These results do not establish the fire resistance of a building assembly.", "راجع التقرير لمعرفة الفئة والسماكة وطريقة التثبيت المختبرة. لا تحدد النتائج مقاومة نظام البناء للحريق.")} ${documentLink('reports',t('Request test reports','اطلب تقارير الاختبار'))}</td></tr></tbody></table></div>`;
 }
 function gradeSelector() {
   return `<div class="selector-panel"><div class="select-row"><div><label class="field-label" for="selector-application">${t('Application', 'التطبيق')}</label><select id="selector-application">${[['roof', 'Roof', 'السقف'], ['wall', 'Wall', 'الجدار'], ['floor', 'Floor', 'الأرضية'], ['foundation', 'Foundation', 'الأساسات'], ['specialized', 'Specialized', 'متخصصة']].map(([v, en, ar]) => `<option value="${v}">${t(en, ar)}</option>`).join('')}</select></div><div><label class="field-label" for="selector-load">${t('Load condition', 'حالة الحمل')}</label><select id="selector-load"><option value="">${guideText('loadChoice')}</option>${loadLevels.map(([v, en, ar]) => `<option value="${v}">${t(en, ar)}</option>`).join('')}</select></div></div><div id="selector-result" class="selector-result" aria-live="polite"></div></div>`;
@@ -693,7 +738,7 @@ document.addEventListener('click', event => {
   dispatch('performance', performanceMode);
 });
 
-function home(){return `<section class="story-chapter hero" data-scene="hero"><div class="wrap"><div class="copy"><div class="hero-meta">${t('AL-SHARQ POLYSTYRENE FACTORY · SAUDI ARABIA','مصنع الشرق للبوليسترين · المملكة العربية السعودية')}</div><h1>${t('STAYROMAX XPS','ستايروماكس <bdi>XPS</bdi>')} <span>${t('Engineered for performance.','صُمّم لأداء متميز')}</span></h1><p>${t('Rigid extruded polystyrene insulation designed to meet the thermal and mechanical demands of modern buildings.','عزل حراري من البوليسترين المبثوق الصلب (XPS)، صُمّم لتلبية المتطلبات الحرارية والميكانيكية للمباني الحديثة.')}</p><div class="actions">${btn('products',t('Explore products','استكشف المنتجات'))}${btn('quote',t('Request a quote','طلب عرض سعر'),false)}</div><a class="text-link" href="solutions.html">${t('Explore building applications','استكشف تطبيقات العزل')}${icon()}</a></div></div><div class="hero-bottom wrap"><div class="material-spec"><div><strong>600 × 1250</strong>${t('Nominal dimensions · mm','الأبعاد الاسمية · مم')}</div><div><strong>25–200</strong>${t('Thickness range · mm','نطاق السماكة · مم')}</div><div><strong>${t('XPS','XPS')}</strong>${t('Closed-cell insulation','عزل بخلايا مغلقة')}</div></div><span class="scroll-hint">${t('Scroll to explore the material','مرّر لاستكشاف المادة')}</span></div></section>
+function home(){return `<section class="story-chapter hero" data-scene="hero"><div class="wrap"><div class="copy"><div class="hero-meta">${t('SPF Company Limited · SAUDI ARABIA','SPF Company Limited · المملكة العربية السعودية')}</div><h1>${t('STAYROMAX XPS','ستايروماكس <bdi>XPS</bdi>')} <span>${t('Engineered for performance.','صُمّم لأداء متميز')}</span></h1><p>${t('Rigid extruded polystyrene insulation designed to meet the thermal and mechanical demands of modern buildings.','عزل حراري من البوليسترين المبثوق الصلب (XPS)، صُمّم لتلبية المتطلبات الحرارية والميكانيكية للمباني الحديثة.')}</p><div class="actions">${btn('products',t('Explore products','استكشف المنتجات'))}${btn('quote',t('Request a quote','طلب عرض سعر'),false)}</div><a class="text-link" href="solutions.html">${t('Explore building applications','استكشف تطبيقات العزل')}${icon()}</a></div></div><div class="hero-bottom wrap"><div class="material-spec"><div><strong>600 × 1250</strong>${t('Nominal dimensions · mm','الأبعاد الاسمية · مم')}</div><div><strong>25–200</strong>${t('Thickness range · mm','نطاق السماكة · مم')}</div><div><strong>${t('XPS','XPS')}</strong>${t('Closed-cell insulation','عزل بخلايا مغلقة')}</div></div><span class="scroll-hint">${t('Scroll to explore the material','مرّر لاستكشاف المادة')}</span></div></section>
 <section class="story-chapter chapter-right" data-scene="engineering" id="performance"><div class="wrap"><div class="copy"><h2>${t('How XPS performs','خصائص ألواح XPS')}</h2>${performanceControls()}</div></div></section>
 <section class="story-chapter chapter-left" data-scene="cells" id="inside-xps"><div class="wrap"><div class="copy"><h2>${t('Inside the board','داخل اللوح')}</h2><p>${t('An extrusion process forms a rigid board with a fine, closed-cell structure. The cellular material contributes to thermal insulation and resistance to moisture uptake.','تُنتج عملية البثق لوحًا صلبًا ببنية دقيقة من الخلايا المغلقة. تُسهم هذه البنية في العزل الحراري ومقاومة امتصاص الرطوبة.')}</p><p class="note">${t('Illustrative 3D cutaway. Cell shapes and sizes are shown at an enlarged, approximate scale.','مقطع توضيحي ثلاثي الأبعاد يعرض أشكال الخلايا وأحجامها بمقياس مكبّر وتقريبي.')}</p>${link('resources',t('Understand the specifications','تعرّف على المواصفات'),'text-link')}</div></div></section>
 <section class="story-chapter chapter-right" data-scene="edges" id="shiplap"><div class="wrap"><div class="copy"><h2>${t('How shiplap edges fit','كيف تتداخل حواف الألواح')}</h2><p>${t('Shiplap edges create an overlapping joint between adjacent boards. Join or separate the two enlarged samples to see how the edges fit.','تُشكّل الحواف المتراكبة وصلة متداخلة بين الألواح المتجاورة. وصّل العيّنتين المكبّرتين أو افصلهما لترى كيف تتداخل الحواف.')}</p><div class="selector-panel"><button type="button" class="btn btn-primary" data-joint>${t("Join boards","وصّل اللوحين")}</button> <button class="text-link" data-macro>${t('Inspect the edge detail','افحص تفاصيل الحافة')}${icon()}</button></div><p class="note">${t('Confirm edge availability with SPF for your selected grade.','تأكد من توفر الحواف للفئة المختارة مع المصنع.')}</p></div></div></section>
@@ -701,7 +746,7 @@ function home(){return `<section class="story-chapter hero" data-scene="hero"><d
 <section class="story-chapter chapter-right" data-scene="products" id="configure"><div class="wrap"><div class="copy"><h2>${t('Choose your XPS board','اختر لوح العزل لمشروعك')}</h2><div class="selector-panel">${controls(true)}</div></div></div></section>
 <section class="factory-section story-chapter" data-scene="manufacturing" id="spf-factory">
   <div class="wrap editorial-grid"><div class="editorial-copy interactive">
-    <div class="spf-signature"><strong>SPF</strong><span>${t('Al-Sharq Polystyrene Factory','مصنع الشرق للبوليسترين')}</span></div>
+    <div class="spf-signature"><strong>SPF</strong><span>${t('SPF Company Limited','SPF Company Limited')}</span></div>
     <h2>${t('Made in<br><span>Saudi Arabia.</span>','صُنع في<br><span>السعودية.</span>')}</h2>
     <p>${t('At our factory in Dammam’s Second Industrial City, we manufacture STAYROMAX XPS insulation boards for roofs, walls, floors and foundations.','في مصنعنا بالمدينة الصناعية الثانية في الدمام، نصنع ألواح ستايروماكس XPS للعزل الحراري للأسطح والجدران والأرضيات والأساسات.')}</p>
     <div class="plant-links">
@@ -710,10 +755,10 @@ function home(){return `<section class="story-chapter hero" data-scene="hero"><d
     </div>
     <small class="route-note">${t('The globe shows illustrative routes from Dammam.','مسارات التصدير من الدمام على الكرة الأرضية توضيحية.')}</small>
     <figure class="factory-photo">
-      <img src="${assets.factory}" srcset="${assets.factorySet}" sizes="(max-width:850px) 100vw, 45vw" loading="lazy" alt="${t('SPF factory in Dammam','مصنع الشرق للبوليسترين في الدمام')}">
+      <img src="${assets.factory}" srcset="${assets.factorySet}" sizes="(max-width:850px) 100vw, 45vw" loading="lazy" alt="${t('SPF factory in Dammam','SPF Company Limited في الدمام')}">
       <figcaption>${t('Second Industrial City','المدينة الصناعية الثانية')} · ${t('Dammam, Saudi Arabia','الدمام، السعودية')}</figcaption>
     </figure>
-  </div><img class="plant-fallback" src="${assets.factory}" srcset="${assets.factorySet}" sizes="(max-width: 850px) 100vw, 45vw" loading="lazy" alt="${t('SPF factory in Dammam','مصنع الشرق للبوليسترين في الدمام')}"></div>
+  </div><img class="plant-fallback" src="${assets.factory}" srcset="${assets.factorySet}" sizes="(max-width: 850px) 100vw, 45vw" loading="lazy" alt="${t('SPF factory in Dammam','SPF Company Limited في الدمام')}"></div>
 </section>
 <section class="solid-section story-chapter" data-scene="quality" id="quality-documents">
   <div class="wrap quality-grid">
@@ -722,7 +767,7 @@ function home(){return `<section class="story-chapter hero" data-scene="hero"><d
       <p>${t('Select a document to prepare a request for SPF. Include the grade and where you plan to use the boards.','اختر وثيقة لتجهيز طلب للمصنع، وحدّد الفئة ومكان استخدام الألواح.')}</p>
       ${documentStack()}
     </div>
-    <div class="interactive">${resourceRows()}</div>
+    <div class="interactive">${resourceRows()}<a class="text-link epd-link" href="quality.html#board-epds">${t("Board EPDs by grade", "الإقرارات البيئية حسب فئة اللوح")}${icon()}</a></div>
   </div>
 </section>
 <section class="story-chapter final-chapter" data-scene="final"><div class="wrap"><div class="copy"><h2>${t('The right grade.<br>For the right application.','الفئة المناسبة.<br>للتطبيق المناسب.')}</h2><p>${t('From the first specification to the final layer, start with a conversation about your project.','من أول مواصفة إلى آخر طبقة، ابدأ بالحوار حول احتياجات مشروعك.')}</p><div class="actions">${btn('quote',t('Build your quotation','جهّز طلب عرض السعر'))}${btn('resources',t('Technical resources','الموارد الفنية'),false)}</div></div></div></section>`}
@@ -740,7 +785,7 @@ const documentRequests = [
     'Check the certified site, activities and dates.', 'تحقق من الموقع والأنشطة المشمولة بالشهادة وتواريخ الصلاحية.',
     'Please provide current SPF management system certificates showing the covered sites, activities and validity dates.', 'أرجو تزويدي بشهادات أنظمة الإدارة الحالية للمصنع مع المواقع والأنشطة المشمولة وتواريخ الصلاحية.'],
   ['lab', 'Laboratory accreditation', 'اعتماد المختبر',
-    'Check whether the specific test is within the accredited scope.', 'تحقق من شمول نطاق الاعتماد للاختبار المطلوب.',
+    "Request the current scope for the specific test.", "اطلب النطاق الحالي للاختبار المطلوب.",
     'Please confirm the laboratory accreditation status and provide the current scope listing the covered test methods.', 'أرجو تأكيد حالة اعتماد المختبر وتزويدي بنطاق الاعتماد الحالي وطرق الاختبار المشمولة.'],
   ['environment', 'Environmental declarations', 'الإقرارات البيئية',
     'Match the declaration to the product and project requirements.', 'طابق الإقرار مع المنتج ومتطلبات المشروع.',
@@ -817,7 +862,7 @@ function thicknessSlider(){
     <output for="sample-thickness" dir="auto">${config.thickness} ${mm}</output>
     <input type="range" id="sample-thickness" min="0" max="${thicknesses.length-1}" step="1" value="${thicknesses.indexOf(config.thickness)}" aria-valuetext="${config.thickness} ${mm}">
     <div class="thickness-scale" aria-hidden="true">${thicknesses.map(v=>`<span>${v}</span>`).join('')}</div>
-  </div>`;
+  </div><small class="availability-note">${t("Confirm the available thickness for your grade with SPF before ordering.", "تأكد من السماكة المتاحة لفئتك مع الشركة قبل الطلب.")}</small>`;
 }
 document.addEventListener('input',event=>{
   const slider=event.target;
@@ -925,7 +970,7 @@ function applicationsPage(){return intro(guideText('app'),guideText('tip')) + `<
 function factoryTour() {
   const views = [
     ['002', t("Inspecting boards on the production line","فحص الألواح على خط الإنتاج")], ['004', t("Packed boards in storage","الألواح المغلّفة في المستودع")], ['005', t("Loading boards for dispatch","تحميل الألواح للشحن")],
-    ['000', t('Entrance to the SPF factory in Dammam','مدخل مصنع الشرق للبوليسترين في الدمام')]
+    ['000', t('Entrance to the SPF factory in Dammam','مدخل SPF Company Limited في الدمام')]
   ];
   return `<fieldset class="factory-tour"><legend class="sr-only">${t("Inside the Dammam factory","داخل مصنع الدمام")}</legend>
     ${views.map(([id,caption],i)=>`<div class="tour-stop">
@@ -939,7 +984,7 @@ function factoryTour() {
 function manufacturingPage() {
   return `<div class="plant-story"><div class="breadcrumbs">${link('home')}<span>/</span><span>${n(route)}</span></div>
     <div class="plant-intro"><div>
-      <div class="spf-signature"><strong>SPF</strong><span>${t('Al-Sharq Polystyrene Factory','مصنع الشرق للبوليسترين')}</span></div>
+      <div class="spf-signature"><strong>SPF</strong><span>${t('SPF Company Limited','SPF Company Limited')}</span></div>
       <h1>${t('Making STAYROMAX XPS in Dammam','تصنيع ستايروماكس XPS في الدمام')}</h1>
       <p>${t('At our factory in Dammam’s Second Industrial City, Saudi Arabia, we use European extrusion technology to make rigid, closed-cell insulation boards.','في مصنعنا بالمدينة الصناعية الثانية في الدمام، المملكة العربية السعودية، نستخدم تقنية بثق أوروبية لإنتاج ألواح عزل صلبة ذات خلايا مغلقة.')}</p>
       <div class="plant-links">${btn('products',t('Explore products','استكشف المنتجات'))}${link('quality',t('Quality & documentation','الجودة والوثائق'),'text-link')}</div>
@@ -992,12 +1037,10 @@ const certificationGroups = [
     ['HPD', 'Health Product Declaration', 'إقرار المكونات الصحية'],
     ['EN/ISO 14021:2021', 'Environmental labels', 'البيانات البيئية'],
     ['GRS 4.0', 'Global Recycled Standard', 'المعيار العالمي لإعادة التدوير'],
-    ['LEED', 'Compliance documentation', 'وثائق الامتثال'],
+    ['LEED', "Supporting documents for project review", "وثائق داعمة لمراجعة المشروع"],
   ]],
   ['product', 'Compliance & origin', 'المطابقة والمنشأ', [
     ['UL Certificate of Compliance', 'UL 723 · does not authorize the UL Mark', 'UL 723 · لا يجيز استخدام علامة UL'],
-    ['SASO', 'Saudi standards', 'المواصفات السعودية'],
-    ['Saudi Made', 'Origin certification', 'شهادة المنشأ'],
   ]],
 ];
 function testGuide() {
@@ -1010,6 +1053,21 @@ function testGuide() {
     <dd><strong>${t(en,ar)}</strong><p>${notes[i]}</p></dd></div>`).join('')}</dl>
   </section>`;
 }
+function boardDeclarations() {
+  const records = [['IV',28907], ['VI',28906], ['VII',28908], ['V',28909]];
+  const expiry = new Intl.DateTimeFormat(lang, {dateStyle:'long', calendar:'gregory', timeZone:'UTC'}).format(new Date('2031-03-22'));
+  return `<section class="scope-index" id="board-epds" aria-labelledby="epd-title">
+    <div><h2 id="epd-title">${t("Environmental product declarations", "الإقرارات البيئية للمنتجات")}</h2>
+      <p>${t("Choose your board grade to open its record in the International EPD System. The records list the former company name.", "اختر فئة اللوح لفتح سجلها في النظام الدولي للإقرارات البيئية. تظهر السجلات باسم الشركة السابق.")}</p>
+      <p>${t("Validity date", "تاريخ انتهاء الصلاحية")} · <time datetime="2031-03-22">${expiry}</time></p>
+      ${documentLink('environment', t('Request documentation','اطلب الوثائق'))}
+    </div>
+    <div class="epd-list">${records.map(([grade,id]) => `<a href="https://www.environdec.com/library/epd${id}" target="_blank" rel="noopener noreferrer">
+      <strong>${t('Type','النوع')} <bdi>${grade}</bdi></strong>
+      <bdi dir="ltr">EPD-IES-00${id}:001</bdi><span aria-hidden="true">↗</span>
+    </a>`).join('')}</div>
+  </section>`;
+}
 function qualityPage() {
   return `<div class="quality-page">
     <div class="breadcrumbs">${link('home')}<span>/</span>${n(route)}</div>
@@ -1020,6 +1078,7 @@ function qualityPage() {
       <figure><img src="assets/images/factory/006.webp" alt="${t("Technician operating laboratory equipment","فني يشغّل معدات المختبر")}"><figcaption>${t('SPF laboratory · Dammam, Saudi Arabia','مختبر المصنع · الدمام، المملكة العربية السعودية')}</figcaption></figure>
     </div>
     ${testGuide()}
+    ${boardDeclarations()}
     <section class="scope-index"><div><h2>${t('What each document covers','نطاق كل وثيقة')}</h2>
     <p>${t('These references come from the company profile. Ask SPF for issued copies and check the scope, document number and validity dates before specifying a product.', 'هذه المراجع واردة في الملف التعريفي للشركة. اطلب من المصنع نسخًا صادرة وتحقق من النطاق ورقم الوثيقة وتواريخ الصلاحية قبل اعتماد المنتج.')}</p><a class="text-link" href="${profilePdf}" target="_blank" rel="noopener">${t("View company profile (PDF)","عرض الملف التعريفي للشركة (PDF)")} ↗</a></div>
     <div>${certificationGroups.map(([key,en,ar,items],i) => {
@@ -1295,7 +1354,7 @@ function projectsPage() {
       <div><h1>${t('XPS project references','مشاريع العزل بألواح XPS')}</h1>
         <p>${t('Explore SPF’s project records for housing, schools, parks and infrastructure. Find a comparable project and use its reference when requesting a quote.','استعرض سجل مشاريع المصنع في الإسكان والمدارس والحدائق والبنية التحتية. اختر مشروعًا مشابهًا وأرفق مرجعه بطلب عرض السعر.')}</p>
         <div class="actions"><a class="btn btn-primary" href="#project-register">${t('Browse references','تصفّح المراجع')}${icon()}</a>
-        <a class="text-link" href="${assets.register}" download>${t('Download register','تنزيل السجل')} (PDF)${icon('download')}</a></div>
+        <small class="register-scope">${t("The register uses the former company name.", "يحمل السجل اسم الشركة السابق.")}</small><a class="text-link" href="${assets.register}" download>${t('Download register','تنزيل السجل')} (PDF)${icon('download')}</a></div>
       </div>
       ${projectMap()}
     </div>
@@ -1319,7 +1378,7 @@ function aboutPage() {
     <div class="breadcrumbs">${link('home')}<span>/</span><span>${t('Our company','عن الشركة')}</span></div>
     <div class="company-opening">
       <div>
-        <div class="spf-signature"><strong>SPF</strong><span>${t('Al-Sharq Polystyrene Factory','مصنع الشرق للبوليسترين')}</span></div>
+        <div class="spf-signature"><strong>SPF</strong><span>${t('SPF Company Limited','SPF Company Limited')}</span></div>
         <h1>${t('Our Story','قصتنا')}</h1>
         <p>${t('In 1995, {name} founded Stayromax in Dammam.','في عام 1995، أسس {name} ستايروماكس في الدمام.').replace('{name}',founder)}</p>
         <p>${t('We began with expanded polystyrene (EPS), making insulation for buildings and packaging for food and industry.','بدأنا بتصنيع منتجات البوليسترين الممدد (EPS) لعزل المباني وتغليف المنتجات الغذائية والصناعية.')}</p>
@@ -1331,7 +1390,7 @@ function aboutPage() {
       </figure>
     </div>
     <section class="company-plant">
-      <figure><img src="assets/images/factory-1600.webp" alt="${t('Al-Sharq Polystyrene Factory entrance in Dammam','مدخل مصنع الشرق للبوليسترين في الدمام')}" loading="lazy">
+      <figure><img src="assets/images/factory-1600.webp" alt="${t('SPF Company Limited entrance in Dammam','مدخل SPF Company Limited في الدمام')}" loading="lazy">
       <figcaption>${t('Second Industrial City, Dammam','المدينة الصناعية الثانية، الدمام')}</figcaption></figure>
       <div><h2>${t('Our Manufacturing','عمليات التصنيع')}</h2>
         <p>${t('At our 50,000 m² factory in Dammam’s Second Industrial City, we extrude polystyrene into rigid boards with a closed-cell structure. Builders use these boards to insulate roofs, walls, floors and foundations.','في مصنعنا الذي يمتد على مساحة 50,000 م² في المدينة الصناعية الثانية بالدمام، نستخدم تقنية البثق لتحويل البوليسترين إلى ألواح صلبة ذات خلايا مغلقة. وتُستخدم هذه الألواح في عزل الأسطح والجدران والأرضيات والأساسات.')}</p>
@@ -1342,7 +1401,7 @@ function aboutPage() {
       <img src="assets/images/aldossary-group.svg" width="1500" height="1500" loading="lazy" alt="${t('Yousef M. Al-Dossary & Sons Holding Group Co.','مجموعة يوسف محمد الدوسري وأولاده القابضة')}">
       <div>
         <h2 id="group-title">${t('Our Group','مجموعتنا')}</h2>
-        <p>${t('Al-Sharq Polystyrene Factory Co. Ltd. (SPF) is a member of Yousef M. Al-Dossary & Sons Holding Group Co., a Saudi group with businesses in manufacturing, contracting and real estate.','شركة مصنع الشرق للبوليسترين المحدودة (SPF) إحدى شركات مجموعة يوسف محمد الدوسري وأولاده القابضة، وهي مجموعة سعودية تعمل في قطاعات الصناعة والمقاولات والعقارات.')}</p>
+        <p>${t('SPF Company Limited (SPF) is a member of Yousef M. Al-Dossary & Sons Holding Group Co., a Saudi group with businesses in manufacturing, contracting and real estate.','SPF Company Limited (SPF) إحدى شركات مجموعة يوسف محمد الدوسري وأولاده القابضة، وهي مجموعة سعودية تعمل في قطاعات الصناعة والمقاولات والعقارات.')}</p>
         <p>${t('SPF manufactures polystyrene products in Dammam, including STAYROMAX XPS thermal insulation boards for the construction industry.','تصنّع الشركة في الدمام منتجات البوليسترين، ومنها ألواح ستايروماكس XPS للعزل الحراري المستخدمة في قطاع البناء والتشييد.')}</p>
         <div class="group-links">
           <a class="text-link" href="http://www.aldossary-group.com/Site/Index.aspx" target="_blank" rel="noopener noreferrer">${t('Visit Group Website','زيارة موقع المجموعة')}<span aria-hidden="true">↗</span></a>
@@ -1385,7 +1444,7 @@ function aboutPage() {
 }
 function careersPage(){return intro(t('Build what comes next.','شارك في بناء المستقبل.'),t('Explore a future in manufacturing, technical service and the built environment.','استكشف مستقبلًا في التصنيع والخدمات الفنية وقطاع البناء.'))+`<div class="article-body"><h2>${t('Opportunities at SPF','فرص لدى المصنع')}</h2><p>${t('For general inquiries, tell us which area of manufacturing or technical service interests you.','للاستفسارات العامة، حدّد مجال التصنيع أو الخدمة الفنية الذي يهمك.')}</p><p>${t('Include your experience and preferred role in the inquiry.','اذكر خبراتك والدور الوظيفي الذي ترغب فيه.')}</p>${btn('contact',t('Prepare an inquiry','جهّز استفسارًا'))}</div>`}
 const configLabel=c=>{const cfg=c.config||c;return `${cfg.thickness} ${t('mm','مم')} · ${t('Smooth','أملس')} · ${cfg.edge==='shiplap'?t('Shiplap','متراكبة'):t('Square','مستقيمة')} · ${cfg.grade==='recommend'?t('Grade to be advised','الفئة حسب التوصية'):'Type '+cfg.grade}${cfg.use?' · '+useName(cfg.use):''}`};
-function cartContent(drawer=false){return cart.length?`${cart.map((c,i)=>`<div class="cart-item">${boardDrawing()}<div><h3>${t('STAYROMAX XPS','ستايروماكس XPS')}</h3><p>${configLabel(c)}</p><p data-line-coverage>${(c.quantity*.75).toLocaleString(lang,{maximumFractionDigits:2})} ${t('m² nominal coverage','م² تغطية اسمية')}</p></div><label><span class="sr-only">${t('Quantity for item','كمية الصنف')} ${i+1}</span><input type="number" required inputmode="numeric" min="1" max="9999" value="${c.quantity}" data-cart-quantity="${c.id}" aria-label="${t('Quantity','الكمية')} ${i+1}"></label><button class="remove-item" data-remove="${c.id}" aria-label="${t('Remove item','احذف الصنف')} ${i+1}">×</button></div>`).join('')}${boardTotals()}${downloadButton('basket')}<p class="form-note">${estimateText('gross')}</p><div class="actions">${drawer && route==='quote' ? `<button class="btn btn-primary" data-close-cart>${t('Return to request','العودة إلى الطلب')}</button>` : btn('quote',t('Prepare quotation request','جهّز طلب عرض السعر'))}${drawer?link('cart',t('View selection','عرض الاختيارات'),'btn btn-light'):btn('products',t('Continue exploring','متابعة الاستكشاف'),false)}</div>`:`<div class="empty-state"><h3>${t('Your project starts here.','مشروعك يبدأ هنا.')}</h3><p class="muted">${t('Add a configured board to build your quotation request.','أضف لوحًا بمواصفات محددة لتجهيز طلب عرض السعر.')}</p><div class="actions">${btn('product',t('Configure a board','اضبط مواصفات لوح'))}</div></div>`}
+function cartContent(drawer=false){const heading = drawer ? 'h3' : 'h2';return cart.length?`${cart.map((c,i)=>`<div class="cart-item">${boardDrawing()}<div><${heading}>${t('STAYROMAX XPS','ستايروماكس XPS')}</${heading}><p>${configLabel(c)}</p><p data-line-coverage>${(c.quantity*.75).toLocaleString(lang,{maximumFractionDigits:2})} ${t('m² nominal coverage','م² تغطية اسمية')}</p></div><label><span class="sr-only">${t('Quantity for item','كمية الصنف')} ${i+1}</span><input type="number" required inputmode="numeric" min="1" max="9999" value="${c.quantity}" data-cart-quantity="${c.id}" aria-label="${t('Quantity','الكمية')} ${i+1}"></label><button class="remove-item" data-remove="${c.id}" aria-label="${t('Remove item','احذف الصنف')} ${i+1}">×</button></div>`).join('')}${boardTotals()}${downloadButton('basket')}<p class="form-note">${estimateText('gross')}</p><div class="actions">${drawer && route==='quote' ? `<button class="btn btn-primary" data-close-cart>${t('Return to request','العودة إلى الطلب')}</button>` : btn('quote',t('Prepare quotation request','جهّز طلب عرض السعر'))}${drawer?link('cart',t('View selection','عرض الاختيارات'),'btn btn-light'):btn('products',t('Continue exploring','متابعة الاستكشاف'),false)}</div>`:`<div class="empty-state"><${heading}>${t('Your project starts here.','مشروعك يبدأ هنا.')}</${heading}><p class="muted">${t('Add a configured board to build your quotation request.','أضف لوحًا بمواصفات محددة لتجهيز طلب عرض السعر.')}</p><div class="actions">${btn('product',t('Configure a board','اضبط مواصفات لوح'))}</div></div>`}
 const roleLabels = {
   contractor: ['Contractor', 'مقاول'],
   consultant: ['Consultant', 'استشاري'],
@@ -1413,16 +1472,39 @@ function quoteFields() {
     <div><label class="field-label" for="request-role">${t('Your role', 'دورك')} *</label><select id="request-role" name="role" required aria-describedby="request-role-error"><option value="">${t('Select your role', 'اختر دورك')}</option>${quoteRoles.map(r => `<option value="${r}"${r === quoteDraft.role ? ' selected' : ''}>${roleLabel(r)}</option>`).join('')}</select><p class="field-error" id="request-role-error" hidden></p></div>
     <div><label class="field-label" for="request-name">${t('Name', 'الاسم')} *</label><input id="request-name" name="name" required minlength="2" maxlength="100" autocomplete="name" value="${escape(quoteDraft.name)}" aria-describedby="request-name-error"><p class="field-error" id="request-name-error" hidden></p></div>
     <div class="wide"><label class="field-label" for="request-company">${t('Company', 'الشركة')}</label><input id="request-company" name="company" maxlength="100" autocomplete="organization" value="${escape(quoteDraft.company)}" aria-describedby="request-company-error"><p class="field-error" id="request-company-error" hidden></p></div>
-    <div><label class="field-label" for="request-phone">${t('Phone', 'الهاتف')} *</label><input id="request-phone" name="phone" type="tel" required minlength="8" maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr" value="${escape(quoteDraft.phone)}" aria-describedby="request-phone-error"><p class="field-error" id="request-phone-error" hidden></p></div>
-    <div><label class="field-label" for="request-email">${t('Email', 'البريد الإلكتروني')} *</label><input id="request-email" type="email" name="email" required maxlength="180" autocomplete="email" dir="ltr" value="${escape(quoteDraft.email)}" aria-describedby="request-email-error"><p class="field-error" id="request-email-error" hidden></p></div>
+    <p class="wide form-note" id="reply-method">${t("Enter a phone number or email address.", "أدخل رقم الهاتف أو البريد الإلكتروني.")}</p><div><label class="field-label" for="request-phone">${t('Phone', 'الهاتف')}</label><input id="request-phone" name="phone" type="tel" minlength="8" maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr" value="${escape(quoteDraft.phone)}" aria-describedby="reply-method request-phone-error"><p class="field-error" id="request-phone-error" hidden></p></div>
+    <div><label class="field-label" for="request-email">${t('Email', 'البريد الإلكتروني')}</label><input id="request-email" type="email" name="email" maxlength="180" autocomplete="email" dir="ltr" value="${escape(quoteDraft.email)}" aria-describedby="reply-method request-email-error"><p class="field-error" id="request-email-error" hidden></p></div>
     ${formStep(2, t('Project requirements','متطلبات المشروع'))}<div class="wide"><label class="field-label" for="request-product">${t('Product', 'المنتج')} *</label><select id="request-product" name="product" required aria-describedby="request-product-error"><option value="">${t('Select a product', 'اختر منتجًا')}</option>${products.map(p => `<option value="${escape(p[0])}"${p[0] === quoteDraft.product ? ' selected' : ''}>${t(p[1], p[2])}</option>`).join('')}</select><p class="field-error" id="request-product-error" hidden></p></div>
     <div><label class="field-label" for="request-city">${t('City', 'المدينة')}</label><input id="request-city" name="city" list="saudi-cities" maxlength="80" autocomplete="address-level2" value="${escape(quoteDraft.city)}" aria-describedby="request-city-error"><datalist id="saudi-cities">${saudiCities.map(c => `<option value="${escape(t(c[0], c[1]))}"></option>`).join('')}</datalist><p class="field-error" id="request-city-error" hidden></p></div>
-    <div><label class="field-label" for="request-quantity">${t('Quantity', 'الكمية')}</label><input id="request-quantity" name="quantity" maxlength="80" placeholder="${t('e.g. 5000 m² or 200 boards', 'مثال: 5000 م² أو 200 لوح')}" value="${escape(quoteDraft.quantity)}" aria-describedby="request-quantity-hint request-quantity-error"><small id="request-quantity-hint" class="quantity-hint" ${cart.length ? '' : 'hidden'}>${t('Your basket quantities are included automatically.','تُدرج كميات السلة تلقائيًا في الطلب.')}</small><p class="field-error" id="request-quantity-error" hidden></p></div>
+    <div><label class="field-label" for="request-quantity">${t('Quantity', 'الكمية')}</label><input id="request-quantity" name="quantity" maxlength="80" placeholder="${t('e.g. 5000 m² or 200 boards', 'مثال: 5000 م² أو 200 لوح')}" value="${escape(quoteDraft.quantity)}" aria-describedby="request-quantity-hint request-quantity-error"><small id="request-quantity-hint" class="quantity-hint" ${cart.length && quoteDraft.product !== 'block-insert' ? '' : 'hidden'}>${t('Your basket quantities are included automatically.','تُدرج كميات السلة تلقائيًا في الطلب.')}</small><p class="field-error" id="request-quantity-error" hidden></p></div>
     <div class="wide"><label class="field-label" for="request-message">${t('Project / inquiry details', 'تفاصيل المشروع / الاستفسار')}</label><textarea id="request-message" name="message" maxlength="2000" placeholder="${t('Application, location, quantity and required documents…', 'التطبيق والموقع والكمية والوثائق المطلوبة…')}" aria-describedby="request-message-error">${escape(quoteDraft.message)}</textarea><p class="field-error" id="request-message-error" hidden></p></div>
   </div>`;
 }
+function termsPage() {
+  return intro(n('terms'), t("How to use the STAYROMAX XPS website, product information and quotation tools provided by SPF Company Limited.", "كيفية استخدام موقع ستايروماكس XPS ومعلومات المنتجات وأدوات طلب عروض الأسعار التي توفرها SPF Company Limited.")) + `<article class="privacy-copy">
+    <small>${t("Draft for review", "مسودة للمراجعة")}</small>
+    <h2>${t("Quotation requests", "طلبات عروض الأسعار")}</h2><p>${t("Sending a request does not place an order or reserve stock. Before ordering, check the written quotation from SPF for product availability, price, taxes, delivery costs, lead time and validity. Ask SPF to confirm any missing details.", "لا يُعد إرسال الطلب أمر شراء ولا يحجز المخزون. قبل الشراء، راجع عرض السعر المكتوب من الشركة للتحقق من توفر المنتج والسعر والضرائب وتكاليف التسليم ومدته وصلاحية العرض. اطلب تأكيد أي تفاصيل ناقصة.")}</p>
+    <h2>${t("Specifications and estimates", "المواصفات والتقديرات")}</h2><p>${t("Use site estimates for planning. Check dimensions and quantities against your drawings. Before specifying a grade, review its current datasheet and applicable test reports with your project designer.", "استخدم تقديرات الموقع للتخطيط وراجع الأبعاد والكميات وفق مخططاتك. قبل تحديد فئة المنتج، راجع نشرة بياناتها الحالية وتقارير الاختبار ذات الصلة مع مصمم المشروع.")}</p>
+    <h2>${t("3D models and diagrams", "النماذج ثلاثية الأبعاد والرسومات")}</h2><p>${t("Models illustrate product shapes and applications. Colours and proportions may vary. Arrows and animations do not measure performance. Use approved project drawings for installation.", "توضح النماذج أشكال المنتجات وتطبيقاتها وقد تختلف الألوان والنسب. لا تقيس الأسهم والرسوم المتحركة الأداء. استخدم مخططات المشروع المعتمدة للتركيب.")}</p>
+    <h2>${t("Copyright and trademarks", "حقوق النشر والعلامات التجارية")}</h2><p>${t("Respect the rights of SPF and other owners of logos, photographs, models and documents. Keep credit and copyright notices intact. Obtain permission for republication unless a licence or applicable law already allows it.", "احترم حقوق الشركة وأصحاب الشعارات والصور والنماذج والوثائق. احتفظ ببيانات النسب وإشعارات حقوق النشر. استأذن قبل إعادة النشر ما لم يسمح به ترخيص أو النظام المعمول به.")}</p>
+    <h2>${t("External links and services", "الروابط والخدمات الخارجية")}</h2><p>${t("External sites, WhatsApp and email providers have their own terms and privacy policies. Review them before sharing project or contact details.", "للمواقع الخارجية وواتساب ومزودي البريد شروط وسياسات خصوصية خاصة بهم. راجعها قبل مشاركة معلومات المشروع أو بيانات التواصل.")}</p>
+    ${link('privacy', n('privacy'), 'text-link')}
+    ${link('contact', n('contact'), 'text-link')}
+  </article>`;
+}
+function privacyPage() {
+  return intro(n('privacy'), t("How SPF Company Limited handles inquiries, quotation drafts and browser storage.", "كيف تتعامل SPF Company Limited مع الاستفسارات ومسودات الطلبات وتخزين البيانات في المتصفح.")) + `<article class="privacy-copy">
+    <small>${t("Draft for review", "مسودة للمراجعة")}</small>
+    <h2>${t("Your inquiry", "استفسارك")}</h2><p>${t("SPF Company Limited in Dammam, Saudi Arabia uses the name, contact details and project information you send to answer questions and prepare quotations. Include only what we need to respond.", "تستخدم SPF Company Limited في الدمام بالسعودية الاسم وبيانات التواصل وتفاصيل المشروع التي ترسلها للرد وإعداد عروض الأسعار. أرسل فقط ما نحتاجه للرد.")}</p><p>${t("Opening a draft passes its contents to WhatsApp or your email app. WhatsApp links can also appear in browser history. SPF receives your message when you send it. Your provider handles drafts and messages under its own policy.", "عند فتح المسودة ينتقل محتواها إلى واتساب أو تطبيق البريد وقد تظهر روابط واتساب في سجل التصفح. تتلقى الشركة رسالتك عند إرسالها. يتعامل مزود الخدمة مع المسودات والرسائل وفق سياسته.")}</p>
+    <h2>${t("On this device", "على هذا الجهاز")}</h2><p>${t("This browser remembers preferences and product selections. Saving a quote is optional. Up to five recent requests, including contact details, are stored here. The site removes expired copies on your next visit after 30 days. Anyone using this browser may see them.", "يتذكر المتصفح التفضيلات واختيارات المنتجات. حفظ الطلب اختياري ويشمل بيانات التواصل لآخر خمسة طلبات كحد أقصى. يحذف الموقع كل نسخة في أول زيارة بعد مرور 30 يومًا على حفظها. يمكن لمستخدمي المتصفح الاطلاع عليها.")}</p><p>${t("Delete individual or all saved requests on the quotation page. Clear site data in browser settings to remove preferences too. This does not erase downloads, browser history or messages already sent.", "احذف طلبًا أو جميع الطلبات المحفوظة من صفحة عرض السعر. لمسح التفضيلات أيضًا امسح بيانات الموقع في المتصفح. لا يؤثر ذلك على التنزيلات أو سجل التصفح أو الرسائل المرسلة.")}</p>
+    ${link('quote', t("Manage saved requests", "إدارة الطلبات المحفوظة"), 'text-link')}
+    <h2>${t("Hosting and privacy requests", "الاستضافة وطلبات الخصوصية")}</h2><p>${t("Cloudflare hosts this site and may process IP addresses and request details to serve and protect it. The 30 days apply only to browser copies. Contact SPF about retention of sent inquiries or to request access, a copy, correction or deletion.", "تستضيف Cloudflare الموقع وقد تعالج عنوان الإنترنت وبيانات الطلب لتشغيله وحمايته. تخص مهلة 30 يومًا نسخ المتصفح فقط. تواصل معنا للاستفسار عن مدة حفظ الرسائل أو لطلب الاطلاع على بياناتك أو نسخها أو تصحيحها أو حذفها.")}</p>
+    <a class="text-link" dir="ltr" href="mailto:${XPS_EMAIL}">${XPS_EMAIL}</a>
+    <a class="text-link" dir="ltr" href="tel:+${SALES_WHATSAPP}">${XPS_MOBILE}</a>
+  </article>`;
+}
 function quoteForm() {
-  return `<form id="request-form" data-kind="quote" novalidate>${quoteFields()}${formStep(3, t('Review your request','راجع طلبك'))}<details id="quote-preview"><summary>${t('Preview your message', 'معاينة الرسالة')}</summary><pre></pre></details><p class="form-note">${t('Opening a draft saves a copy in this browser. Press Send in WhatsApp or your email app to share it.', 'عند فتح المسودة تُحفظ نسخة في المتصفح. اضغط على إرسال في واتساب أو تطبيق البريد لإرسال الطلب.')}</p><button class="btn btn-primary" type="submit">${t('Open WhatsApp draft', 'افتح مسودة واتساب')}${icon()}</button><button class="btn btn-light" type="submit" value="email">${t('Open email draft', 'افتح مسودة بريد إلكتروني')}</button><div class="form-errors" id="form-errors" role="alert" hidden></div><div class="form-status" id="form-status" role="status" tabindex="-1"></div></form>${savedQuotesMarkup()}`;
+  return `<form id="request-form" data-kind="quote" novalidate>${quoteFields()}${formStep(3, t('Review your request','راجع طلبك'))}<details id="quote-preview"><summary>${t('Preview your message', 'معاينة الرسالة')}</summary><pre></pre></details><p class="privacy-note">${t("A quote request does not place an order or reserve stock.", "طلب عرض السعر لا يعني الشراء أو حجز المخزون.")} <a href="terms.html" target="_blank" rel="noopener">${n("terms")}</a></p><label class="save-request"><input type="checkbox" id="save-request"><span>${t("Save this request in this browser for 30 days (up to five requests). Avoid shared devices.", "احفظ الطلب في هذا المتصفح لمدة 30 يومًا (خمسة طلبات كحد أقصى). تجنب الأجهزة المشتركة.")}</span></label><button class="btn btn-primary" type="submit">${t('Open WhatsApp draft', 'افتح مسودة واتساب')}${icon()}</button><button class="btn btn-light" type="submit" value="email">${t('Open email draft', 'افتح مسودة بريد إلكتروني')}</button><div class="form-errors" id="form-errors" role="alert" hidden></div><div class="form-status" id="form-status" role="status" tabindex="-1"></div></form>${savedQuotesMarkup()}`;
 }
 const inquiryTypes = [['product', 'Product inquiry', 'استفسار عن منتج'], ['technical', 'Technical specification', 'مواصفات فنية'], ['project', 'Project support', 'دعم مشروع'], ['documents', 'Documentation request', 'طلب وثائق'], ['distributor', 'Distributor inquiry', 'استفسار توزيع'], ['general', 'General contact', 'تواصل عام']];
 const inquiryApplications = [['none', 'Not specified', 'غير محدد'], ['block-insert','Block insert','حشوة البلوك'], ['roof', 'Roof', 'السقف'], ['wall', 'Wall', 'الجدار'], ['floor', 'Floor', 'الأرضية'], ['foundation', 'Foundation', 'الأساسات'], ['specialized', 'Specialized', 'متخصصة'], ['other', 'Other', 'أخرى']];
@@ -1434,7 +1516,8 @@ function changeLanguage(next) {
   const form = document.querySelector('#request-form[data-kind="contact"]');
   const draft = form && new FormData(form);
   const row = requestedDocument();
-  if (draft && row && draft.get('message') === requestMessage(row)) draft.delete('message');
+  const autoMessage = draft && row && [null, 'xps-board', 'block-insert'].find(id => draft.get('message') === requestMessage(row, id));
+  if (draft && row && autoMessage !== undefined) draft.delete('message');
   const search = document.getElementById('resource-search')?.value;
   const productFilter = document.getElementById('resource-product')?.value;
   const filter = document.getElementById('resource-type')?.value;
@@ -1457,6 +1540,8 @@ function changeLanguage(next) {
   }
   if (draft) {
     const fields = document.getElementById('request-form').elements;
+    updateFamily(fields, draft.get('family'));
+    if (row && !draft.has('message')) fields.message.value = requestMessage(row, autoMessage);
     draft.forEach((value, key) => { fields.namedItem(key).value = value; });
   }
   if (filter) {
@@ -1470,6 +1555,16 @@ function changeLanguage(next) {
 }
 function insertRequest() {
   return urlParams().get('product') === 'block-insert' && ['tds','reports','product','environment'].includes(requestedDocument()?.[0]);
+}
+function inquiryOptions(items, insert) {
+  return items.filter(([v]) => (v === 'block-insert' || v === '13') === insert)
+    .map(([v,en,ar]) => `<option value="${v}">${t(en,ar)}</option>`).join('');
+}
+function updateFamily(fields, family) {
+  const insert = family === 'block-insert';
+  fields.family.value = family;
+  fields.application.innerHTML = inquiryOptions(inquiryApplications, insert);
+  fields.grade.innerHTML = inquiryOptions(inquiryGrades, insert);
 }
 function prepareDocumentRequest() {
   const row = requestedDocument();
@@ -1497,7 +1592,7 @@ document.addEventListener('click', event => {
   search.focus();
 });
 function contactForm() {
-  return `<form id="request-form" data-kind="contact"><div class="form-grid">${formStep(1, t('Your inquiry','موضوع الاستفسار'))}<div class="wide"><label class="field-label" for="inquiry-type">${t('What is this about?', 'ما موضوع الاستفسار؟')}</label><select id="inquiry-type" name="topic">${inquiryTypes.map(([v, en, ar]) => `<option value="${v}">${t(en, ar)}</option>`).join('')}</select></div><div><label class="field-label" for="inquiry-application">${t('Application (optional)', 'التطبيق (اختياري)')}</label><select id="inquiry-application" name="application">${inquiryApplications.filter(([v]) => (v === 'block-insert') === insertRequest()).map(([v, en, ar]) => `<option value="${v}">${t(en, ar)}</option>`).join('')}</select></div><div><label class="field-label" for="inquiry-grade">${t('Product grade (optional)', 'فئة المنتج (اختياري)')}</label><select id="inquiry-grade" name="grade">${inquiryGrades.filter(([v]) => (v === '13') === insertRequest()).map(([v, en, ar]) => `<option value="${v}">${t(en, ar)}</option>`).join('')}</select></div>${formStep(2, t('Contact details','بيانات التواصل'))}<div><label class="field-label" for="request-name">${t('Name', 'الاسم')} *</label><input id="request-name" name="name" required maxlength="120" autocomplete="name"></div><div><label class="field-label" for="request-email">${t('Email', 'البريد الإلكتروني')} *</label><input id="request-email" type="email" name="email" required maxlength="180" autocomplete="email" dir="ltr"></div><div><label class="field-label" for="request-company">${t('Company', 'الشركة')}</label><input id="request-company" name="company" maxlength="180" autocomplete="organization"></div><div><label class="field-label" for="request-phone">${t('Phone', 'الهاتف')}</label><input id="request-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr"></div><div class="wide"><label class="field-label" for="request-message">${t('Project / inquiry details', 'تفاصيل المشروع / الاستفسار')} *</label><textarea id="request-message" name="message" required minlength="10" maxlength="5000" placeholder="${t('Application, location, quantity and required documents…', 'التطبيق والموقع والكمية والوثائق المطلوبة…')}"></textarea></div></div><p class="form-note">${t('Review the draft, then open it in your email app or download a copy.','راجع المسودة، ثم افتحها في تطبيق البريد أو نزّل نسخة منها.')}</p><button class="btn btn-primary" type="submit">${t('Prepare request', 'جهّز الطلب')}${icon()}</button><div class="form-status" id="form-status" role="status"></div><textarea class="request-output" id="request-output" readonly aria-label="${t('Prepared request text', 'نص الطلب المُجهّز')}"></textarea><div id="request-actions" class="actions"></div></form>`;
+  return `<form id="request-form" data-kind="contact"><div class="form-grid">${formStep(1, t('Your inquiry','موضوع الاستفسار'))}<div class="wide"><label class="field-label" for="inquiry-type">${t('What is this about?', 'ما موضوع الاستفسار؟')}</label><select id="inquiry-type" name="topic">${inquiryTypes.map(([v, en, ar]) => `<option value="${v}">${t(en, ar)}</option>`).join('')}</select></div><div class="wide"><label class="field-label" for="inquiry-family">${t("Product family", "فئة المنتج")}</label><select id="inquiry-family" name="family">${libraryProducts.slice(1).map(([v,en,ar])=>`<option value="${v}"${(v === "block-insert") === insertRequest() ? " selected" : ""}>${t(en,ar)}</option>`).join("")}</select></div><div><label class="field-label" for="inquiry-application">${t('Application (optional)', 'التطبيق (اختياري)')}</label><select id="inquiry-application" name="application">${inquiryOptions(inquiryApplications, insertRequest())}</select></div><div><label class="field-label" for="inquiry-grade">${t('Product grade (optional)', 'فئة المنتج (اختياري)')}</label><select id="inquiry-grade" name="grade">${inquiryOptions(inquiryGrades, insertRequest())}</select></div>${formStep(2, t('Contact details','بيانات التواصل'))}<div><label class="field-label" for="request-name">${t('Name', 'الاسم')} *</label><input id="request-name" name="name" required maxlength="120" autocomplete="name"></div><div><label class="field-label" for="request-email">${t('Email', 'البريد الإلكتروني')} *</label><input id="request-email" type="email" name="email" required maxlength="180" autocomplete="email" dir="ltr"></div><div><label class="field-label" for="request-company">${t('Company', 'الشركة')}</label><input id="request-company" name="company" maxlength="180" autocomplete="organization"></div><div><label class="field-label" for="request-phone">${t('Phone', 'الهاتف')}</label><input id="request-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr"></div><div class="wide"><label class="field-label" for="request-message">${t('Project / inquiry details', 'تفاصيل المشروع / الاستفسار')} *</label><textarea id="request-message" name="message" required minlength="10" maxlength="5000" placeholder="${t('Application, location, quantity and required documents…', 'التطبيق والموقع والكمية والوثائق المطلوبة…')}"></textarea></div></div><p class="form-note">${t('Review the draft, then open it in your email app or download a copy.','راجع المسودة، ثم افتحها في تطبيق البريد أو نزّل نسخة منها.')}</p><button class="btn btn-primary" type="submit">${t('Prepare request', 'جهّز الطلب')}${icon()}</button><div class="form-status" id="form-status" role="status"></div><textarea class="request-output" id="request-output" readonly aria-label="${t('Prepared request text', 'نص الطلب المُجهّز')}"></textarea><div id="request-actions" class="actions"></div></form>`;
 }
 function validateQuote(data) {
   const errors = {};
@@ -1507,11 +1602,10 @@ function validateQuote(data) {
   else if (name.length > 100) { errors.name = t('Name must be 100 characters or fewer.', 'يجب ألا يتجاوز الاسم 100 حرف.'); }
   if (String(data.company || '').length > 100) { errors.company = t('Company must be 100 characters or fewer.', 'يجب ألا يتجاوز اسم الشركة 100 حرف.'); }
   const phone = normalizePhone(data.phone);
-  if (!phone) { errors.phone = t('Enter a phone number.', 'أدخل رقم الهاتف.'); }
-  else if (!/^[\d\s+()-]{8,20}$/.test(phone) || phone.replace(/\D/g, '').length < 8 || phone.replace(/\D/g, '').length > 15) { errors.phone = t('Enter a valid phone number (8–15 digits).', 'أدخل رقم هاتف صالحًا (8–15 رقمًا).'); }
+  if (phone && (!/^[\d\s+()-]{8,20}$/.test(phone) || phone.replace(/\D/g, '').length < 8 || phone.replace(/\D/g, '').length > 15)) { errors.phone = t('Enter a valid phone number (8–15 digits).', 'أدخل رقم هاتف صالحًا (8–15 رقمًا).'); }
   const email = String(data.email || '').trim();
-  if (!email) { errors.email = t('Enter your email.', 'أدخل بريدك الإلكتروني.'); }
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { errors.email = t('Enter a valid email address.', 'أدخل بريدًا إلكترونيًا صالحًا.'); }
+  if (!phone && !email) { errors.phone = t("Enter a phone number or email address.", "أدخل رقم الهاتف أو البريد الإلكتروني."); }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { errors.email = t('Enter a valid email address.', 'أدخل بريدًا إلكترونيًا صالحًا.'); }
   if (!validProduct(data.product)) { errors.product = t('Choose a product.', 'اختر منتجًا.'); }
   if (String(data.city || '').length > 80) { errors.city = t('City must be 80 characters or fewer.', 'يجب ألا يتجاوز اسم المدينة 80 حرفًا.'); }
   if (String(data.quantity || '').length > 80) { errors.quantity = t('Quantity must be 80 characters or fewer.', 'يجب ألا تتجاوز الكمية 80 حرفًا.'); }
@@ -1552,7 +1646,7 @@ function whatsAppText(request) {
     [t('Quantity', 'الكمية'), request.quantity],
     [t('Project details', 'تفاصيل المشروع'), request.message]
   ];
-  if (cart.length) {
+  if (cart.length && request.product !== 'block-insert') {
     lines.push('', t('Board selection', 'الألواح المختارة'));
     cart.forEach((item, i) => lines.push(`${i + 1}. ${t('STAYROMAX XPS','ستايروماكس XPS')} — ${configLabel(item)} — ${item.quantity} ${t('boards', 'لوحًا')}`));
     const area = cart.reduce((sum,item) => sum + item.quantity, 0) * .75;
@@ -1577,12 +1671,21 @@ function handleRequestEdit(event) {
   const form = event.target.closest('#request-form');
   if (!form) return;
   if (form.dataset.kind === 'quote') {
+    if (event.target.name === 'product' && event.type === 'change') refreshSelection();
     updatePreview();
     if (form.querySelector('[aria-invalid]')) {
       const errors = validateQuote(quoteValues(form));
       showQuoteErrors(form, errors, false);
     }
   } else {
+    if (event.target.name === 'family' && event.type === 'change') {
+      const fields = form.elements;
+      const row = requestedDocument();
+      if (row && [undefined, 'xps-board', 'block-insert'].some(id => fields.message.value === requestMessage(row, id))) {
+        fields.message.value = requestMessage(row, fields.family.value);
+      }
+      updateFamily(fields, fields.family.value);
+    }
     clearInquiryOutput();
   }
 }
@@ -1621,12 +1724,11 @@ function submitQuote(form, channel) {
     quantity: String(data.quantity || '').trim(),
     message: String(data.message || '').trim(),
     lang,
-    selection: cart.map(item => ({ ...item.config, quantity: item.quantity })),
+    selection: data.product === 'block-insert' ? [] : cart.map(item => ({ ...item.config, quantity: item.quantity })),
     timestamp: new Date().toISOString(),
   };
-  const stored = read('stayromax_quotes', []);
-  const requests = (Array.isArray(stored) ? stored : []).concat(request).slice(-50);
-  const saved = save('stayromax_quotes', requests);
+  const remember = form.querySelector('#save-request').checked;
+  const saved = remember && save('stayromax_quotes', readQuotes().concat(request).slice(-quoteLimit));
   const email = channel === "email";
   const body = encodeURIComponent(whatsAppText(request));
   const url = email ? `mailto:${XPS_EMAIL}?subject=STAYROMAX%20XPS&body=${body}` : `https://wa.me/${SALES_WHATSAPP}?text=${body}`;
@@ -1635,7 +1737,7 @@ function submitQuote(form, channel) {
   if (popup) { popup.opener = null; }
   const status = document.getElementById('form-status');
   const parts = [
-    saved
+    !remember ? '' : saved
       ? t('Your request is saved in this browser.', 'حُفظ طلبك في هذا المتصفح.')
       : t('Your request could not be saved in this browser.', 'تعذّر حفظ طلبك في هذا المتصفح.'),
     email ? `<a class="text-link" href="${url}">${t('Reopen email draft', 'إعادة فتح مسودة البريد')}</a> · ${XPS_EMAIL}` : opened
@@ -1643,17 +1745,28 @@ function submitQuote(form, channel) {
       : `${t('WhatsApp was blocked by the browser.', 'حجب المتصفح فتح واتساب.')} <a class="text-link" href="${url}" target="_blank" rel="noopener">${t('Open the message', 'افتح الرسالة')}${icon()}</a>`,
   ];
   status.innerHTML = parts.join(' ');
-  if (saved) {
+  if (saved || (!remember && opened)) {
     form.reset();
     form.querySelectorAll('input, select, textarea').forEach(el => { el.value = ''; });
     Object.keys(quoteDraft).forEach(key => { quoteDraft[key] = ''; });
     renderSavedQuotes();
+    refreshSelection();
     const preview = document.getElementById('quote-preview');
     if (preview) { preview.open = false; preview.querySelector('pre').textContent = ''; }
   }
   status.focus();
 }
-const readQuotes = () => { const value = read('stayromax_quotes', []); return Array.isArray(value) ? value : []; };
+const quoteLimit = 5;
+function readQuotes() {
+  const stored = read('stayromax_quotes', []);
+  const now = Date.now();
+  const recent = Array.isArray(stored) ? stored.filter(item => {
+    const age = now - Date.parse(item?.timestamp);
+    return age >= 0 && age < 30 * 86400000;
+  }).slice(-quoteLimit) : [];
+  if (!Array.isArray(stored) || recent.length !== stored.length) save('stayromax_quotes', recent);
+  return recent;
+}
 const quoteStamp = value => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' });
@@ -1875,7 +1988,12 @@ document.addEventListener('click',async event=>{
   }
 });
 
-function selectionSummary() {
+function selectionSummary(product = quoteDraft.product) {
+  if (product === 'block-insert') {
+    return `<section class="request-selection"><h2>${productLabel(product)}</h2>
+      <img src="assets/images/xps-block-insert.webp" alt="" style="width:100%;max-height:220px;object-fit:contain">
+      <p>${t("Include the block drawing and cavity dimensions. Saved insulation boards are excluded from this request.","أرفق رسم البلوك وأبعاد التجويف. لا يشمل هذا الطلب ألواح العزل المحفوظة.")}</p></section>`;
+  }
   if (!cart.length && urlParams().has('grade') && requestContext()) {
     return `<section class="request-selection"><h2>${t('Technical review','المراجعة الفنية')}</h2><p>${t('Your selection is in the project details. Include the expected loads and assembly details for SPF to review.','أدرجنا اختيارك في تفاصيل المشروع. أضف الأحمال المتوقعة وطبقات التركيب ليراجعها فريق المصنع.')}</p></section>`;
   }
@@ -1894,8 +2012,8 @@ function selectionSummary() {
 function factoryContact() {
   return `<section class="factory-contact">
     <img src="${assets.factory}" srcset="${assets.factorySet}" sizes="(max-width:850px) 95vw, 420px" alt="${t('SPF factory entrance in Dammam','مدخل المصنع في الدمام')}">
-    <div><h2>${t('Al-Sharq Polystyrene Factory','مصنع الشرق للبوليسترين')}</h2>
-    <address>${t('Second Industrial City, Dammam, Saudi Arabia','المدينة الصناعية الثانية، الدمام، المملكة العربية السعودية')}</address>
+    <div><h2>${t('SPF Company Limited','SPF Company Limited')}</h2>
+    ${factoryAddress()}
     <a href="tel:+${SALES_WHATSAPP}">${t('XPS mobile','جوال XPS')}<bdi dir="ltr">${XPS_MOBILE}</bdi></a>
     <a href="mailto:${XPS_EMAIL}">${t('Email','البريد الإلكتروني')}<bdi dir="ltr">${XPS_EMAIL}</bdi></a>
     <a href="https://wa.me/${SALES_WHATSAPP}" target="_blank" rel="noopener">${t('XPS WhatsApp','واتساب XPS')}<bdi dir="ltr">${XPS_MOBILE}</bdi></a>
@@ -1909,7 +2027,7 @@ function formPage(quote=false) {
   const description = review || (quote && urlParams().has('application') && requestContext()) || (quote ? t('Tell us about your project and request a quote by WhatsApp or email.', 'أدخل تفاصيل مشروعك واطلب عرض سعر عبر واتساب أو البريد الإلكتروني.') :
     doc ? t(doc[1], doc[2]) : t('Call the XPS team, start a WhatsApp chat or prepare an email inquiry.', 'اتصل بفريق XPS أو تواصل عبر واتساب أو جهّز استفسارك بالبريد الإلكتروني.'));
   return intro(heading,description) + `<div class="request-layout">
-    <div class="request-main">${quote ? quoteForm() : contactForm()}</div>
+    <div class="request-main"><p class="privacy-note">${t("SPF uses the details you send to respond. Opening a draft shares its contents with WhatsApp or your email app. Press Send to deliver it to SPF.", "نستخدم بياناتك للرد. فتح المسودة يشارك محتواها مع واتساب أو تطبيق البريد. اضغط إرسال لتصل إلى الشركة.")} <a href="privacy.html" target="_blank" rel="noopener">${n("privacy")}</a></p>${quote ? quoteForm() : contactForm()}</div>
     <aside>${quote ? `<div id="quote-items">${selectionSummary()}</div>` : factoryContact()}
       <div class="request-route">${quote ? `<div class="xps-direct"><a href="tel:+${SALES_WHATSAPP}" dir="ltr">${XPS_MOBILE}</a><a href="mailto:${XPS_EMAIL}" dir="ltr">${XPS_EMAIL}</a></div>` : ''}${quote ? link('contact', t('Contact the XPS team','تواصل مع فريق XPS') + icon(),'text-link') :
         link('quote',t('Request a project quote','اطلب عرض سعر لمشروعك') + icon(),'text-link')}</div>
@@ -1919,9 +2037,10 @@ function refreshSelection() {
   clearInquiryOutput();
   const box = document.getElementById('quote-items');
   if (box) {
-    box.innerHTML = selectionSummary();
+    const product = document.getElementById('request-product').value;
+    box.innerHTML = selectionSummary(product);
     localizeLinks();
-    document.getElementById('request-quantity-hint').hidden = !cart.length;
+    document.getElementById('request-quantity-hint').hidden = !cart.length || product === 'block-insert';
   }
   updatePreview();
 }
@@ -1951,16 +2070,19 @@ function floatingControls() {
       <path fill-rule="evenodd" d="M12 1a10.9 10.9 0 1 1-5.23 20.47L1 23l1.56-5.62A10.9 10.9 0 0 1 12 1Zm0 1.9a9 9 0 0 0-7.52 13.95l.21.34-.92 3.27 3.28-.87.34.2A9 9 0 1 0 12 2.9Z"/>
       <path d="M8.3 6.6c.3 0 .55.04.7.4l1.05 2.48c.12.29.07.48-.1.71l-.85 1.04c-.13.15-.15.31-.03.52.93 1.61 2.2 2.69 3.92 3.39.27.11.43.06.58-.13l1.18-1.42c.17-.2.35-.24.62-.13l2.52 1.18c.27.13.38.23.36.54-.05 1.6-1.35 2.67-3.09 2.67-2.69 0-6.69-2.64-8.47-5.85-1.15-2.09-.83-3.97.44-5.14.31-.28.61-.26 1.17-.26Z"/>
     </svg>`;
-    document.getElementById('motion-control').after(chat);
+    const quickContact = document.createElement('aside');
+    document.getElementById('motion-control').after(quickContact);
+    quickContact.append(chat);
   }
   chat.title = t('Chat with the XPS team on WhatsApp','تواصل مع فريق العزل عبر واتساب');
   chat.setAttribute('aria-label',chat.title);
+  chat.parentElement.setAttribute('aria-label',n('contact'));
 }
 let previousPage;
 function render(){if(!document.getElementById('site-header')||!document.getElementById('main')||!document.getElementById('site-footer'))return;route=(location.hash.startsWith('#/')?location.hash.slice(2).split('?')[0]:'')||document.body.dataset.page||'home';if(!names[route])route='home';
   if (route === 'products' && previousPage !== route) config.thickness = 100;
   previousPage = route;
-  if(route==='quote'){const requested=urlParams().get('product');if(!quoteDraft.product)quoteDraft.product=validProduct(requested)?requested:(cart.length?'xps-board':'');}document.documentElement.lang=lang;document.documentElement.dir=isRtl(lang)?'rtl':'ltr';document.body.dir=document.documentElement.dir;document.body.dataset.route=route;updateMetadata();document.getElementById('cart-dialog')?.setAttribute('aria-label',t('Your selection','اختياراتك'));document.getElementById('site-header').innerHTML=header();const pages={products:productsPage,product:productPage,solutions:solutionsPage,applications:applicationsPage,manufacturing:manufacturingPage,quality:qualityPage,resources:resourcesPage,projects:projectsPage,about:aboutPage,careers:careersPage,contact:()=>formPage(false),quote:()=>formPage(true),cart:()=>urlParams().has('boards')?sharedPage():intro(n('cart'),t('Your saved product configurations.','مواصفات المنتجات المحفوظة.'))+cartContent()};document.getElementById('main').innerHTML=route==='home'?home():`<section class="route-page"><div class="wrap">${pages[route]()}</div></section>`;if(route==='projects')filterProjects();if(route==='solutions'){document.getElementById('selector-application').value=application;updateSelector();}if(route==='home')setupDocumentStack();if(route==='resources')renderResources();if(route==='contact')prepareDocumentRequest();document.getElementById('site-footer').innerHTML=footer();floatingControls();document.getElementById('skip-link').textContent=t('Skip to content','انتقل إلى المحتوى');localizeLinks();dispatch('config',config);dispatch('route',route);}
+  if(route==='quote'){const requested=urlParams().get('product');if(!quoteDraft.product)quoteDraft.product=validProduct(requested)?requested:(cart.length?'xps-board':'');}document.documentElement.lang=lang;document.documentElement.dir=isRtl(lang)?'rtl':'ltr';document.body.dir=document.documentElement.dir;document.body.dataset.route=route;updateMetadata();document.getElementById('cart-dialog')?.setAttribute('aria-label',t('Your selection','اختياراتك'));document.getElementById('site-header').innerHTML=header();const pages={terms:termsPage,privacy:privacyPage,products:productsPage,product:productPage,solutions:solutionsPage,applications:applicationsPage,manufacturing:manufacturingPage,quality:qualityPage,resources:resourcesPage,projects:projectsPage,about:aboutPage,careers:careersPage,contact:()=>formPage(false),quote:()=>formPage(true),cart:()=>urlParams().has('boards')?sharedPage():intro(n('cart'),t('Your saved product configurations.','مواصفات المنتجات المحفوظة.'))+cartContent()};document.getElementById('main').innerHTML=route==='home'?home():`<section class="route-page"><div class="wrap">${pages[route]()}</div></section>`;if(route==='projects')filterProjects();if(route==='solutions'){document.getElementById('selector-application').value=application;updateSelector();}if(route==='home')setupDocumentStack();if(route==='resources')renderResources();if(route==='contact')prepareDocumentRequest();document.getElementById('site-footer').innerHTML=footer();floatingControls();document.getElementById('skip-link').textContent=t('Skip to content','انتقل إلى المحتوى');localizeLinks();dispatch('config',config);dispatch('route',route);}
 function dispatch(name,detail){document.dispatchEvent(new CustomEvent('stayromax:'+name,{detail}))}
 function sync(){config=clean(config);document.querySelectorAll('[data-volume]').forEach(el=>el.textContent=totalsFor([{config,quantity:config.quantity}])[2]);refreshChoices();save(CONFIG_KEY,config);dispatch('config',config);document.querySelectorAll('[data-edge]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.edge===config.edge));document.querySelectorAll('[data-coverage]').forEach(e=>e.textContent=(config.quantity*.75).toLocaleString(lang,{maximumFractionDigits:2})+' '+t('m² nominal','م² اسميًا'));document.querySelectorAll('.spec-table:not(.grade-table)').forEach(e=>e.outerHTML=table());}
 function notify(message) {
@@ -1973,7 +2095,7 @@ function notify(message) {
     toast.classList.remove('show');
   }, 3500);
 }
-function persistCart(quantityOnly=false){cartState={items:cart,updatedAt:new Date().toISOString(),version:(cartState.version||0)+1};save(CART_KEY,cartState);const total=cart.reduce((s,c)=>s+c.quantity,0);document.querySelectorAll('[data-count]').forEach(e=>e.textContent=total);document.querySelectorAll('[data-open-cart]').forEach(e=>e.setAttribute('aria-label',`${t('Open quotation basket','افتح سلة طلب السعر')} (${total})`));if (quantityOnly) {
+function persistCart(quantityOnly=false){cartState={items:cart,updatedAt:new Date().toISOString(),version:(cartState.version||0)+1};save(CART_KEY,cartState);const total=cart.reduce((s,c)=>s+c.quantity,0);document.querySelectorAll('[data-count]').forEach(e=>e.textContent=total);document.querySelector('.basket-button')?.setAttribute('aria-label',basketLabel(total));if (quantityOnly) {
   document.querySelectorAll('[data-cart-quantity]').forEach(input => {
     const item = cart.find(entry => entry.id === input.dataset.cartQuantity);
     if (!item) return;
@@ -1992,6 +2114,7 @@ window.addEventListener('scroll', () => {
   if (inspect && Math.abs(window.scrollY - inspectionStart) > 12) setInspect(false);
 }, { passive: true });
 
+let inspectOrigin;
 function setInspect(value, trigger){
   if (value && route === 'home' && window.innerWidth <= 850) {
     const slot = trigger?.closest('.story-chapter')?.querySelector('.mobile-board-slot');
@@ -2005,8 +2128,17 @@ function setInspect(value, trigger){
       ? t('Exit close-up', 'إنهاء العرض المقرّب')
       : t('Inspect the edge detail', 'افحص تفاصيل الحافة');
   }
-  inspect=value;document.body.dataset.inspect=String(inspect);dispatch('mode',inspect?'inspect':'story');document.querySelectorAll('button[data-inspect]').forEach(b=>b.textContent=inspect?t('Exit 360° view','إنهاء عرض 360°'):t('Inspect in 360°','فحص بزاوية 360°'));if(inspect)notify(t('Drag to rotate. Use the button or Escape to exit.','اسحب للتدوير. استخدم الزر أو Escape للخروج.'))}
-document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;if(b.matches('[data-language]')){changeLanguage(b.dataset.language);document.querySelector('.locale-picker summary')?.focus({preventScroll:true});return;}if(b.matches('[data-menu]')){const panel=document.querySelector('.mobile-panel');const open=panel.classList.toggle('open');b.setAttribute('aria-expanded',open)}if(b.matches('[data-edge]')){config.edge=b.dataset.edge;sync()}
+  inspect=value;document.body.dataset.inspect=String(inspect);dispatch('mode',inspect?'inspect':'story');
+  const canvas = document.getElementById('product-canvas');
+  if (inspect) {
+    inspectOrigin = trigger;
+    if (canvas?.tabIndex === 0) canvas.focus({preventScroll:true});
+  } else {
+    if (canvas && document.activeElement === canvas) inspectOrigin?.focus({preventScroll:true});
+    inspectOrigin = null;
+  }
+  document.querySelectorAll('button[data-inspect]').forEach(b=>b.textContent=inspect?t('Exit 360° view','إنهاء عرض 360°'):t('Inspect in 360°','فحص بزاوية 360°'));if(inspect)notify(t('Drag to rotate. Use the button or Escape to exit.','اسحب للتدوير. استخدم الزر أو Escape للخروج.'))}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;if(b.matches('[data-language]')){changeLanguage(b.dataset.language);document.querySelector('.locale-picker summary')?.focus({preventScroll:true});return;}if(b.matches('[data-menu]')){setNavigation(b.getAttribute('aria-expanded') !== 'true')}if(b.matches('[data-edge]')){config.edge=b.dataset.edge;sync()}
 if(b.matches('[data-sample]')){
   showInsert=b.dataset.sample==='insert';
   document.querySelectorAll('[data-sample]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
@@ -2018,15 +2150,16 @@ if(b.matches('[data-sample]')){
   history.replaceState(null,'',url);
   localizeLinks();
 }
-if(b.matches('[data-application]')){application=b.dataset.application;const selector=document.getElementById('selector-application');if(selector){selector.value=application;updateSelector()}document.getElementById('application-copy').innerHTML=applicationContent();if(route==='applications'){const url=new URL(location.href);url.searchParams.set('application',application);history.replaceState(null,'',url);}const discuss=document.querySelector('[data-discuss]');if(discuss)discuss.href=applicationQuoteLink();if(['roof','wall','floor','foundation','specialized'].includes(application))dispatch('application',application)}if(b.matches('[data-configure-use]')){config.use=application;sync()}if(b.matches('[data-grade]')){config.grade=b.dataset.grade;sync()}if(b.matches('[data-add]')){const q=document.querySelector('[data-config=quantity]');if(q&&!q.reportValidity())return;sync();const variant=variantKey(config);const match=cart.find(c=>c.variantId===variant);if(!match && cart.length>=100)return notify(estimateText('full'));if(match && match.quantity+config.quantity>9999)return notify(estimateText('limit'));if(match){match.quantity=Math.min(9999,match.quantity+config.quantity);match.config.quantity=match.quantity;}else cart.push(cartItem({config:{...config}}));persistCart();showCart()}if(b.matches('[data-open-cart]'))showCart();if(b.matches('[data-close-cart]'))document.getElementById('cart-dialog').close();if(b.matches('[data-remove]')){cart=cart.filter(c=>c.id!==b.dataset.remove);persistCart()}if(b.matches('[data-quote-remove]'))removeSavedQuote(Number(b.dataset.quoteRemove));if(b.matches('[data-quote-clear]'))clearSavedQuotes();if(b.matches('button[data-inspect],[data-macro]'))setInspect(!inspect,b);if(b.id==='motion-control'){paused=!paused;dispatch('pause',paused);updateMotionControl();if(window.stayromaxLenis){paused?window.stayromaxLenis.stop():window.stayromaxLenis.start();}}if(b.matches('a[href^="#/"]')){document.getElementById('cart-dialog').close();setInspect(false);if(location.hash===b.getAttribute('href'))scrollTo({top:0,behavior:'smooth'});} });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setInspect(false);if(document.querySelector('.mobile-panel.open'))document.querySelector('[data-menu]')?.focus({preventScroll:true});document.querySelector('.mobile-panel')?.classList.remove('open');document.querySelector('[data-menu]')?.setAttribute('aria-expanded','false')}});
+if(b.matches('[data-application]')){application=b.dataset.application;const selector=document.getElementById('selector-application');if(selector){selector.value=application;updateSelector()}document.getElementById('application-copy').innerHTML=applicationContent();if(route==='applications'){const url=new URL(location.href);url.searchParams.set('application',application);history.replaceState(null,'',url);}const discuss=document.querySelector('[data-discuss]');if(discuss)discuss.href=applicationQuoteLink();if(['roof','wall','floor','foundation','specialized'].includes(application))dispatch('application',application)}if(b.matches('[data-configure-use]')){config.use=application;sync()}if(b.matches('[data-grade]')){config.grade=b.dataset.grade;sync()}if(b.matches('[data-add]')){const q=document.querySelector('[data-config=quantity]');if(q&&!q.reportValidity())return;sync();const variant=variantKey(config);const match=cart.find(c=>c.variantId===variant);if(!match && cart.length>=100)return notify(estimateText('full'));if(match && match.quantity+config.quantity>9999)return notify(estimateText('limit'));if(match){match.quantity=Math.min(9999,match.quantity+config.quantity);match.config.quantity=match.quantity;}else cart.push(cartItem({config:{...config}}));persistCart();showCart()}if(b.matches('[data-open-cart]'))showCart();if(b.matches('[data-close-cart]'))document.getElementById('cart-dialog').close();if(b.matches('[data-remove]')){cart=cart.filter(c=>c.id!==b.dataset.remove);persistCart()}if(b.matches('[data-quote-remove]'))removeSavedQuote(Number(b.dataset.quoteRemove));if(b.matches('[data-quote-clear]'))clearSavedQuotes();if(b.matches('button[data-inspect],[data-macro]'))setInspect(!inspect,b);if(b.id==='motion-control'){paused=!paused;dispatch('pause',paused);updateMotionControl();if(window.stayromaxLenis){paused?window.stayromaxLenis.stop():window.stayromaxLenis.start();}}if(b.matches('a[href^="#/"]')){document.getElementById('cart-dialog').close();setInspect(false);if(location.hash===b.getAttribute('href'))scrollTo({top:0,behavior:paused?'instant':'smooth'});} });
+
 document.addEventListener('change',e=>{if(e.target.closest('#request-form[data-kind=quote]')&&e.target.name)quoteDraft[e.target.name]=e.target.value;if(e.target.matches('[data-config]')){if(!e.target.reportValidity())return;config[e.target.dataset.config]=e.target.value;sync()}if(e.target.matches('[data-cart-quantity]')){const item=cart.find(c=>c.id===e.target.dataset.cartQuantity);if(!e.target.reportValidity()){if(item)e.target.value=item.quantity;return;}if(item){item.quantity=clean({quantity:e.target.value}).quantity;item.config.quantity=item.quantity;}persistCart(true)}if(e.target.id==='selector-application')document.getElementById('selector-load').value='';if(e.target.id==='selector-load'||e.target.id==='selector-application'){updateSelector()}if(e.target.id==='resource-type'||e.target.id==='resource-product'){renderResources()}});
 document.addEventListener('input',e=>{if(e.target.closest('#request-form[data-kind=quote]')&&e.target.name)quoteDraft[e.target.name]=e.target.value;if(e.target.id==='resource-search'){renderResources()}});
-document.addEventListener('submit',e=>{if(e.target.id!=='request-form')return;e.preventDefault();if(e.target.dataset.kind==='quote'){submitQuote(e.target,e.submitter?.value);return;}if(!e.target.reportValidity())return;const d=new FormData(e.target);const text=[t('STAYROMAX — Request draft (not sent)','ستايروماكس — مسودة طلب (لم تُرسل)'),`${t('Name','الاسم')}: ${d.get('name')}`,`${t('Email','البريد')}: ${d.get('email')}`,`${t('Company','الشركة')}: ${d.get('company')}`,`${t('Phone','الهاتف')}: ${d.get('phone')}`,`${t('Inquiry type','نوع الاستفسار')}: ${labelOf(inquiryTypes,d.get('topic'))}`,`${t('Application','التطبيق')}: ${labelOf(inquiryApplications,d.get('application'))}`,`${t('Product grade','فئة المنتج')}: ${labelOf(inquiryGrades,d.get('grade'))}`,'',...cart.map((c,i)=>`${i+1}. ${t('STAYROMAX XPS','ستايروماكس XPS')} — ${configLabel(c)} — ${c.quantity} ${t('boards','لوحًا')} — ${(c.quantity*.75).toFixed(2)} m²`),'',String(d.get('message')),'',nominalNote()].join('\n');const output=document.getElementById('request-output');output.value=text;output.classList.add('visible');document.getElementById('form-status').textContent=t('Draft ready. Review it before sending from your email app.','المسودة جاهزة. راجعها قبل الإرسال من تطبيق البريد.');document.getElementById('request-actions').innerHTML=`<a id="email-request" class="btn btn-primary">${t('Open email draft','افتح مسودة البريد')}${icon()}</a><button type="button" class="btn btn-light" id="download-request">${t('Download request (.txt)','تنزيل الطلب (.txt)')}${icon('download')}</button>`;document.getElementById('email-request').href='mailto:'+XPS_EMAIL+'?subject='+encodeURIComponent(labelOf(inquiryTypes,d.get('topic'))+' · STAYROMAX')+'&body='+encodeURIComponent(text);document.getElementById('download-request').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='STAYROMAX-request.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};});
+document.addEventListener('submit',e=>{if(e.target.id!=='request-form')return;e.preventDefault();if(e.target.dataset.kind==='quote'){submitQuote(e.target,e.submitter?.value);return;}if(!e.target.reportValidity())return;const d=new FormData(e.target);const text=[t('STAYROMAX — Request draft (not sent)','ستايروماكس — مسودة طلب (لم تُرسل)'),`${t('Name','الاسم')}: ${d.get('name')}`,`${t('Email','البريد')}: ${d.get('email')}`,`${t('Company','الشركة')}: ${d.get('company')}`,`${t('Phone','الهاتف')}: ${d.get('phone')}`,`${t('Inquiry type','نوع الاستفسار')}: ${labelOf(inquiryTypes,d.get('topic'))}`,`${t("Product family", "فئة المنتج")}: ${labelOf(libraryProducts,d.get('family'))}`,`${t('Application','التطبيق')}: ${labelOf(inquiryApplications,d.get('application'))}`,`${t('Product grade','فئة المنتج')}: ${labelOf(inquiryGrades,d.get('grade'))}`,'',...(d.get('family') === 'block-insert' ? [] : cart).map((c,i)=>`${i+1}. ${t('STAYROMAX XPS','ستايروماكس XPS')} — ${configLabel(c)} — ${c.quantity} ${t('boards','لوحًا')} — ${(c.quantity*.75).toFixed(2)} m²`),'',String(d.get('message')),'',nominalNote()].join('\n');const output=document.getElementById('request-output');output.value=text;output.classList.add('visible');document.getElementById('form-status').textContent=t('Draft ready. Review it before sending from your email app.','المسودة جاهزة. راجعها قبل الإرسال من تطبيق البريد.');document.getElementById('request-actions').innerHTML=`<a id="email-request" class="btn btn-primary">${t('Open email draft','افتح مسودة البريد')}${icon()}</a><button type="button" class="btn btn-light" id="download-request">${t('Download request (.txt)','تنزيل الطلب (.txt)')}${icon('download')}</button>`;document.getElementById('email-request').href='mailto:'+XPS_EMAIL+'?subject='+encodeURIComponent(labelOf(inquiryTypes,d.get('topic'))+' · STAYROMAX')+'&body='+encodeURIComponent(text);document.getElementById('download-request').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='STAYROMAX-request.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};});
 window.addEventListener('hashchange',()=>{if(location.hash==='#compare-title' && route==='solutions')document.getElementById('compare-title').open=true;if(!location.hash.startsWith('#/'))return;setInspect(false);render();scrollTo({top:0,behavior:'instant'});document.getElementById('main')?.focus({preventScroll:true})});
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{paused=e.matches;dispatch('pause',paused);if(window.stayromaxLenis){paused?window.stayromaxLenis.stop():window.stayromaxLenis.start()}updateMotionControl()});
+readQuotes();
 quoteDraft.message = requestContext();
 styleOnce('quote-form-styles',quoteCss);
 render();
-window.StayromaxApp={getConfig:()=>({...config}),getLanguage:()=>lang,getQuotes:()=>{const quotes=read('stayromax_quotes',[]);return Array.isArray(quotes)?quotes:[]}};
+window.StayromaxApp={getConfig:()=>({...config}),getLanguage:()=>lang,getQuotes:readQuotes};
 })();
