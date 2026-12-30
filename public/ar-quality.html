@@ -250,30 +250,6 @@ body[data-webgl="failed"] .story-chapter:not(.hero) .mobile-board-slot {display:
   color: inherit;
 }
 
-.fill-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(28px, 7vw, 110px);
-  padding-block: 36px;
-}
-
-.fill-layout h1 {
-  font-size: clamp(36px, 5vw, 76px);
-  margin-bottom: 22px;
-}
-
-.fill-layout h2 {
-  font-size: clamp(24px, 2.4vw, 38px);
-  margin-bottom: 28px;
-}
-
-.fill-figure {
-  width: 100%;
-  max-height: 300px;
-  margin: 12px auto;
-  color: #477689;
-}
-
 .fill-fields:not([hidden]) {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -344,16 +320,6 @@ body[data-webgl="failed"] .story-chapter:not(.hero) .mobile-board-slot {display:
 }
 
 @media (width <= 760px) {
-  .fill-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding-top: 0;
-  }
-
-  .fill-figure {
-    max-height: 145px;
-  }
-
   .family-links {
     gap: 0 16px;
   }
@@ -417,26 +383,83 @@ body[data-webgl="failed"] .story-chapter:not(.hero) .mobile-board-slot {display:
   min-width: 0;
 }
 
-body[data-family] .route-page {
-  padding-top: clamp(88px, 8vw, 125px);
+.range-heading .family-links {
+  display: flex;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 32px;
+  gap: 0;
+  margin: 0;
 }
 
-body[data-family] .family-links {
-  margin-block: 12px 22px;
+.range-heading .family-links a {
+  border: 0;
+  border-radius: 26px;
+  justify-content: center;
+  padding: 10px clamp(8px, 1.4vw, 20px);
+  text-align: center;
+  font-size: 14px;
+  min-height: 44px;
+  line-height: 1.3;
 }
 
-body[data-family] .range-heading {
-  margin-top: 18px;
+.range-heading .family-links a[aria-current] {
+  color: white;
+  background: #11336a;
 }
 
-body[data-family] .range-heading .breadcrumbs {
-  display: none;
+.fill-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(30px, 5vw, 90px);
+}
+
+#fill-form h3 {
+  font-size: 21px;
+  margin-block: 26px 16px;
+}
+
+xps-sample[kind="geofoam"] .sample-fallback:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+
+xps-sample[kind="geofoam"] .sample-fallback svg {
+  width: 100%;
+}
+
+@media (width <= 850px) {
+  .fill-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .range-heading .family-links {
+    width: 100%;
+  }
+
+  .range-heading .family-links a {
+    flex: 1 1 auto;
+    font-size: clamp(12px, 3.35vw, 14px);
+    padding-inline: 6px;
+  }
 }
 
 .family-links :focus-visible,
 .fill-layout :focus-visible {
   outline: 3px solid #00709e;
   outline-offset: 4px;
+}
+
+xps-sample[kind="geofoam"]::before {
+  content: none;
+}
+
+xps-sample[kind="geofoam"] :is(canvas, .sample-fallback svg) {
+  filter: drop-shadow(0 10px 8px #16334a24);
 }
 </style></head>
 <body data-page="quality" data-route="quality" data-webgl="loading"><canvas id="product-canvas" aria-hidden="true"></canvas><a href="#main" class="skip" id="skip-link">انتقل إلى المحتوى</a><header class="site-header" id="site-header"><div class="header-inner"><a class="brand" href="ar"><img src="Logos/stayromax-vector- SVG.svg" alt="STAYROMAX" width="151" height="43"><span>اكس بي اس<br>عزل حراري</span></a><nav class="nav" aria-label="التنقل الرئيسي"><a href="ar-products" class="">المنتجات</a><a href="ar-solutions" class="">الحلول</a><a href="ar-applications" class="">التطبيقات</a><details class="nav-details"><summary>الشركة</summary><div class="nav-pop"><a href="ar-about" class="">عن المصنع</a><a href="assets/stayromax-xps-profile.pdf" target="_blank" rel="noopener">الملف التعريفي (PDF)</a><a href="ar-manufacturing" class="">التصنيع</a><a href="ar-quality" class="">الجودة والوثائق</a><a href="ar-projects" class="">المشاريع</a><a href="ar-careers" class="">الوظائف</a><a href="ar-contact" class="">تواصل معنا</a></div></details><a href="ar-resources" class="">الموارد الفنية</a><a href="ar-quote" class="nav-quote">طلب عرض سعر</a></nav><div class="header-tools"><details class="locale-picker"><summary class="language" aria-label="AR · اللغة · العربية">

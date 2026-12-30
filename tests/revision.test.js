@@ -63,3 +63,20 @@ test('built documents load each script once and reference existing local files',
     }
   }
 });
+
+test('each product has one localized three-way selector and the corresponding 3D viewer', () => {
+  for (const prefix of ['', 'ar-', 'hi-', 'ur-']) {
+    const routes = ['products', 'block-insert', 'geofoam'];
+    for (const [i, route] of routes.entries()) {
+      const doc = new JSDOM(read(prefix + route + '.html')).window.document;
+      const links = [...doc.querySelectorAll('.range-heading nav a')];
+      assert.deepEqual(links.map(link => link.href), routes.map(slug => '/' + prefix + slug));
+      assert.equal(doc.querySelectorAll('.range-heading [aria-current="page"]').length, 1);
+      assert.equal(links[i].getAttribute('aria-current'), 'page');
+      assert.equal(doc.querySelector('.range-switch'), null);
+      assert.equal(doc.querySelectorAll('xps-sample').length, 1);
+      assert.equal(doc.querySelector('xps-sample').getAttribute('kind'), ['board','insert','geofoam'][i]);
+      assert.ok(doc.querySelector('xps-sample canvas[tabindex="0"]'));
+    }
+  }
+});

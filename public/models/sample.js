@@ -5,7 +5,7 @@ const introduced = new Set();
 
 // Project nominal extents, choosing the outermost readable edge on each axis.
 function drawGuides(svg,model,camera,w,h) {
-  const half = [.625,.025,.3];
+  const half = model.userData.half || [.625,.025,.3];
   const occupied = [];
   const project = p => {
     const v = new THREE.Vector3(...p).applyMatrix4(model.matrixWorld).project(camera);
@@ -103,9 +103,11 @@ class XpsSample extends HTMLElement {
   async connectedCallback() {
     const canvas = this.querySelector('canvas');
     const insert = this.getAttribute('kind') === 'insert';
+    const geofoam = this.getAttribute('kind') === 'geofoam';
+    const board = !insert && !geofoam;
     // Leave the matching still in place until the printed face can render.
     let print;
-    if (!insert) {
+    if (board) {
       try {
         print = await new THREE.TextureLoader().loadAsync('assets/images/back-print.png');
       } catch {
@@ -126,7 +128,7 @@ class XpsSample extends HTMLElement {
     const camera = insert
       ? new THREE.OrthographicCamera(-1,1,1,-1,.1,20)
       : new THREE.PerspectiveCamera(15,1,.1,20);
-    camera.position.z = 4;
+    camera.position.z = geofoam ? 8 : 4;
     const model = new THREE.Group();
     scene.add(model);
     const key = new THREE.DirectionalLight(0xffffff, 1.45);
@@ -154,7 +156,8 @@ class XpsSample extends HTMLElement {
       } else {
         // Fit the nearest face even when the thickest sample is turned upright.
         camera.aspect = w/h;
-        const span = (guides.hasAttribute('hidden') ? 1 : 1.27)*Math.max(1.08,1.62/camera.aspect,
+        const scale = geofoam ? 2 : 1;
+        const span = (guides.hasAttribute('hidden') ? 1 : 1.27)*Math.max(1.08*scale,1.62*scale/camera.aspect,
           bounds.max.y*2.14/(1-bounds.max.z/camera.position.z));
         camera.fov = THREE.MathUtils.radToDeg(2*Math.atan(span/(2*camera.position.z)));
       }
@@ -164,7 +167,12 @@ class XpsSample extends HTMLElement {
     };
     const skins = [];
     let square;
-    if (insert) {
+    if (geofoam) {
+      const [length,width,height] = window.spfProducts.geofoam.blockMm;
+      const size = [length,height,width].map(mm => mm/1000);
+      model.userData.half = size.map(value => value/2);
+      add(new THREE.BoxGeometry(...size),foam,0,0,0);
+    } else if (insert) {
       const form = new THREE.BufferGeometry();
       // Split shared vertices for flat shading along the dovetails and end keys.
       const coords = triangles.flatMap(i => positions.slice(3*i,3*i+3));
@@ -191,16 +199,18 @@ class XpsSample extends HTMLElement {
       skins.forEach(skin => { skin.visible = !square.visible; });
       render();
     };
-    if (!insert) {
+    if (board) {
       updateBoard({detail:window.StayromaxApp.getConfig()});
       document.addEventListener('stayromax:config',updateBoard);
+    }
+    if (measure) {
       measure.onclick = () => {
         guides.toggleAttribute('hidden');
         measure.setAttribute('aria-pressed',String(!guides.hasAttribute('hidden')));
         render();
       };
     }
-    const reset = () => model.rotation.set(insert ? .58 : THREE.MathUtils.degToRad(50),insert ? -.53 : -.19,0,'XYZ');
+    const reset = () => model.rotation.set(geofoam ? .48 : insert ? .58 : THREE.MathUtils.degToRad(50),geofoam ? -.45 : insert ? -.53 : -.19,0,'XYZ');
     reset();
     this.querySelector('.sample-fallback').hidden = true;
     this.querySelector('.sample-tools').hidden = canvas.hidden = false;

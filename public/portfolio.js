@@ -90,17 +90,39 @@
       })
       .join("");
   }
-  function geoView() {
+  function geoView(tools) {
+    const dimensionLabel = local(
+      "Block dimensions",
+      "أبعاد القطعة",
+      "بلاک کے ابعاد",
+      "ब्लॉक के माप",
+    );
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.dataset.measure = "";
+    toggle.setAttribute("aria-pressed", "false");
+    toggle.textContent = dimensionLabel;
+    tools.prepend(toggle);
+    const instructions = local(
+      "Drag or use arrow keys to rotate. Home resets the view.",
+      "اسحب أو استخدم الأسهم للتدوير. اضغط Home لإعادة العرض.",
+      "گھمانے کے لیے کھینچیں یا تیر والے بٹن استعمال کریں۔ Home سے منظر بحال کریں۔",
+      "घुमाने के लिए खींचें या तीर कुंजियाँ दबाएँ। Home से दृश्य रीसेट करें।",
+    );
+    const label = geo() + " · " + standardBlock.join(" × ") + " mm";
     return `<article class="fill-layout">
-      <div><h1>${geo()}</h1><p>${geoIntro()}</p>
-      <svg viewBox="0 0 410 240" aria-hidden="true" class="fill-figure">
-        <g font-size="12" text-anchor="middle" fill="currentColor" direction="ltr"><text x="145" y="215" transform="rotate(14 145 215)">L</text><text x="78" y="35">W</text><text x="402" y="118">D</text></g>
-        <path fill="#93bbcb" d="M35 87l225 56v65L35 152z"/><path fill="#77aabc" d="M260 143l115-61v65l-115 61z"/>
-        <path fill="#c7e1e9" d="M35 87l115-61 225 56-115 61z"/>
-        <path fill="none" stroke="currentColor" d="M35 168l225 56m-225-61v10m225 46v10M30 74L145 13M26 70l8 8m107-69 8 8M389 82v65m-5-65h10m-10 65h10"/>
-      </svg>
-      <p class="note">${local("The diagram represents the fill space. Ask SPF to confirm grade availability. A project engineer must review loads, water exposure and protection requirements.", "يمثل الرسم حيز الردم. تحقّق من الفئات المتاحة مع المصنع. يراجع مهندس المشروع الأحمال والتعرّض للمياه ومتطلبات الحماية.", "خاکہ بھرائی کی جگہ دکھاتا ہے۔ گریڈ کی تصدیق کریں۔ بوجھ، پانی اور تحفظ کے لیے انجینئر سے رجوع کریں۔", "चित्र भराव की जगह दिखाता है। ग्रेड की पुष्टि करें। भार, पानी और सुरक्षा की जाँच इंजीनियर से कराएँ।")}</p></div>
-      <form id="fill-form"><h2>${fillTitle()}</h2><div class="fill-fields">${fields(false)}</div>
+      <div class="range-preview">
+      <xps-sample kind="geofoam">
+        <div class="sample-fallback"><svg viewBox="0 0 420 210" role="img" aria-label="${label}">
+          <path fill="#93bbcb" d="M27 78l299 53v53L27 131z"/><path fill="#77aabc" d="M326 131l67-43v53l-67 43z"/>
+          <path fill="#c7e1e9" d="M27 78l67-43 299 53-67 43z"/>
+        </svg></div>
+        <canvas tabindex="0" hidden aria-label="${label} · ${instructions}"></canvas>
+        <svg class="sample-guides" hidden aria-hidden="true" direction="ltr" data-unit="mm"></svg>
+        ${tools.outerHTML}
+      </xps-sample>
+      </div><div class="range-copy"><h2>${geo()}</h2><p>${geoIntro()}</p>
+      <form id="fill-form"><h3>${fillTitle()}</h3><div class="fill-fields">${fields(false)}</div>
       <div class="block-standard">${local("Standard block size", "مقاس القطعة القياسي", "بلاک کا معیاری سائز", "मानक ब्लॉक का आकार")} <strong><bdi dir="ltr">${standardBlock.join(" × ")} mm</bdi></strong></div>
       <label class="unit-toggle"><input type="checkbox" name="units"> ${local("Use a different confirmed size", "استخدم مقاسًا آخر مؤكّدًا", "دوسرا تصدیق شدہ سائز استعمال کریں", "अन्य पुष्ट आकार इस्तेमाल करें")}</label>
       <div class="fill-fields unit-fields" hidden>${fields(true)}</div>
@@ -112,7 +134,7 @@
       <pre id="fill-preview" dir="auto"></pre>
       <p class="note">${local("Check the draft and send it in your chosen app.", "راجع المسودة وأرسلها من التطبيق الذي تختاره.", "مسودہ چیک کر کے اپنی ایپ سے بھیجیں۔", "मसौदा जाँचें और अपने ऐप से भेजें।")}</p>
       <div class="actions"><a class="text-link" id="fill-request" href="mailto:info@spf-xps.com?subject=XPS%20Geofoam">${window.xpsText("Email", "البريد الإلكتروني")} ↗</a>
-      <a class="text-link" id="fill-chat" href="https://wa.me/966508886726" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div></details></form></article>`;
+      <a class="text-link" id="fill-chat" href="https://wa.me/966508886726" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div></details></form><p class="note">${local("Ask SPF to confirm grade availability. Have a project engineer review loads, water exposure and protection requirements.", "تحقّق من الفئات المتاحة مع المصنع. يراجع مهندس المشروع الأحمال والتعرّض للمياه ومتطلبات الحماية.", "گریڈ کی تصدیق کریں۔ بوجھ، پانی اور تحفظ کے لیے انجینئر سے رجوع کریں۔", "ग्रेड की पुष्टि करें। भार, पानी और सुरक्षा की जाँच इंजीनियर से कराएँ।")}</p></div></article>`;
   }
   function prepareFill(form) {
     const summary = [
@@ -245,20 +267,26 @@
       });
     script.textContent = JSON.stringify(schema);
   }
-  function familyNav() {
+  function familyNav(active) {
     return (
       '<nav class="family-links" aria-label="' +
       window.xpsText("Products", "المنتجات") +
       '">' +
       [
-        ["products", local("Boards", "الألواح", "بورڈ", "बोर्ड")],
-        ["block-insert", local("Block inserts", "الحشوات", "انسرٹس", "इंसर्ट")],
+        [
+          "products",
+          local("Insulation board", "لوح العزل", "موصلی بورڈ", "इन्सुलेशन बोर्ड"),
+        ],
+        [
+          "block-insert",
+          local("Block insert", "حشوة البلوك", "بلاک انسرٹ", "ब्लॉक इंसर्ट"),
+        ],
         ["geofoam", local("Geofoam", "جيوفوم", "جیوفوم", "जियोफोम")],
       ]
         .map(
           ([slug, label]) =>
             "<a " +
-            (slug === family ? 'aria-current="page" ' : "") +
+            (slug === active ? 'aria-current="page" ' : "") +
             'href="' +
             path(slug) +
             '">' +
@@ -482,21 +510,28 @@
     }
     if (route !== "products") return;
     const wrap = main.querySelector(".route-page > .wrap");
-    if (!family) {
-      const heading = wrap.querySelector(".range-heading");
-      heading.insertAdjacentHTML("afterend", familyNav());
-      const links = heading.nextElementSibling;
-      links.firstElementChild.remove();
-      links.firstElementChild.textContent = local(
-        "Insert details",
-        "تفاصيل الحشوة",
-        "انسرٹ کی تفصیل",
-        "इंसर्ट का विवरण",
-      );
-      return;
+    const heading = wrap.querySelector(".range-heading");
+    const active =
+      family ||
+      (wrap.querySelector('xps-sample[kind="insert"]')
+        ? "block-insert"
+        : "products");
+    if (
+      active === "block-insert" &&
+      !wrap.querySelector('xps-sample[kind="insert"]')
+    ) {
+      heading.querySelector('[data-sample="insert"]').click();
     }
+    heading.querySelector(".range-switch").outerHTML = familyNav(active);
+    if (!family) return;
     if (family === "geofoam") {
-      wrap.innerHTML = familyNav() + geoView();
+      const tools = wrap.querySelector(".sample-tools").cloneNode(true);
+      const measure = tools.querySelector("[data-measure]");
+      if (measure) measure.remove();
+      const viewer = document.createElement("template");
+      viewer.innerHTML = geoView(tools);
+      while (heading.nextElementSibling) heading.nextElementSibling.remove();
+      wrap.append(viewer.content);
       const form = document.getElementById("fill-form");
       const toggle = () => {
         const enabled = form.elements.units.checked;
@@ -529,12 +564,7 @@
         estimate(form);
       };
     } else {
-      if (!main.querySelector("xps-sample[kind=insert]"))
-        main.querySelector("[data-sample=insert]").click();
-      main.querySelector(".range-switch").remove();
       main.querySelector("#product-grades-title").parentElement.remove();
-      main.querySelector("h1").textContent = insert();
-      wrap.insertAdjacentHTML("afterbegin", familyNav());
     }
     metadata();
     const url = new URL(location.href);

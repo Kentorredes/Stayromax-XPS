@@ -233,30 +233,6 @@ html:lang(ur) .sample-guides text { font-size:10px; }
   color: inherit;
 }
 
-.fill-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(28px, 7vw, 110px);
-  padding-block: 36px;
-}
-
-.fill-layout h1 {
-  font-size: clamp(36px, 5vw, 76px);
-  margin-bottom: 22px;
-}
-
-.fill-layout h2 {
-  font-size: clamp(24px, 2.4vw, 38px);
-  margin-bottom: 28px;
-}
-
-.fill-figure {
-  width: 100%;
-  max-height: 300px;
-  margin: 12px auto;
-  color: #477689;
-}
-
 .fill-fields:not([hidden]) {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -327,16 +303,6 @@ html:lang(ur) .sample-guides text { font-size:10px; }
 }
 
 @media (width <= 760px) {
-  .fill-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding-top: 0;
-  }
-
-  .fill-figure {
-    max-height: 145px;
-  }
-
   .family-links {
     gap: 0 16px;
   }
@@ -400,20 +366,69 @@ html:lang(ur) .sample-guides text { font-size:10px; }
   min-width: 0;
 }
 
-body[data-family] .route-page {
-  padding-top: clamp(88px, 8vw, 125px);
+.range-heading .family-links {
+  display: flex;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 32px;
+  gap: 0;
+  margin: 0;
 }
 
-body[data-family] .family-links {
-  margin-block: 12px 22px;
+.range-heading .family-links a {
+  border: 0;
+  border-radius: 26px;
+  justify-content: center;
+  padding: 10px clamp(8px, 1.4vw, 20px);
+  text-align: center;
+  font-size: 14px;
+  min-height: 44px;
+  line-height: 1.3;
 }
 
-body[data-family] .range-heading {
-  margin-top: 18px;
+.range-heading .family-links a[aria-current] {
+  color: white;
+  background: #11336a;
 }
 
-body[data-family] .range-heading .breadcrumbs {
-  display: none;
+.fill-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(30px, 5vw, 90px);
+}
+
+#fill-form h3 {
+  font-size: 21px;
+  margin-block: 26px 16px;
+}
+
+xps-sample[kind="geofoam"] .sample-fallback:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+
+xps-sample[kind="geofoam"] .sample-fallback svg {
+  width: 100%;
+}
+
+@media (width <= 850px) {
+  .fill-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .range-heading .family-links {
+    width: 100%;
+  }
+
+  .range-heading .family-links a {
+    flex: 1 1 auto;
+    font-size: clamp(12px, 3.35vw, 14px);
+    padding-inline: 6px;
+  }
 }
 
 .family-links :focus-visible,
@@ -421,16 +436,21 @@ body[data-family] .range-heading .breadcrumbs {
   outline: 3px solid #00709e;
   outline-offset: 4px;
 }
+
+xps-sample[kind="geofoam"]::before {
+  content: none;
+}
+
+xps-sample[kind="geofoam"] :is(canvas, .sample-fallback svg) {
+  filter: drop-shadow(0 10px 8px #16334a24);
+}
 </style></head>
 <body data-page="products" data-route="products" data-webgl="loading"><canvas id="product-canvas" aria-hidden="true"></canvas><a href="#main" class="skip" id="skip-link">انتقل إلى المحتوى</a><header class="site-header" id="site-header"><div class="header-inner"><a class="brand" href="ar"><img src="Logos/stayromax-vector- SVG.svg" alt="STAYROMAX" width="151" height="43"><span>اكس بي اس<br>عزل حراري</span></a><nav class="nav" aria-label="التنقل الرئيسي"><a href="ar-products" class="">المنتجات</a><a href="ar-solutions" class="">الحلول</a><a href="ar-applications" class="">التطبيقات</a><details class="nav-details"><summary>الشركة</summary><div class="nav-pop"><a href="ar-about" class="">عن المصنع</a><a href="assets/stayromax-xps-profile.pdf" target="_blank" rel="noopener">الملف التعريفي (PDF)</a><a href="ar-manufacturing" class="">التصنيع</a><a href="ar-quality" class="">الجودة والوثائق</a><a href="ar-projects" class="">المشاريع</a><a href="ar-careers" class="">الوظائف</a><a href="ar-contact" class="">تواصل معنا</a></div></details><a href="ar-resources" class="">الموارد الفنية</a><a href="ar-quote" class="nav-quote">طلب عرض سعر</a></nav><div class="header-tools"><details class="locale-picker"><summary class="language" aria-label="AR · اللغة · العربية">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.5" fill="none"><circle cx="12" cy="12" r="10"></circle><ellipse cx="12" cy="12" rx="4.5" ry="10"></ellipse><path d="M2 12h20"></path></svg>
     <bdi>AR</bdi><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></summary>
     <div class="locale-options"><button type="button" data-language="en" aria-pressed="false"><bdi lang="en">English</bdi></button><button type="button" data-language="ar" aria-pressed="true"><bdi lang="ar">العربية</bdi><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button><button type="button" data-language="ur" aria-pressed="false"><bdi lang="ur">اردو</bdi></button><button type="button" data-language="hi" aria-pressed="false"><bdi lang="hi">हिन्दी</bdi></button></div></details><button class="basket-button" data-open-cart="" aria-label="افتح سلة طلب السعر · 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2 12h12l2-9H6M9 20h.01M18 20h.01"></path></svg><span class="count" data-count="">0</span></button><button class="menu-button" data-menu="" aria-controls="mobile-navigation" aria-label="افتح قائمة التنقل" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div></div><nav class="mobile-panel" id="mobile-navigation" aria-label="قائمة الجوال"><a href="ar-products" class="">المنتجات</a><a href="ar-applications" class="">التطبيقات</a><a href="ar-solutions" class="">الحلول</a><a href="ar-manufacturing" class="">التصنيع</a><a href="ar-quality" class="">الجودة والوثائق</a><a href="ar-resources" class="">الموارد الفنية</a><a href="ar-projects" class="">المشاريع</a><a href="ar-about" class="">عن المصنع</a><a href="assets/stayromax-xps-profile.pdf" target="_blank" rel="noopener">الملف التعريفي (PDF)</a><a href="ar-careers" class="">الوظائف</a><a href="ar-contact" class="">تواصل معنا</a><a href="ar-quote" class="">طلب عرض سعر</a></nav></header><main class="page-content" id="main" tabindex="-1"><section class="route-page"><div class="wrap"><div class="range-heading"><div class="route-top"><div class="breadcrumbs"><a href="ar" class="">الرئيسية</a><span>/</span><span>المنتجات</span></div><h1>منتجات اكس بي اس</h1></div>
-    <div class="range-switch" role="group" aria-label="المنتجات">
-      <button data-sample="board" aria-pressed="true">لوح العزل</button>
-      <button data-sample="insert" aria-pressed="false">حشوة البلوك</button>
-    </div>
-  </div><nav class="family-links" aria-label="المنتجات"><a href="/ar-block-insert">تفاصيل الحشوة</a><a href="/ar-geofoam">جيوفوم</a></nav>
+    <nav class="family-links" aria-label="المنتجات"><a aria-current="page" href="/ar-products">لوح العزل</a><a href="/ar-block-insert">حشوة البلوك</a><a href="/ar-geofoam">جيوفوم</a></nav>
+  </div>
   <section id="product-result"><div class="range-stage">
     <div class="range-preview">
     <xps-sample kind="board">

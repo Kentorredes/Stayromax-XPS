@@ -230,30 +230,6 @@ body[data-webgl=failed] #spf-factory .factory-photo { display:none; }
   color: inherit;
 }
 
-.fill-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(28px, 7vw, 110px);
-  padding-block: 36px;
-}
-
-.fill-layout h1 {
-  font-size: clamp(36px, 5vw, 76px);
-  margin-bottom: 22px;
-}
-
-.fill-layout h2 {
-  font-size: clamp(24px, 2.4vw, 38px);
-  margin-bottom: 28px;
-}
-
-.fill-figure {
-  width: 100%;
-  max-height: 300px;
-  margin: 12px auto;
-  color: #477689;
-}
-
 .fill-fields:not([hidden]) {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -324,16 +300,6 @@ body[data-webgl=failed] #spf-factory .factory-photo { display:none; }
 }
 
 @media (width <= 760px) {
-  .fill-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding-top: 0;
-  }
-
-  .fill-figure {
-    max-height: 145px;
-  }
-
   .family-links {
     gap: 0 16px;
   }
@@ -397,26 +363,83 @@ body[data-webgl=failed] #spf-factory .factory-photo { display:none; }
   min-width: 0;
 }
 
-body[data-family] .route-page {
-  padding-top: clamp(88px, 8vw, 125px);
+.range-heading .family-links {
+  display: flex;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 32px;
+  gap: 0;
+  margin: 0;
 }
 
-body[data-family] .family-links {
-  margin-block: 12px 22px;
+.range-heading .family-links a {
+  border: 0;
+  border-radius: 26px;
+  justify-content: center;
+  padding: 10px clamp(8px, 1.4vw, 20px);
+  text-align: center;
+  font-size: 14px;
+  min-height: 44px;
+  line-height: 1.3;
 }
 
-body[data-family] .range-heading {
-  margin-top: 18px;
+.range-heading .family-links a[aria-current] {
+  color: white;
+  background: #11336a;
 }
 
-body[data-family] .range-heading .breadcrumbs {
-  display: none;
+.fill-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(30px, 5vw, 90px);
+}
+
+#fill-form h3 {
+  font-size: 21px;
+  margin-block: 26px 16px;
+}
+
+xps-sample[kind="geofoam"] .sample-fallback:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+
+xps-sample[kind="geofoam"] .sample-fallback svg {
+  width: 100%;
+}
+
+@media (width <= 850px) {
+  .fill-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .range-heading .family-links {
+    width: 100%;
+  }
+
+  .range-heading .family-links a {
+    flex: 1 1 auto;
+    font-size: clamp(12px, 3.35vw, 14px);
+    padding-inline: 6px;
+  }
 }
 
 .family-links :focus-visible,
 .fill-layout :focus-visible {
   outline: 3px solid #00709e;
   outline-offset: 4px;
+}
+
+xps-sample[kind="geofoam"]::before {
+  content: none;
+}
+
+xps-sample[kind="geofoam"] :is(canvas, .sample-fallback svg) {
+  filter: drop-shadow(0 10px 8px #16334a24);
 }
 </style></head>
 <body data-page="home" data-route="home" data-webgl="loading"><canvas id="product-canvas" aria-hidden="true"></canvas><a href="#main" class="skip" id="skip-link">Skip to content</a><header class="site-header" id="site-header"><div class="header-inner"><a class="brand" href="index.html"><img src="Logos/stayromax-vector- SVG.svg" alt="STAYROMAX" width="151" height="43"><span>XPS<br>INSULATION</span></a><nav class="nav" aria-label="Main navigation"><a href="products.html" class="">Products</a><a href="solutions.html" class="">Solutions</a><a href="applications.html" class="">Applications</a><details class="nav-details"><summary>Company</summary><div class="nav-pop"><a href="about.html" class="">About SPF</a><a href="assets/stayromax-xps-profile.pdf" target="_blank" rel="noopener">Company Profile (PDF)</a><a href="manufacturing.html" class="">Manufacturing</a><a href="quality.html" class="">Quality &amp; documentation</a><a href="projects.html" class="">Projects</a><a href="careers.html" class="">Careers</a><a href="contact.html" class="">Contact</a></div></details><a href="resources.html" class="">Technical resources</a><a href="quote.html" class="nav-quote">Request a quote</a></nav><div class="header-tools"><details class="locale-picker"><summary class="language" aria-label="EN · Language · English">
@@ -520,7 +543,7 @@ body[data-family] .range-heading .breadcrumbs {
     <div class="interactive"><a class="resource-row is-previewed" href="contact.html#/contact?document=tds&amp;lang=en"><div><h3>XPS technical datasheet</h3><p>Check the grade, declared properties and revision date.</p></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="resource-row" href="contact.html#/contact?document=reports&amp;lang=en"><div><h3>XPS test reports</h3><p>Review the sample, test method and conditions.</p></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a class="resource-row" href="contact.html#/contact?document=product&amp;lang=en"><div><h3>Product approvals</h3><p>Confirm which approvals cover your XPS grade and use.</p></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><div class="plant-links"><a href="quality.html" class="text-link">Standards &amp; scope</a><a href="resources.html" class="text-link">Document library</a><a href="projects.html" class="text-link">Project references</a></div><a class="text-link epd-link" href="quality.html#board-epds">Board EPDs by grade<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div>
   </div>
 </section>
-<section class="story-chapter final-chapter" data-scene="final"><div class="wrap"><div class="copy"><h2>The right grade.<br>For the right application.</h2><p>From the first specification to the final layer, start with a conversation about your project.</p><div class="actions"><a href="quote.html" class="btn btn-primary">Build your quotation<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a href="resources.html" class="btn btn-light">Technical resources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div><nav class="family-links" aria-label="Products"><a href="/products">Boards</a><a href="/block-insert">Block inserts</a><a href="/geofoam">Geofoam</a></nav></div></div></section></main><footer class="site-footer" id="site-footer"><div class="wrap">
+<section class="story-chapter final-chapter" data-scene="final"><div class="wrap"><div class="copy"><h2>The right grade.<br>For the right application.</h2><p>From the first specification to the final layer, start with a conversation about your project.</p><div class="actions"><a href="quote.html" class="btn btn-primary">Build your quotation<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a><a href="resources.html" class="btn btn-light">Technical resources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a></div><nav class="family-links" aria-label="Products"><a href="/products">Insulation board</a><a href="/block-insert">Block insert</a><a href="/geofoam">Geofoam</a></nav></div></div></section></main><footer class="site-footer" id="site-footer"><div class="wrap">
     <div class="spf-columns">
       <div class="spf-brand">
         <a href="index.html"><img src="Logos/stayromax-vector- SVG.svg" alt="STAYROMAX" width="151" height="43"></a>
