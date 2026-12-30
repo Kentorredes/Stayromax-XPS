@@ -84,7 +84,12 @@ test('search and social previews work without JavaScript in all languages', () =
 test('public build contains only XPS profile and project PDFs and no internal handoff files', () => {
   const files = readdirSync(root, {recursive:true}).map(file => file.split('\\').join('/'));
   assert.deepEqual(files.filter(file => /\.pdf$/i.test(file)).sort(), [
-    'Projects/Completed Projects List.pdf', 'assets/stayromax-xps-profile.pdf'
+    'Projects/Completed Projects List.pdf',
+    'assets/docs/xps-block-insert-technical-data.pdf',
+    'assets/docs/xps-company-profile.pdf',
+    'assets/docs/xps-msds.pdf',
+    'assets/docs/xps-technical-data.pdf',
+    'assets/stayromax-xps-profile.pdf'
   ]);
   assert.deepEqual(files.filter(file => /\.md$|scroll-preview/i.test(file)), []);
 });
