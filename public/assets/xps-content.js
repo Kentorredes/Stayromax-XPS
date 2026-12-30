@@ -3,9 +3,7 @@
 (function () {
   'use strict';
 
-  const ORIGIN = 'https://stayromax-xps.pages.dev';
   const LANGS = { en: 0, ar: 1, hi: 2, ur: 3 };
-  const RTL = ['ar', 'ur'];
   let lang = document.documentElement.lang || 'en';
   if (!(lang in LANGS)) lang = 'en';
   let LI = LANGS[lang];
@@ -20,7 +18,6 @@
     return code === 'en' ? slug + '.html' : code + '-' + slug + '.html';
   };
   const contactRequest = key => pageHref('contact') + '#/contact?document=' + key + '&lang=' + lang;
-  const isRtl = RTL.includes(lang);
 
   /* ---------- Shared preview dialog ---------- */
   function ensureDialog() {
@@ -45,9 +42,8 @@
   }
   function openPreview(title, type, src, downloadName) {
     const dialog = ensureDialog();
-    const doc = dialog;
-    doc.querySelector('#xps-preview-title').textContent = title;
-    const body = doc.querySelector('#xps-preview-body');
+    dialog.querySelector('#xps-preview-title').textContent = title;
+    const body = dialog.querySelector('#xps-preview-body');
     body.innerHTML = '';
     if (type === 'image') {
       const img = document.createElement('img');
@@ -61,14 +57,14 @@
       frame.loading = 'lazy';
       body.appendChild(frame);
     }
-    const dl = doc.querySelector('#xps-preview-download');
+    const dl = dialog.querySelector('#xps-preview-download');
     dl.href = src;
     if (downloadName) { dl.setAttribute('download', downloadName); } else { dl.removeAttribute('download'); }
-    doc.querySelector('#xps-preview-open').href = src;
-    if (typeof doc.showModal === 'function') {
-      if (!doc.open) { doc.showModal(); }
+    dialog.querySelector('#xps-preview-open').href = src;
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) { dialog.showModal(); }
     } else {
-      doc.setAttribute('open', '');
+      dialog.setAttribute('open', '');
     }
   }
   function closePreview() {
@@ -376,6 +372,8 @@
     ['geofoam', 'Geofoam', 'Geofoam', 'Geofoam', 'Geofoam'],
     ['company', tr('Company / management systems', 'الشركة / أنظمة الإدارة', 'कंपनी / प्रबंधन प्रणालियाँ', 'کمپنی / مینجمنٹ سسٹم')],
   ];
+  const labelFor = (list, id) => (list.find(row => row[0] === id) || list[0])[1];
+  const productNames = (ids, separator) => ids.map(id => labelFor(products, id)).join(separator);
 
   function resourcesMarkup() {
     const title = tr('Technical Download Centre', 'مركز التنزيلات الفني', 'तकनीकी डाउनलोड केंद्र', 'تکنیکی ڈاؤن لوڈ مرکز');
@@ -425,8 +423,8 @@
       const title = loc(d.title);
       const desc = loc(d.desc);
       const note = loc(d.note);
-      const catLabel = (categories.find(c => c[0] === d.category) || categories[0])[1];
-      const productLabels = d.products.map(id => (products.find(p => p[0] === id) || products[0])[1]).join(' ');
+      const catLabel = labelFor(categories, d.category);
+      const productLabels = productNames(d.products, ' ');
       const haystack = [title, desc, note, d.docLang, d.revision, d.source, d.id, catLabel, productLabels, d.category, d.products.join(' ')].join(' ');
       const catOk = resState.category === 'all' || resState.category === d.category;
       const prodOk = resState.product === 'all' || d.products.includes(resState.product) || d.products.includes('all');
@@ -447,7 +445,7 @@
       cards.push('<article class="xps-card">' +
         '<div class="xps-badges"><span class="xps-badge">' + esc(catLabel) + '</span><span class="xps-badge ' + (d.verified === 'official' ? 'xps-badge--ok' : 'xps-badge--warn') + '">' + esc(verifiedLabel) + '</span></div>' +
         '<h3>' + esc(title) + '</h3><p>' + esc(desc) + '</p>' +
-        '<dl class="xps-meta"><dt>' + esc(tr('Product', 'المنتج', 'उत्पाद', 'پروڈکٹ')) + '</dt><dd>' + esc(d.products.map(id => (products.find(p => p[0] === id) || products[0])[1]).join(' · ')) + '</dd>' +
+        '<dl class="xps-meta"><dt>' + esc(tr('Product', 'المنتج', 'उत्पाद', 'پروڈکٹ')) + '</dt><dd>' + esc(productNames(d.products, ' · ')) + '</dd>' +
         '<dt>' + esc(tr('File', 'الملف', 'फ़ाइल', 'فائل')) + '</dt><dd><bdi dir="ltr">' + esc((isImage ? 'WebP' : 'PDF') + ' · ' + d.size + (d.pages ? ' · ' + d.pages : '')) + '</bdi></dd>' +
         '<dt>' + esc(tr('Language', 'اللغة', 'भाषा', 'زبان')) + '</dt><dd>' + esc(d.docLang) + '</dd>' +
         '<dt>' + esc(tr('Revision', 'الإصدار', 'संस्करण', 'نظرثانی')) + '</dt><dd>' + esc(d.revision) + '</dd>' +
@@ -459,13 +457,13 @@
       const [key, title, desc, prodIds, catKey] = row;
       const catOk = resState.category === 'all' || resState.category === catKey;
       const prodOk = resState.product === 'all' || prodIds.includes(resState.product);
-      const productLabels = prodIds.map(id => (products.find(p => p[0] === id) || products[0])[1]).join(' ');
+      const productLabels = productNames(prodIds, ' ');
       const haystack = [title, desc, key, 'request', productLabels, catKey, 'ISO 9001', 'TDS', 'XPS'].join(' ');
       if (!catOk || !prodOk || !matchesTerms(haystack, terms)) { continue; }
       cards.push('<article class="xps-card">' +
         '<div class="xps-badges"><span class="xps-badge">' + esc(tr('Restricted request', 'طلب مقيد', 'प्रतिबंधित अनुरोध', 'محدود درخواست')) + '</span></div>' +
         '<h3>' + esc(title) + '</h3><p>' + esc(desc) + '</p>' +
-        '<dl class="xps-meta"><dt>' + esc(tr('Product', 'المنتج', 'उत्पाद', 'پروڈکٹ')) + '</dt><dd>' + esc(prodIds.map(id => (products.find(p => p[0] === id) || products[0])[1]).join(' · ')) + '</dd>' +
+        '<dl class="xps-meta"><dt>' + esc(tr('Product', 'المنتج', 'उत्पाद', 'پروڈکٹ')) + '</dt><dd>' + esc(productNames(prodIds, ' · ')) + '</dd>' +
         '<dt>' + esc(tr('Availability', 'التوفر', 'उपलब्धता', 'دستیابی')) + '</dt><dd>' + esc(tr('Prepared as a contact draft; not a public download', 'يُجهّز كمسودة تواصل؛ ليس تنزيلًا عامًا', 'संपर्क मसौदे के रूप में तैयार; सार्वजनिक डाउनलोड नहीं', 'رابطہ مسودے کے طور پر تیار؛ عوامی ڈاؤن لوڈ نہیں')) + '</dd></dl>' +
         '<div class="xps-actions"><a class="xps-btn xps-btn--primary" href="' + esc(contactRequest(key)) + '">' + esc(tr('Prepare request', 'جهّز الطلب', 'अनुरोध तैयार करें', 'درخواست تیار کریں')) + '</a></div></article>');
     }

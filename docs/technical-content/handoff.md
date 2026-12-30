@@ -62,6 +62,13 @@ Shared changes still needed (not made here because of ownership limits):
 
 No modification to `site.js`, `languages.js`, `site.css`, `index.html`, product/applications/quote/contact pages, models or sitemap.
 
+## Maintainability notes
+
+- `scripts/build-portal-pages.js` generates the 28 Knowledge Centre page shells. Run `npm run build:portal` after changing a page title, description or shell markup. Do not edit the generated HTML by hand.
+- `public/assets/xps-portal-data.js` is one data object with four keys: `faq`, `installation`, `news`, `articles`. Article keys are the URL slugs, so the data does not repeat `slug` fields.
+- Portal breadcrumbs take `[href, label]` pairs. The previous argument order was reversed, which put label text in the `href` attribute. This is fixed and covered by the link check.
+- Internal source links in article data use `@product`; the renderer resolves it to the correct localized product page. The download centre link is added once by the renderer.
+
 ## Tests run
 
 - `npm run validate` — pass (100 HTML files, 0 errors).

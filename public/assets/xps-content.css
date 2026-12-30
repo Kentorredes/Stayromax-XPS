@@ -490,6 +490,18 @@ body[data-portal] {
   max-width: 820px;
 }
 
+.portal-lead,
+.portal-article p.portal-lead {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.portal-actions {
+  margin-top: 24px;
+}
+
 .portal-article h1 {
   font-size: clamp(32px, 4vw, 54px);
   color: #16306b;

@@ -3,9 +3,7 @@
 (function () {
   'use strict';
 
-  const ORIGIN = 'https://stayromax-xps.pages.dev';
   const LANGS = { en: 0, ar: 1, hi: 2, ur: 3 };
-  const RTL = ['ar', 'ur'];
   let lang = document.documentElement.lang || 'en';
   if (!(lang in LANGS)) { lang = 'en'; }
   const LI = LANGS[lang];
@@ -40,6 +38,7 @@
 
   function header() {
     const current = document.body.dataset.portal;
+    const knowledgeChild = ['faq', 'articles', 'energy-conservation', 'installation-guides', 'news'].includes(current);
     const links = [
       [homeHref(), T('Home', 'الرئيسية', 'होम', 'ہوم'), 'home'],
       [pageHref('products'), T('Products', 'المنتجات', 'उत्पाद', 'پروڈکٹس'), 'products'],
@@ -53,7 +52,7 @@
     return '<header class="site-header portal-header" id="site-header"><div class="header-inner">' +
       '<a class="brand" href="' + esc(homeHref()) + '" aria-label="STAYROMAX home"><img src="' + root + 'Logos/stayromax-vector- SVG.svg" alt="STAYROMAX" width="151" height="43"><span>XPS<br>INSULATION</span></a>' +
       '<nav class="nav" id="portal-nav" aria-label="' + esc(T('Main navigation', 'التنقل الرئيسي', 'मुख्य नेविगेशन', 'مین نیویگیشن')) + '">' +
-      links.map(l => '<a href="' + esc(l[0]) + '"' + (current === l[2] || (current === 'articles' && l[2] === 'knowledge') || (current === 'faq' && l[2] === 'knowledge') || (current === 'energy' && l[2] === 'knowledge') || (current === 'installation' && l[2] === 'knowledge') || (current === 'news' && l[2] === 'knowledge') ? ' aria-current="page"' : '') + '>' + esc(l[1]) + '</a>').join('') +
+      links.map(l => '<a href="' + esc(l[0]) + '"' + (current === l[2] || (knowledgeChild && l[2] === 'knowledge') ? ' aria-current="page"' : '') + '>' + esc(l[1]) + '</a>').join('') +
       '<a class="nav-quote" href="' + esc(quoteHref()) + '">' + esc(T('Request a quote', 'طلب عرض سعر', 'कोटेशन माँगें', 'قیمت کی درخواست')) + '</a>' +
       '</nav><div class="header-tools">' + langSwitch() +
       '<button type="button" class="portal-menu-button" data-portal-menu aria-controls="portal-nav" aria-expanded="false" aria-label="' + esc(T('Open navigation menu', 'افتح قائمة التنقل', 'नेविगेशन मेनू खोलें', 'نیویگیشن مینو کھولیں')) + '">☰</button>' +
@@ -90,9 +89,12 @@
   }
 
   function crumbs(items) {
+    // Each item is [href, label]; the last item is the current page.
     return '<nav class="portal-crumbs" aria-label="' + esc(T('Breadcrumb', 'مسار التنقل', 'ब्रेडक्रम्ब', 'بریڈ کرمب')) + '">' +
       '<a href="' + esc(homeHref()) + '">' + esc(T('Home', 'الرئيسية', 'होम', 'ہوم')) + '</a><span>/</span>' +
-      items.map((item, i) => (i < items.length - 1 ? '<a href="' + esc(item[1]) + '">' + esc(item[0]) + '</a><span>/</span>' : '<span>' + esc(item[0]) + '</span>')).join('') + '</nav>';
+      items.map((item, i) => (i < items.length - 1 && item[0]
+        ? '<a href="' + esc(item[0]) + '">' + esc(item[1]) + '</a>'
+        : '<span>' + esc(item[1]) + '</span>') + '<span>/</span>').join('').replace(/<span>\/<\/span>$/, '') + '</nav>';
   }
 
   function cta() {
@@ -104,8 +106,9 @@
 
   function sources(list) {
     if (!list || !list.length) { return ''; }
+    const href = link => (link === '@product' ? pageHref('product') : link);
     return '<section class="portal-sources"><h2>' + esc(T('Sources and review', 'المصادر والمراجعة', 'स्रोत और समीक्षा', 'ماخذ اور جائزہ')) + '</h2><ul>' +
-      list.map(s => '<li>' + (s[1] ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(s[0]) + ' ↗</a>' : esc(s[0])) + '</li>').join('') +
+      list.map(s => '<li>' + (s[1] ? '<a href="' + esc(href(s[1])) + '" target="_blank" rel="noopener noreferrer">' + esc(s[0]) + ' ↗</a>' : esc(s[0])) + '</li>').join('') +
       '<li>' + esc(T('Review date: 30 December 2026. Technical approval by the SPF reviewer is pending. Confirm project-specific details with SPF or the project engineer.', 'تاريخ المراجعة: 30 ديسمبر 2026. موافقة المراجع الفني في SPF قيد الانتظار. أكّد التفاصيل الخاصة بالمشروع مع SPF أو مهندس المشروع.', 'समीक्षा तिथि: 30 दिसंबर 2026। SPF समीक्षक की तकनीकी मंजूरी लंबित है। परियोजना-विशिष्ट विवरण SPF या परियोजना इंजीनियर से पुष्टि करें।', 'جائزے کی تاریخ: 30 دسمبر 2026۔ SPF جائزہ کار کی تکنیکی منظوری زیرِ التوا ہے۔ منصوبہ مخصوص تفصیلات SPF یا منصوبہ انجینئر سے تصدیق کریں۔')) + '</li></ul></section>';
   }
 
@@ -119,7 +122,7 @@
       [portalHref('news'), T('Company news', 'أخبار الشركة', 'कंपनी समाचार', 'کمپنی خبریں'), T('Documented dates and milestones from the official SPF website and company profile.', 'تواريخ وإنجازات موثقة من الموقع الرسمي والملف التعريفي لـ SPF.', 'आधिकारिक SPF वेबसाइट और कंपनी प्रोफ़ाइल से प्रलेखित तिथियाँ और मील के पत्थर।', 'سرکاری SPF ویب سائٹ اور کمپنی پروفائل سے دستاویزی تاریخیں اور سنگ میل۔')],
       [portalHref('export'), T('Export and delivery', 'التصدير والتسليم', 'निर्यात और डिलीवरी', 'برآمد اور ترسیل'), T('The 105-country network, GCC road delivery, order steps, documents and export contact.', 'شبكة 105 دول، والتسليم البري في الخليج، وخطوات الطلب والوثائق والتواصل للتصدير.', '105 देशों का नेटवर्क, GCC सड़क डिलीवरी, ऑर्डर चरण, दस्तावेज़ और निर्यात संपर्क।', '105 ممالک کا نیٹ ورک، GCC سڑک ترسیل، آرڈر مراحل، دستاویزات اور برآمدی رابطہ۔')],
     ];
-    return '<div class="portal-hero">' + crumbs([[T('Knowledge Centre', 'مركز المعرفة', 'ज्ञान केंद्र', 'علمی مرکز')]]) +
+    return '<div class="portal-hero">' + crumbs([[null, T('Knowledge Centre', 'مركز المعرفة', 'ज्ञान केंद्र', 'علمی مرکز')]]) +
       '<span class="xps-eyebrow">' + esc(T('Knowledge Centre', 'مركز المعرفة', 'ज्ञान केंद्र', 'علمی مرکز')) + '</span>' +
       '<h1>' + esc(T('STAYROMAX XPS Knowledge Centre', 'مركز معرفة ستايروماكس XPS', 'STAYROMAX XPS ज्ञान केंद्र', 'STAYROMAX XPS علمی مرکز')) + '</h1>' +
       '<p>' + esc(T('Practical, source-grounded technical information for designers, consultants, contractors and owners. Every page lists its sources and review date.', 'معلومات فنية عملية موثقة بالمصادر للمصممين والاستشاريين والمقاولين والمالكين. تعرض كل صفحة مصادرها وتاريخ مراجعتها.', 'डिज़ाइनर, सलाहकार, ठेकेदार और मालिकों के लिए व्यावहारिक, स्रोत-आधारित तकनीकी जानकारी। हर पृष्ठ अपने स्रोत और समीक्षा तिथि दिखाता है।', 'ڈیزائنرز، کنسلٹنٹس، کنٹریکٹرز اور مالکان کے لیے عملی، ماخذ پر مبنی تکنیکی معلومات۔ ہر صفحہ اپنے ماخذ اور جائزے کی تاریخ دکھاتا ہے۔')) + '</p></div>' +
@@ -149,13 +152,13 @@
     const slug = params.get('slug');
     const articles = D.articles || {};
     const keys = Object.keys(articles);
-    if (slug && articles[slug]) { return renderArticle(articles[slug], keys); }
+    if (slug && articles[slug]) { return renderArticle(slug, keys); }
     const cards = keys.map(key => {
       const a = articles[key];
       return '<article class="xps-card"><div class="xps-badges"><span class="xps-badge">' + esc(P(a.category)) + '</span></div>' +
         '<h3>' + esc(P(a.title)) + '</h3><p>' + esc(P(a.summary)) + '</p>' +
         '<dl class="xps-meta"><dt>' + esc(T('Review date', 'تاريخ المراجعة', 'समीक्षा तिथि', 'جائزے کی تاریخ')) + '</dt><dd><bdi dir="ltr">30 Dec 2026</bdi></dd></dl>' +
-        '<div class="xps-actions"><a class="xps-btn xps-btn--primary" href="' + esc((lang === 'en' ? 'index.html' : lang + '.html') + '?slug=' + encodeURIComponent(key)) + '">' +
+        '<div class="xps-actions"><a class="xps-btn xps-btn--primary" href="' + esc((lang === 'en' ? 'index.html' : lang + '.html') + '?slug=' + encodeURIComponent(key)) + '">'
         esc(T('Read article', 'اقرأ المقال', 'लेख पढ़ें', 'مضمون پڑھیں')) + '</a></div></article>';
     }).join('');
     return '<div class="portal-hero">' + crumbs([[portalHref('knowledge'), T('Knowledge Centre', 'مركز المعرفة', 'ज्ञान केंद्र', 'علمی مرکز')], [T('Technical articles', 'المقالات الفنية', 'तकनीकी लेख', 'تکنیکی مضامین')]]) +
@@ -165,20 +168,20 @@
       '<div class="xps-grid">' + cards + '</div>' + cta();
   }
 
-  function renderArticle(a, keys) {
+  function renderArticle(slug, keys) {
+    const a = D.articles[slug];
     const sections = (a.sections || []).map(s => '<h2>' + esc(P(s.h)) + '</h2><p>' + esc(P(s.p)) + '</p>').join('');
     const facts = (a.facts || []).length ? '<dl class="portal-facts">' + a.facts.map(f => '<div><dt>' + esc(P(f[0])) + '</dt><dd><bdi dir="ltr">' + esc(P(f[1])) + '</bdi></dd></div>').join('') + '</dl>' : '';
-    const idx = keys.indexOf(a.slug);
-    const nextKey = keys[(idx + 1) % keys.length];
-    const next = nextKey && keys.length > 1 ? D.articles[nextKey] : null;
-    const self = (lang === 'en' ? 'index.html' : lang + '.html') + '?slug=' + encodeURIComponent(a.slug);
+    const nextKey = keys.length > 1 ? keys[(keys.indexOf(slug) + 1) % keys.length] : null;
+    const next = nextKey ? D.articles[nextKey] : null;
+    const listFile = lang === 'en' ? 'index.html' : lang + '.html';
     return '<article class="portal-article">' + crumbs([[portalHref('knowledge'), T('Knowledge Centre', 'مركز المعرفة', 'ज्ञान केंद्र', 'علمی مرکز')], [portalHref('articles'), T('Technical articles', 'المقالات الفنية', 'तकनीकी लेख', 'تکنیکی مضامین')], [P(a.category)]]) +
       '<div class="xps-badges"><span class="xps-badge">' + esc(P(a.category)) + '</span><span class="xps-badge xps-badge--warn">' + esc(T('Review pending SPF technical approval', 'المراجعة بانتظار الموافقة الفنية لـ SPF', 'SPF तकनीकी मंजूरी लंबित', 'SPF تکنیکی منظوری زیرِ التوا')) + '</span></div>' +
       '<h1>' + esc(P(a.title)) + '</h1><div class="portal-meta"><span>' + esc(T('Review date: 30 December 2026', 'تاريخ المراجعة: 30 ديسمبر 2026', 'समीक्षा तिथि: 30 दिसंबर 2026', 'جائزے کی تاریخ: 30 دسمبر 2026')) + '</span><span>' + esc(T('Reading time: about 2 minutes', 'مدة القراءة: دقيقتان تقريبًا', 'पढ़ने का समय: लगभग 2 मिनट', 'مطالعے کا وقت: تقریباً 2 منٹ')) + '</span></div>' +
-      '<p style="margin-top:18px;font-size:17px">' + esc(P(a.summary)) + '</p>' + facts + sections +
+      '<p class="portal-lead">' + esc(P(a.summary)) + '</p>' + facts + sections +
       sources((a.sources || []).concat([[T('Download centre (verified documents)', 'مركز التنزيلات (الوثائق التي تم التحقق منها)', 'डाउनलोड केंद्र (सत्यापित दस्तावेज़)', 'ڈاؤن لوڈ مرکز (تصدیق شدہ دستاویزات)'), resourcesHref()]])) +
-      '<p style="margin-top:24px"><a class="xps-btn" href="' + esc(self.replace(/[?].*$/, '')) + '">← ' + esc(T('All articles', 'كل المقالات', 'सभी लेख', 'تمام مضامین')) + '</a>' +
-      (next ? ' <a class="xps-btn xps-btn--primary" href="' + esc((lang === 'en' ? 'index.html' : lang + '.html') + '?slug=' + encodeURIComponent(next.slug)) + '">' +
+      '<p class="portal-actions"><a class="xps-btn" href="' + esc(listFile) + '">← ' + esc(T('All articles', 'كل المقالات', 'सभी लेख', 'تمام مضامین')) + '</a>' +
+      (next ? ' <a class="xps-btn xps-btn--primary" href="' + esc(listFile + '?slug=' + encodeURIComponent(nextKey)) + '">' +
         esc(T('Next: ', 'التالي: ', 'अगला: ', 'اگلا: ')) + esc(P(next.title)) + ' →</a>' : '') + '</p></article>' + cta();
   }
 
@@ -288,7 +291,7 @@
       regions.map(r => '<tr><th scope="row">' + esc(r[0]) + '</th><td><bdi dir="ltr">' + esc(String(r[1])) + '</bdi></td><td>' + esc(r[2]) + '</td></tr>').join('') + '</tbody></table></div></section>' +
       '<section class="xps-section"><h2>' + esc(T('From your list to your site', 'من قائمتك إلى موقعك', 'आपकी सूची से आपकी साइट तक', 'آپ کی فہرست سے آپ کی سائٹ تک')) + '</h2><ol class="xps-steps">' +
       steps.map(s => '<li><strong>' + esc(s[0]) + '</strong><span>' + esc(s[1]) + '</span></li>').join('') + '</ol>' +
-      '<p class="xps-lead" style="margin-top:20px">' + esc(T('Indicative straight-line distances from Dammam to regional capitals published by SPF (not road distances): ', 'مسافات إرشادية بخط مستقيم من الدمام إلى العواصم الإقليمية نشرتها SPF (وليست مسافات الطرق): ', 'SPF द्वारा प्रकाशित दम्माम से क्षेत्रीय राजधानियों की अनुमानित सीधी दूरी (सड़क दूरी नहीं): ', 'SPF کے شائع کردہ دمام سے علاقائی دارالحکومتوں کے تخمینی سیدھے فاصلے (سڑک کے فاصلے نہیں): ')) +
+      '<p class="portal-lead">' + esc(T('Indicative straight-line distances from Dammam to regional capitals published by SPF (not road distances): ', 'مسافات إرشادية بخط مستقيم من الدمام إلى العواصم الإقليمية نشرتها SPF (وليست مسافات الطرق): ', 'SPF द्वारा प्रकाशित दम्माम से क्षेत्रीय राजधानियों की अनुमानित सीधी दूरी (सड़क दूरी नहीं): ', 'SPF کے شائع کردہ دمام سے علاقائی دارالحکومتوں کے تخمینی سیدھے فاصلے (سڑک کے فاصلے نہیں): ')) +
       '<bdi dir="ltr">' + esc(distances.join(' · ')) + '</bdi></p>' +
       '<p class="xps-note">' + esc(T('Export markets, fleet size and capacity are company statements published on the official SPF website on 30 December 2026. SPF should confirm current capacity, fleet availability and destination coverage before a quotation is issued.', 'أسواق التصدير وحجم الأسطول والطاقة بيانات منشورة من الشركة على الموقع الرسمي لـ SPF بتاريخ 30 ديسمبر 2026. يجب أن يؤكد المصنع الطاقة الحالية وتوفر الأسطول والتغطية قبل إصدار عرض السعر.', 'निर्यात बाज़ार, बेड़े का आकार और क्षमता 30 दिसंबर 2026 को आधिकारिक SPF वेबसाइट पर प्रकाशित कंपनी के कथन हैं। कोटेशन जारी होने से पहले SPF को वर्तमान क्षमता, बेड़े की उपलब्धता और गंतव्य कवरेज की पुष्टि करनी चाहिए।', 'برآمدی منڈیاں، بیڑے کا حجم اور صلاحیت 30 دسمبر 2026 کو سرکاری SPF ویب سائٹ پر شائع کمپنی کے بیانات ہیں۔ قیمت جاری ہونے سے پہلے SPF کو موجودہ صلاحیت، بیڑے کی دستیابی اور منزل کی کوریج کی تصدیق کرنی چاہیے۔')) + '</p></section>' +
       sources([[T('Official SPF export page', 'صفحة التصدير الرسمية لـ SPF', 'आधिकारिक SPF निर्यात पृष्ठ', 'سرکاری SPF برآمد صفحہ'), 'https://spf-xps.com/export.html'],

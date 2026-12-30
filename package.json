@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "npx serve public -l 3000",
     "build": "node scripts/build-pages.js",
+    "build:portal": "node scripts/build-portal-pages.js",
     "preview": "npx serve public -l 3000",
     "lint": "npm run lint:css && npm run lint:js",
     "lint:css": "npx stylelint public/**/*.css packages/ui/**/*.css",
