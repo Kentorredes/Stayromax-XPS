@@ -6,9 +6,12 @@
   <url><loc>https://stayromax-xps.pages.dev/ar</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-about</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-applications</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-block-insert</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-careers</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-contact</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-geofoam</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-manufacturing</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-privacy</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-product</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-products</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-projects</loc></url>
@@ -16,14 +19,20 @@
   <url><loc>https://stayromax-xps.pages.dev/ar-quote</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-resources</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-solutions</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-terms</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/block-insert</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/careers</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/contact</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/geofoam</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-about</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-applications</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-block-insert</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-careers</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-contact</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-geofoam</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-manufacturing</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-privacy</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-product</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-products</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-projects</loc></url>
@@ -31,7 +40,9 @@
   <url><loc>https://stayromax-xps.pages.dev/hi-quote</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-resources</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-solutions</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-terms</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/manufacturing</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/privacy</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/product</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/products</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/projects</loc></url>
@@ -39,12 +50,16 @@
   <url><loc>https://stayromax-xps.pages.dev/quote</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/resources</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/solutions</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/terms</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-about</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-applications</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-block-insert</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-careers</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-contact</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-geofoam</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-manufacturing</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-privacy</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-product</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-products</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-projects</loc></url>
@@ -52,4 +67,5 @@
   <url><loc>https://stayromax-xps.pages.dev/ur-quote</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-resources</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-solutions</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-terms</loc></url>
 </urlset>

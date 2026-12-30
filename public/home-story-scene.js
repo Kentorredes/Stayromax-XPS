@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "https://unpkg.com/three@0.143.0/examples/jsm/environments/RoomEnvironment.js";
+import { RoomEnvironment } from "./assets/vendor/RoomEnvironment.js";
 
 /* ---------- 3D story ---------- */ const canvas =
   document.querySelector("#product-canvas");
@@ -541,7 +541,7 @@ makeLabel("t2", "Layered assembly", "تركيب متعدد الطبقات");
 makeLabel("t3", "Built for the envelope", "مصمم لغلاف المبنى");
 tOut = makeLabel("tOut", "Outside", "الخارج");
 tIn = makeLabel("tIn", "Inside", "الداخل");
-tHub = makeLabel("tHub", "Dammam · SPF", "الدمام · مصنع الشرق");
+tHub = makeLabel("tHub", "Dammam · SPF", "الدمام · SPF");
 hint = document.createElement("span");
 hint.id = "hint";
 hint.textContent =

@@ -1,0 +1,613 @@
+// Add product detail views to the existing Products shell and locale switcher.
+(() => {
+  "use strict";
+  const family = document.body.dataset.family;
+  const lang = () => window.document?.documentElement?.lang;
+  const local = (en, ar, ur, hi) => ({ en, ar, ur, hi })[lang()];
+  const path = (slug, locale = lang()) =>
+    "/" +
+    (locale === "en" || locale === "x-default" ? "" : locale + "-") +
+    slug;
+  const geo = () =>
+    local(
+      "XPS Geofoam",
+      "جيوفوم اكس بي اس",
+      "ایکس پی ایس جیوفوم",
+      "एक्सपीएस जियोफोम",
+    );
+  const insert = () =>
+    local(
+      "XPS block inserts",
+      "حشوات البلوك من اكس بي اس",
+      "ایکس پی ایس بلاک انسرٹس",
+      "एक्सपीएस ब्लॉक इंसर्ट",
+    );
+  const board = () =>
+    local("Insulation boards", "ألواح العزل", "موصلیت کے بورڈ", "इन्सुलेशन बोर्ड");
+  const review = () =>
+    local(
+      "Request a project review",
+      "اطلب مراجعة المشروع",
+      "منصوبے کا جائزہ طلب کریں",
+      "परियोजना की समीक्षा का अनुरोध करें",
+    );
+  const fillTitle = () =>
+    local(
+      "Estimate fill volume",
+      "تقدير حجم الردم",
+      "بھرائی کا حجم معلوم کریں",
+      "भराव की मात्रा निकालें",
+    );
+  const geoIntro = () =>
+    local(
+      "Plan lightweight fill for your project. Enter the dimensions of the space to estimate its volume.",
+      "خطّط للردم خفيف الوزن في مشروعك. أدخل أبعاد الفراغ لتقدير حجمه.",
+      "ہلکی بھرائی کی منصوبہ بندی کے لیے جگہ کی پیمائش درج کریں۔",
+      "हल्के भराव की योजना के लिए जगह के माप दर्ज करें।",
+    );
+  const insertIntro = () =>
+    local(
+      "Explore a Type 13 insert in 3D and see what SPF needs to review the fit of your block cavity.",
+      "استكشف حشوة النوع 13 ثلاثية الأبعاد وتعرّف على متطلبات مراجعة أبعاد التجويف.",
+      "ٹائپ 13 انسرٹ کا سہ جہتی منظر اور بلاک کی جانچ کے تقاضے دیکھیں۔",
+      "टाइप 13 इंसर्ट को 3D में देखें और जानें कि फिट की जाँच के लिए क्या चाहिए।",
+    );
+  const names = () => [
+    local("Length", "الطول", "لمبائی", "लंबाई"),
+    local("Width", "العرض", "چوڑائی", "चौड़ाई"),
+    local("Depth", "العمق", "گہرائی", "गहराई"),
+    local("Allowance", "الهدر", "اضافی مقدار", "अतिरिक्त मात्रा"),
+  ];
+  const standardBlock = window.spfProducts.geofoam.blockMm;
+  const fillValues = {};
+  function fields(block) {
+    return names()
+      .slice(0, block ? 3 : 4)
+      .map((label, i) => {
+        const key = (block ? "unit" : "fill") + i;
+        const unit = block ? "mm" : i === 3 ? "%" : "m";
+        return (
+          "<label>" +
+          label +
+          " <bdi>" +
+          (i === 3 ? "" : ["L", "W", "D"][i] + " ") +
+          "(" +
+          unit +
+          ')</bdi><input name="' +
+          key +
+          '" type="number" inputmode="decimal" min="' +
+          (block ? 1 : i === 3 ? 0 : 0.001) +
+          '" max="' +
+          (block ? 100000 : i === 3 ? 100 : 10000) +
+          '" step="' +
+          (block ? 1 : i === 3 ? 0.01 : 0.001) +
+          '" ' +
+          (block ? "disabled" : "required") +
+          ' value="' +
+          (i === 3 ? "0" : "") +
+          '"></label>'
+        );
+      })
+      .join("");
+  }
+  function geoView() {
+    return `<article class="fill-layout">
+      <div><h1>${geo()}</h1><p>${geoIntro()}</p>
+      <svg viewBox="0 0 410 240" aria-hidden="true" class="fill-figure">
+        <g font-size="12" text-anchor="middle" fill="currentColor" direction="ltr"><text x="145" y="215" transform="rotate(14 145 215)">L</text><text x="78" y="35">W</text><text x="402" y="118">D</text></g>
+        <path fill="#93bbcb" d="M35 87l225 56v65L35 152z"/><path fill="#77aabc" d="M260 143l115-61v65l-115 61z"/>
+        <path fill="#c7e1e9" d="M35 87l115-61 225 56-115 61z"/>
+        <path fill="none" stroke="currentColor" d="M35 168l225 56m-225-61v10m225 46v10M30 74L145 13M26 70l8 8m107-69 8 8M389 82v65m-5-65h10m-10 65h10"/>
+      </svg>
+      <p class="note">${local("The diagram represents the fill space. Ask SPF to confirm grade availability. A project engineer must review loads, water exposure and protection requirements.", "يمثل الرسم حيز الردم. تحقّق من الفئات المتاحة مع المصنع. يراجع مهندس المشروع الأحمال والتعرّض للمياه ومتطلبات الحماية.", "خاکہ بھرائی کی جگہ دکھاتا ہے۔ گریڈ کی تصدیق کریں۔ بوجھ، پانی اور تحفظ کے لیے انجینئر سے رجوع کریں۔", "चित्र भराव की जगह दिखाता है। ग्रेड की पुष्टि करें। भार, पानी और सुरक्षा की जाँच इंजीनियर से कराएँ।")}</p></div>
+      <form id="fill-form"><h2>${fillTitle()}</h2><div class="fill-fields">${fields(false)}</div>
+      <div class="block-standard">${local("Standard block size", "مقاس القطعة القياسي", "بلاک کا معیاری سائز", "मानक ब्लॉक का आकार")} <strong><bdi dir="ltr">${standardBlock.join(" × ")} mm</bdi></strong></div>
+      <label class="unit-toggle"><input type="checkbox" name="units"> ${local("Use a different confirmed size", "استخدم مقاسًا آخر مؤكّدًا", "دوسرا تصدیق شدہ سائز استعمال کریں", "अन्य पुष्ट आकार इस्तेमाल करें")}</label>
+      <div class="fill-fields unit-fields" hidden>${fields(true)}</div>
+      <button class="btn btn-primary" type="submit">${local("Calculate", "احسب", "حساب کریں", "गणना करें")}</button>
+      <output aria-live="polite" id="fill-result"></output>
+      <p class="note">${local("Estimates depend on cutting and layout. Quantities and suitability require review.", "تتأثر التقديرات بالقص والتوزيع. تخضع الكمية والملاءمة للمراجعة.", "کٹائی اور ترتیب سے مقدار بدل سکتی ہے۔ موزونیت کی تصدیق ضروری ہے۔", "कटाई और बिछाने से मात्रा बदल सकती है। उपयुक्तता की समीक्षा ज़रूरी है।")}</p>
+      <details class="fill-review"><summary>${review()}</summary>
+      <label>${local("Project details (optional)", "تفاصيل المشروع (اختياري)", "منصوبے کی تفصیل (اختیاری)", "परियोजना का विवरण (वैकल्पिक)")}<textarea maxlength="350" name="notes" rows="3"></textarea></label>
+      <pre id="fill-preview" dir="auto"></pre>
+      <p class="note">${local("Check the draft and send it in your chosen app.", "راجع المسودة وأرسلها من التطبيق الذي تختاره.", "مسودہ چیک کر کے اپنی ایپ سے بھیجیں۔", "मसौदा जाँचें और अपने ऐप से भेजें।")}</p>
+      <div class="actions"><a class="text-link" id="fill-request" href="mailto:info@spf-xps.com?subject=XPS%20Geofoam">${window.xpsText("Email", "البريد الإلكتروني")} ↗</a>
+      <a class="text-link" id="fill-chat" href="https://wa.me/966508886726" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div></details></form></article>`;
+  }
+  function prepareFill(form) {
+    const summary = [
+      geo(),
+      review(),
+      form.dataset.summary,
+      form.elements.notes.value.trim(),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    form.querySelector("#fill-preview").textContent = summary;
+    const text = encodeURIComponent(summary);
+    form.querySelector("#fill-request").href =
+      "mailto:info@spf-xps.com?subject=XPS%20Geofoam&body=" + text;
+    form.querySelector("#fill-chat").href =
+      "https://wa.me/966508886726?text=" + text;
+  }
+  function estimate(form) {
+    const values = new FormData(form);
+    const dims = (prefix) => [0, 1, 2].map((i) => values.get(prefix + i));
+    const unit = values.has("units") ? dims("unit") : standardBlock;
+    const result = form.querySelector("output");
+    try {
+      const {
+        volume,
+        adjusted,
+        count,
+        unit: size,
+      } = window.spfProducts.fillEstimate(
+        ...dims("fill"),
+        values.get("fill3"),
+        unit,
+      );
+      const format = (n) =>
+        n.toLocaleString("en-US", {
+          useGrouping: false,
+          maximumFractionDigits: 13,
+        });
+      const rows = [
+        [
+          local("Fill volume", "حجم الردم", "بھرائی کا حجم", "भराव आयतन"),
+          format(volume) + " m³",
+        ],
+        [names()[3], values.get("fill3") + "%"],
+        [
+          local(
+            "Including allowance",
+            "مع الهدر",
+            "اضافی مقدار سمیت",
+            "अतिरिक्त सहित",
+          ),
+          format(adjusted) + " m³",
+        ],
+      ];
+      rows.push(
+        [
+          local("Per block", "لكل قطعة", "فی بلاک", "प्रति ब्लॉक"),
+          size.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 9,
+            useGrouping: false,
+          }) + " m³",
+        ],
+        [
+          local(
+            "Estimated blocks",
+            "العدد التقديري",
+            "تخمینی بلاک",
+            "अनुमानित ब्लॉक",
+          ),
+          count,
+        ],
+      );
+      result.replaceChildren();
+      for (const [label, value] of rows) {
+        const line = document.createElement("span"),
+          number = document.createElement("bdi");
+        line.textContent = label + " ";
+        number.dir = "ltr";
+        number.textContent = value;
+        line.append(number);
+        result.append(line);
+      }
+      form.dataset.summary = [
+        dims("fill").join(" × ") + " m",
+        unit.join(" × ") + " mm",
+        ...rows.map((row) => row.join(" · ")),
+      ]
+        .filter(Boolean)
+        .join("\n");
+      prepareFill(form);
+    } catch {
+      result.textContent = local(
+        "Check the measurements.",
+        "راجع الأبعاد.",
+        "پیمائش دیکھیں۔",
+        "माप जाँचें।",
+      );
+    }
+  }
+  function metadata() {
+    const title = (family === "geofoam" ? geo() : insert()) + " | STAYROMAX";
+    const description = family === "geofoam" ? geoIntro() : insertIntro();
+    const canonical = document.querySelector("link[rel=canonical]");
+    const origin = new URL(canonical.href).origin;
+    const url = origin + path(family);
+    canonical.href = url;
+    document.title = title;
+    for (const link of document.querySelectorAll("link[hreflang]"))
+      link.href = origin + path(family, link.hreflang);
+    for (const key of ["title", "description", "url"]) {
+      for (const meta of document.querySelectorAll(
+        'meta[name="' +
+          key +
+          '"],meta[property="og:' +
+          key +
+          '"],meta[name="twitter:' +
+          key +
+          '"]',
+      ))
+        meta.content = { title, description, url }[key];
+    }
+    const script = document.querySelector('script[type="application/ld+json"]');
+    const schema = JSON.parse(script.textContent);
+    Object.assign(schema, { url, name: title, description });
+    if (schema.breadcrumb?.itemListElement)
+      Object.assign(schema.breadcrumb.itemListElement.at(-1), {
+        item: url,
+        name: title,
+      });
+    script.textContent = JSON.stringify(schema);
+  }
+  function familyNav() {
+    return (
+      '<nav class="family-links" aria-label="' +
+      window.xpsText("Products", "المنتجات") +
+      '">' +
+      [
+        ["products", local("Boards", "الألواح", "بورڈ", "बोर्ड")],
+        ["block-insert", local("Block inserts", "الحشوات", "انسرٹس", "इंसर्ट")],
+        ["geofoam", local("Geofoam", "جيوفوم", "جیوفوم", "जियोफोम")],
+      ]
+        .map(
+          ([slug, label]) =>
+            "<a " +
+            (slug === family ? 'aria-current="page" ' : "") +
+            'href="' +
+            path(slug) +
+            '">' +
+            label +
+            "</a>",
+        )
+        .join("") +
+      "</nav>"
+    );
+  }
+  function library() {
+    const product = document.getElementById("resource-product");
+    const search = document.getElementById("resource-search");
+    const type = document.getElementById("resource-type");
+    const list = document.getElementById("resource-list");
+    const counter = document.getElementById("resource-count");
+    const extra = [
+      [
+        local(
+          "Safety data sheet",
+          "صحيفة بيانات السلامة",
+          "حفاظتی ڈیٹا شیٹ",
+          "सुरक्षा डेटा शीट",
+        ),
+        "SDS MSDS",
+      ],
+      [
+        local(
+          "Installation guide",
+          "دليل التركيب",
+          "تنصیب کی رہنما کتاب",
+          "स्थापना गाइड",
+        ),
+        "installation guide",
+      ],
+    ];
+    const action = local(
+      "Request by email",
+      "اطلب عبر البريد",
+      "ای میل پر درخواست کریں",
+      "ईमेल से माँगें",
+    );
+    const detail = local(
+      "Ask for the current revision in your preferred language.",
+      "اطلب أحدث إصدار باللغة التي تفضّلها.",
+      "اپنی زبان میں تازہ نسخہ طلب کریں۔",
+      "अपनी भाषा में नवीनतम संस्करण माँगें।",
+    );
+    const update = () => {
+      const scope =
+        product.value === "all"
+          ? board() + " / " + insert()
+          : product.selectedOptions[0].textContent;
+      const terms = search.value.toLowerCase().trim().split(/\s+/);
+      list.querySelectorAll(".extra-resource").forEach((el) => el.remove());
+      for (const [title, keywords] of extra) {
+        if (type.value !== "all" && type.value !== type.options[2].value)
+          continue;
+        if (
+          !terms.every((word) =>
+            (scope + " " + title + " " + keywords + " XPS")
+              .toLowerCase()
+              .includes(word),
+          )
+        )
+          continue;
+        const href =
+          "mailto:info@spf-xps.com?subject=" +
+          encodeURIComponent(title + " · " + scope) +
+          "&body=" +
+          encodeURIComponent(detail);
+        list.insertAdjacentHTML(
+          "beforeend",
+          '<article class="resource-card request-card extra-resource"><div><span class="resource-meta">' +
+            scope +
+            "</span><h3>" +
+            title +
+            "</h3><p>" +
+            detail +
+            '</p></div><div class="actions"><a class="text-link" href="' +
+            href +
+            '">' +
+            action +
+            " ↗</a></div></article>",
+        );
+      }
+      const total =
+        list.querySelectorAll("article").length +
+        Number(!document.getElementById("company-profile").hidden);
+      if (total) list.querySelector(".empty-state")?.remove();
+      counter.textContent = window
+        .xpsText("{n} of {total} results", "عدد النتائج {n} من {total}")
+        .replace("{n}", total)
+        .replace("{total}", 9);
+    };
+    new MutationObserver((changes) => {
+      if (
+        changes.some(
+          (c) =>
+            [...c.addedNodes, ...c.removedNodes].some(
+              (n) =>
+                n.nodeType === 1 && !n.matches(".extra-resource,.empty-state"),
+            ) ||
+            [...c.addedNodes].some((n) => n.classList?.contains("empty-state")),
+        )
+      )
+        update();
+    }).observe(list, { childList: true });
+    update();
+    list.insertAdjacentHTML(
+      "afterend",
+      '<div class="family-links"><a href="' +
+        path("quality") +
+        '#board-epds">' +
+        board() +
+        ' · EPD</a><a href="' +
+        path("geofoam") +
+        '">' +
+        geo() +
+        " · " +
+        review() +
+        "</a></div>",
+    );
+  }
+  function render() {
+    const route = document.body.dataset.route;
+    const main = document.querySelector("main");
+    if (route === "quote") {
+      const form = document.getElementById("request-form");
+      const quantity = form.elements.quantity;
+      const placeholder = quantity.placeholder;
+      const hint = () => {
+        quantity.placeholder =
+          form.elements.product.value === "block-insert"
+            ? local(
+                "Number of inserts",
+                "عدد الحشوات",
+                "انسرٹس کی تعداد",
+                "इंसर्ट की संख्या",
+              )
+            : placeholder;
+      };
+      hint();
+      form.elements.product.addEventListener("change", hint);
+      form.addEventListener("reset", () => queueMicrotask(hint));
+      form.addEventListener("submit", (e) => {
+        if (form.dataset.opening) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (
+          form.elements.product.value === "block-insert" &&
+          quantity.value.trim()
+        ) {
+          const count = quantity.value
+            .trim()
+            .replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 15));
+          if (
+            !/^[1-9]\d*$/.test(count) ||
+            !Number.isSafeInteger(Number(count))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            quantity.setAttribute("aria-invalid", "true");
+            document.getElementById("request-quantity-error").textContent =
+              local(
+                "Enter a positive whole number of inserts.",
+                "أدخل عددًا صحيحًا موجبًا للحشوات.",
+                "انسرٹس کی مثبت صحیح تعداد لکھیں۔",
+                "इंसर्ट की धनात्मक पूर्ण संख्या दर्ज करें।",
+              );
+            quantity.focus();
+            return;
+          }
+        }
+        form.dataset.opening = "1";
+        setTimeout(() => delete form.dataset.opening, 600);
+      });
+    }
+    if (route === "resources") library();
+    if (route === "projects") {
+      const entries = [...main.querySelectorAll(".register-entry")];
+      const title = (row) =>
+        row.querySelector("summary strong").firstChild.textContent;
+      for (const row of entries) {
+        const same = entries.filter((other) => title(row) === title(other));
+        if (same.length < 2) continue;
+        const ref = local("Record", "سجل", "ریکارڈ", "रिकॉर्ड");
+        row
+          .querySelector("summary strong")
+          .insertAdjacentHTML(
+            "beforeend",
+            '<small class="ref-order">' +
+              ref +
+              " <bdi>" +
+              (same.indexOf(row) + 1) +
+              " / " +
+              same.length +
+              "</bdi></small>",
+          );
+      }
+    }
+    if (route === "home") {
+      // Reserve exactly the space used by scene-start before the module downloads.
+      const bottom = main.querySelector(".hero-bottom");
+      if (bottom && !bottom.parentElement.querySelector(".mobile-board-slot")) {
+        bottom.insertAdjacentHTML(
+          "beforebegin",
+          '<div class="mobile-board-slot" aria-hidden="true"></div>',
+        );
+      }
+      const factory = main.querySelector("#spf-factory .plant-links");
+      const projects = main.querySelector(
+        '#quality-documents a[href*="projects"]',
+      );
+      if (factory && projects) factory.append(projects.cloneNode(true));
+      main
+        .querySelector(".final-chapter .copy")
+        ?.insertAdjacentHTML("beforeend", familyNav());
+    }
+    if (route !== "products") return;
+    const wrap = main.querySelector(".route-page > .wrap");
+    if (!family) {
+      const heading = wrap.querySelector(".range-heading");
+      heading.insertAdjacentHTML("afterend", familyNav());
+      const links = heading.nextElementSibling;
+      links.firstElementChild.remove();
+      links.firstElementChild.textContent = local(
+        "Insert details",
+        "تفاصيل الحشوة",
+        "انسرٹ کی تفصیل",
+        "इंसर्ट का विवरण",
+      );
+      return;
+    }
+    if (family === "geofoam") {
+      wrap.innerHTML = familyNav() + geoView();
+      const form = document.getElementById("fill-form");
+      const toggle = () => {
+        const enabled = form.elements.units.checked;
+        form.querySelector(".unit-fields").hidden = !enabled;
+        for (const input of form.querySelectorAll(".unit-fields input")) {
+          input.disabled = !enabled;
+          input.required = enabled;
+        }
+      };
+      for (const input of form.querySelectorAll("input")) {
+        if (input.name === "units") input.checked = !!fillValues.units;
+        else if (input.name in fillValues) input.value = fillValues[input.name];
+      }
+      toggle();
+      form.elements.notes.value = fillValues.notes || "";
+      prepareFill(form);
+      form.oninput = (event) => {
+        const input = event.target;
+        fillValues[input.name] =
+          input.type === "checkbox" ? input.checked : input.value;
+        if (input.name !== "notes") {
+          toggle();
+          form.querySelector("output").replaceChildren();
+          delete form.dataset.summary;
+        }
+        prepareFill(form);
+      };
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        estimate(form);
+      };
+    } else {
+      if (!main.querySelector("xps-sample[kind=insert]"))
+        main.querySelector("[data-sample=insert]").click();
+      main.querySelector(".range-switch").remove();
+      main.querySelector("#product-grades-title").parentElement.remove();
+      main.querySelector("h1").textContent = insert();
+      wrap.insertAdjacentHTML("afterbegin", familyNav());
+    }
+    metadata();
+    const url = new URL(location.href);
+    url.pathname = path(family);
+    url.searchParams.delete("sample");
+    if (location.protocol !== "file:")
+      history.replaceState(history.state, "", url);
+  }
+  const arabicName = (text) => text.replaceAll("إكس بي إس", "اكس بي اس");
+  function normalizeCopy(node) {
+    if (lang() !== "ar") return;
+    if (node.nodeType === 3) {
+      if (
+        !node.parentElement?.closest(
+          'textarea,pre,script:not([type="application/ld+json"]),style,[contenteditable]',
+        ) &&
+        node.data.includes("إكس بي إس")
+      )
+        node.data = arabicName(node.data);
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    for (const key of [
+      "aria-label",
+      "placeholder",
+      "content",
+      "title",
+      "alt",
+    ]) {
+      const value = node.getAttribute(key);
+      if (value?.includes("إكس بي إس"))
+        node.setAttribute(key, arabicName(value));
+    }
+    for (const child of node.childNodes) normalizeCopy(child);
+  }
+  function updatePage() {
+    render();
+    const json = document.querySelector('script[type="application/ld+json"]');
+    const schema = JSON.parse(json.textContent);
+    const home = schema.publisher.url + (lang() === "en" ? "" : lang());
+    if (document.body.dataset.route !== "home")
+      schema.breadcrumb = {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: window.xpsText("Home", "الرئيسية"),
+            item: home,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: document.querySelector("main h1").textContent.trim(),
+            item: schema.url,
+          },
+        ],
+      };
+    if (family === "block-insert" && document.body.dataset.route === "products")
+      schema.mainEntity = {
+        "@type": "Product",
+        name: insert(),
+        image: schema.publisher.url + "assets/images/xps-block-insert.webp",
+        manufacturer: { "@id": schema.publisher["@id"] },
+      };
+    json.textContent = JSON.stringify(schema);
+    if (lang() === "ar") normalizeCopy(document.documentElement);
+  }
+  new MutationObserver((changes) => {
+    if (lang() !== "ar") return;
+    for (const change of changes)
+      for (const node of change.addedNodes) normalizeCopy(node);
+  }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("stayromax:route", updatePage);
+  if (window.StayromaxApp) updatePage();
+})();

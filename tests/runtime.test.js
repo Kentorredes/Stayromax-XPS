@@ -16,12 +16,13 @@ const check = (label, value) => {
   }
 };
 
-const boot = (url = 'http://localhost/quote.html') => {
+const boot = (url = 'http://localhost/quote.html', basket = []) => {
   const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true });
   const { window } = dom;
   window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   window.scrollTo = () => {};
   window.open = () => null;
+  if (basket.length) window.localStorage.setItem('stayromax_cart', JSON.stringify({items:basket}));
   window.eval(app);
   return window;
 };
@@ -80,7 +81,14 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 30));
   // 3. Motion pause must not destroy Lenis.
   const w3 = boot();
   const navigation = w3.document.querySelector('[data-menu]');
+  const companyMenu = w3.document.querySelector('.nav-details');
+  companyMenu.open = true;
+  companyMenu.querySelector('a').focus();
+  w3.document.dispatchEvent(new w3.KeyboardEvent('keydown', {key:'Escape'}));
+  check('Escape closes company links and restores focus', !companyMenu.open && w3.document.activeElement === companyMenu.querySelector('summary'));
   navigation.click();
+  check('mobile menu names its action and panel', navigation.getAttribute('aria-label') === 'Close navigation menu' &&
+    w3.document.getElementById(navigation.getAttribute('aria-controls')).classList.contains('open'));
   w3.document.querySelector('.locale-picker summary').click();
   check('language picker dismisses mobile navigation', navigation.getAttribute('aria-expanded') === 'false' &&
     !w3.document.querySelector('.mobile-panel.open'));
@@ -104,6 +112,7 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 30));
   proto.setItem = () => { throw new Error('QuotaExceededError'); };
   w4.open = () => ({ opener: null });
   fill(w4.document);
+  w4.document.getElementById('save-request').checked = true;
   submit(w4);
   check('storage failure is reported', w4.document.getElementById('form-status').textContent.includes('could not be saved'));
   check('storage failure is in the toast', !w4.document.getElementById('toast').textContent.includes('Request saved'));
@@ -114,6 +123,7 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 30));
   const w5 = boot();
   w5.open = () => null;
   fill(w5.document);
+  w5.document.getElementById('save-request').checked = true;
   submit(w5);
   check('blocked popup is reported', w5.document.getElementById('form-status').textContent.includes('blocked'));
   check('blocked popup offers the link', Boolean(w5.document.querySelector('#form-status a[href^="https://wa.me/"]')));
@@ -123,7 +133,12 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 30));
   const w6 = boot();
   w6.open = () => ({ opener: null });
   fill(w6.document);
+  w6.document.getElementById('request-email').value = '';
   submit(w6);
+  check('phone alone works without saving', w6.localStorage.getItem('stayromax_quotes') === null);
+  const recent = Array.from({length: 7}, (_, i) => ({name: String(i), timestamp: new Date().toISOString()}));
+  w6.localStorage.setItem('stayromax_quotes', JSON.stringify([...recent, { timestamp: new Date(Date.now() - 31 * 86400000).toISOString() }, null]));
+  check('expired and excess copies removed', w6.StayromaxApp.getQuotes().map(q => q.name).join() === '2,3,4,5,6' && JSON.parse(w6.localStorage.getItem('stayromax_quotes')).length === 5);
   check('opened popup is reported', w6.document.getElementById('form-status').textContent.includes('opened'));
   check('opened popup does not show the fallback link', !w6.document.querySelector('#form-status a'));
 
@@ -235,6 +250,30 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 30));
   check('insert preview matches Type 13 inquiry', insertFields.grade.value === '13' && insertFields.application.value === 'block-insert' &&
     insertFields.message.value === doc.querySelector('.request-card details p').textContent && insertFields.message.value.includes('Rough finish'));
   insertForm.close();
+  const insertQuote = boot('http://localhost/quote.html?product=block-insert', [{config:{thickness:75},quantity:37}]);
+  fill(insertQuote.document);
+  insertQuote.document.getElementById('request-product').value = 'block-insert';
+  insertQuote.document.getElementById('save-request').checked = true;
+  let draftUrl = '';
+  insertQuote.open = url => { draftUrl = url; return null; };
+  submit(insertQuote);
+  check('Type 13 draft excludes basket boards', decodeURIComponent(draftUrl).includes('Type 13') && !decodeURIComponent(draftUrl).includes('Board selection'));
+  check('saved insert omits boards and preserves basket', insertQuote.StayromaxApp.getQuotes()[0]?.selection.length === 0 &&
+    JSON.parse(insertQuote.localStorage.getItem('stayromax_cart')).items[0].quantity === 37);
+  insertQuote.close();
+  const contactWindow = boot('http://localhost/contact.html#/contact');
+  const family = contactWindow.document.getElementById('inquiry-family');
+  const contactFields = contactWindow.document.getElementById('request-form').elements;
+  family.value = 'block-insert';
+  family.dispatchEvent(new contactWindow.Event('change', {bubbles:true}));
+  check('contactWindow contact limits insert inquiries to Type 13', contactFields.grade.value === '13' && contactFields.grade.options.length === 1);
+  contactWindow.document.querySelector('[data-language="ur"]').click();
+  const translated = contactWindow.document.getElementById('request-form').elements;
+  check('insert selection survives a language change', translated.family.value === 'block-insert' && translated.grade.value === '13');
+  translated.family.value = 'xps-board';
+  translated.family.dispatchEvent(new contactWindow.Event('change',{bubbles:true}));
+  check('board inquiry restores board grades', translated.grade.value === 'advise' && !translated.grade.querySelector('option[value="13"]'));
+  contactWindow.close();
   doc.querySelector('[data-reset-library]').click();
   check('reset restores the profile preview', libraryProduct.value === 'all' && !doc.getElementById('company-profile').hidden && doc.querySelectorAll('.library-pages img').length === 2);
   const requests = Array.from(doc.querySelectorAll('.request-card a'));

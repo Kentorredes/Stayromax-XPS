@@ -121,7 +121,7 @@ class XpsSample extends HTMLElement {
     // Match the homepage foam rendering, including its filmic highlight response.
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = .84;
-    renderer.setPixelRatio(2);
+    renderer.setPixelRatio(innerWidth <= 850 ? Math.min(window.devicePixelRatio || 1, 1.5) : 2);
     const scene = new THREE.Scene();
     const camera = insert
       ? new THREE.OrthographicCamera(-1,1,1,-1,.1,20)
@@ -211,6 +211,15 @@ class XpsSample extends HTMLElement {
       renderer.setSize(w,h,false);
       render();
     };
+    const setFallback = visible => {
+      this.querySelector('.sample-fallback').hidden = !visible;
+      this.querySelector('.sample-tools').hidden = canvas.hidden = visible;
+      if (!visible) fit();
+    };
+    const lost = event => { event.preventDefault(); setFallback(true); };
+    const restored = () => setFallback(false);
+    canvas.addEventListener('webglcontextlost', lost);
+    canvas.addEventListener('webglcontextrestored', restored);
     const observer = new ResizeObserver(fit);
     observer.observe(canvas);
     fit();
@@ -325,6 +334,8 @@ class XpsSample extends HTMLElement {
       window.removeEventListener('scroll',onScroll);
       document.removeEventListener('stayromax:pause',pauseIntro);
       document.removeEventListener('stayromax:config',updateBoard);
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', restored);
       observer.disconnect();
       model.children.forEach(mesh=>{
         mesh.geometry.dispose();

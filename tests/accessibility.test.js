@@ -52,6 +52,7 @@ check('language button label localized in Arabic', (doc.querySelector('.locale-p
 
 // M8: saved requests are visible and manageable.
 fill(doc);
+doc.getElementById('save-request').checked = true;
 submit(w);
 check('saved panel appears after submit', !doc.getElementById('saved-quotes').hidden && doc.querySelectorAll('.saved-quote').length === 1);
 check('saved panel shows the name', doc.querySelector('.saved-quote strong').textContent === 'Ahmed Al-Rashid');
@@ -59,6 +60,7 @@ check('no toast used on quote success (L5)', doc.getElementById('toast').textCon
 check('status has the success message', doc.getElementById('form-status').textContent.length > 0);
 
 fill(doc);
+doc.getElementById('save-request').checked = true;
 submit(w);
 check('second saved request listed', doc.querySelectorAll('.saved-quote').length === 2);
 
@@ -90,7 +92,7 @@ check('panel hides when empty', doc.getElementById('saved-quotes').hidden);
 const wCart = boot('product.html', 'http://localhost/product.html');
 wCart.document.querySelector('[data-add]').click();
 const basketLabel = wCart.document.querySelector('[data-open-cart]').getAttribute('aria-label');
-check('basket label includes the count', basketLabel.includes('(10)'));
+check('basket label includes the count', basketLabel.endsWith(' 10'));
 
 // L3: error summary is visible with content when validation fails.
 const wErr = boot('quote.html', 'http://localhost/quote.html');

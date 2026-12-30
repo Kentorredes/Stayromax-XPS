@@ -268,11 +268,11 @@ function loadBoardAsset() {
   if (!boardTemplatePromise) {
     boardTemplatePromise = (async () => {
       const [gltfModule, dracoModule] = await Promise.all([
-        import('https://unpkg.com/three@0.143.0/examples/jsm/loaders/GLTFLoader.js'),
-        import('https://unpkg.com/three@0.143.0/examples/jsm/loaders/DRACOLoader.js')
+        import('./assets/vendor/GLTFLoader.js'),
+        import('./assets/vendor/DRACOLoader.js')
       ]);
       const draco = new dracoModule.DRACOLoader();
-      draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+      draco.setDecoderPath('assets/vendor/');
       const loader = new gltfModule.GLTFLoader();
       loader.setDRACOLoader(draco);
       try {
@@ -908,6 +908,7 @@ function createGlobe() {
     return tube;
   });
   tHub = document.createElement('span');
+  tHub.setAttribute('aria-hidden', 'true');
   tHub.id = 'tHub';
   tHub.className = 'factory-hub';
   tHub.dataset.location = window.xpsText('Second Industrial City','المدينة الصناعية الثانية');
@@ -1609,6 +1610,9 @@ function phonePose(now, active) {
     (name === 'edges' && ((!manualJoint && !jointClosed) ||
       closure !== Number(jointClosed) || jointFocus !== Number(mode === 'inspect')));
   const scrub = name === 'cells' || name === 'final';
+  // The slot moves with the page. Reuse its last frame during native scrolling,
+  // except for scroll-driven poses, new slots and direct interaction.
+  if (moving && !switched && !dirty && !drag && !scrub && mode !== 'inspect') return null;
   if (!switched && !dirty && !drag && !selected.refine && !(active && animated) && !(changed && scrub)) return null;
   if (!switched && moving && !dirty && !drag && now - lastPaint < 32) {
     selected.refine = true;
@@ -1752,11 +1756,11 @@ function frame(now) {
     renderer.setPixelRatio(1); renderer.setSize(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight, false); slowFrameCount = 0;
   }
   const active = !paused && !motionQuery.matches;
-  if (active) time += dt;
+  if (active && (!phone || now >= scrollUntil)) time += dt;
   if (phone && canvas.style.opacity !== '0') canvas.style.opacity = '0';
   const target = phone ? phonePose(now, active) : targetPose();
   if (phone && phoneEnvelope && (envelopeDirty || envelopeSpread !== Number(envelopeView?.exploded) ||
-      (active && ['heat', 'water', 'load'].includes(envelopeView?.mode))) &&
+      (active && now >= scrollUntil && ['heat', 'water', 'load'].includes(envelopeView?.mode))) &&
       phoneEnvelope.top < scrollY + innerHeight && phoneEnvelope.bottom > scrollY) {
     renderEnvelope(dt, !active);
   }
@@ -1932,7 +1936,7 @@ const api = {
     canvas.style.touchAction = mode === 'inspect' ? 'pan-y pinch-zoom' : 'auto';
     canvas.tabIndex = mode === 'inspect' ? 0 : -1;
     canvas.setAttribute('aria-hidden', mode === 'inspect' ? 'false' : 'true');
-    canvas.setAttribute('aria-label', window.xpsText('3D product inspection. Drag or use arrow keys to rotate.','عرض المنتج ثلاثي الأبعاد. اسحب أو استخدم مفاتيح الأسهم للتدوير.'));
+    canvas.setAttribute('aria-label', window.xpsText('3D product inspection. Drag or use arrow keys to rotate. Home resets the view. Escape exits.','عرض المنتج ثلاثي الأبعاد. اسحب أو استخدم مفاتيح الأسهم للتدوير. اضغط Home لإعادة ضبط العرض وEscape للخروج.'));
     dirty = true;
   },
   setApplication(next) {
@@ -1982,8 +1986,9 @@ canvas?.addEventListener('pointerdown', event => {
   canvas.setPointerCapture(event.pointerId); dirty = true;
 });
 canvas?.addEventListener('keydown', event => {
-  if (mode !== 'inspect' || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  if (mode !== 'inspect' || !['Home', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
   event.preventDefault();
+  if (event.key === 'Home') manualX = manualY = 0;
   if (event.key === 'ArrowLeft') manualY -= .12;
   if (event.key === 'ArrowRight') manualY += .12;
   if (event.key === 'ArrowUp') manualX -= .12;
