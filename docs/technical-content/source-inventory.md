@@ -48,7 +48,7 @@ Images stored in `public/assets/images/certs/`. Existing ISO/GRS/Saudi Made imag
 | EPD — Type VI | The International EPD System | EPD-IES-0028906 | XPS boards, Type VI | Version 23 Mar 2026, valid to 22 Mar 2031 | Published on official site |
 | EPD — Type VII | The International EPD System | EPD-IES-0028908 | XPS boards, Type VII | Version 23 Mar 2026, valid to 22 Mar 2031 | Published on official site |
 | EPD — Type V | The International EPD System | EPD-IES-0028909 | XPS boards, Type V | Version 23 Mar 2026, valid to 22 Mar 2031 | Published on official site |
-| HPD | Not stated on quality page | Not stated on quality page | XPS insulation | Not stated on quality page; company profile shows HPD expiry 2029-07-08 | Needs SPF confirmation |
+| HPD | Issuer unconfirmed, prepared by ToxServices LLC | 20990485 | XPS insulation boards | 2026-07-14 to 2029-07-08 | See hpd.webp, first page only |
 | ISO 9001:2015 | Certification Assurance International (CAI) | KSA-Q-900429 | Manufacture and supply of XPS products | Issued 11 Jul 2026, valid to 10 Jul 2029 | Published on official site |
 | ISO 14001:2015 | CAI | KSA-E-140429 | Manufacture and supply of XPS products | Issued 11 Jul 2026, valid to 10 Jul 2029 | Published on official site |
 | ISO 45001:2018 | CAI | KSA-H-450429 | Occupational health and safety | Issued 11 Jul 2026, valid to 10 Jul 2029 | Published on official site |
@@ -69,7 +69,7 @@ No certificate was presented as expired. Certificate images are summaries from t
 4. **Company start date** — workspace PRD says 1981 (some docs 1995); official about page gives 1995 for EPS insulation start and 2 Feb 2026 for the XPS plant. 1981 is not published.
 5. **Contact details inside PDFs** — TDS uses info@stayromax.com and old phone; MSDS uses emergency +966 13 837 7166. Website uses approved info@spf-xps.com and +966508886726.
 6. **Company profile editions** — existing site copy and official issue are both 22 pages and textually aligned; existing file retained, official file added. Confirm which edition should be the single public profile.
-7. **HPD validity** — profile shows expiry 2029-07-08; official quality page does not state issuer, reference or validity. Shown as not stated; confirm.
+7. **HPD validity** — The local HPD preview shows identifier 20990485, publication 2026-07-14 and expiry 2029-07-08. Request all 11 pages and verify current status before treating it as project evidence.
 8. **Production figures and rankings** — 60,000 t/year, 7th longest line worldwide, longest in GCC, 50,000 m² factory and 105-country network are SPF-published company statements. Not independently verified.
 9. **Projects** — six official references are material submittal/review records, not confirmed purchase orders or deliveries. Confirm reference permissions before external use.
 10. **Insert dimensions** — block insert TDS text extraction shows thicknesses 60, 75, 100 mm and rough surface; confirm current insert size table with SPF.

@@ -306,3 +306,36 @@ test('shared schedules display board lines without importing them or leaking req
     w.close();
   }
 });
+
+test('technical packages match each product and exclude proposed Geofoam grades', () => {
+  for (const prefix of locales) {
+    const file = prefix+'resources.html';
+    const w = boot(file,'https://example.org/'+file+'#submittal');
+    w.eval(read('product-data.js'));
+    w.eval(read('assets/xps-content.js'));
+    const d=w.document;
+    d.dispatchEvent(new w.Event('DOMContentLoaded'));
+    d.dispatchEvent(new w.Event('stayromax:route'));
+    assert.equal(d.querySelectorAll('#submittal').length,1);
+    const form=d.getElementById('submittal');
+    const [family,area,grade,size]=form.querySelectorAll('select');
+    assert.equal(size.value,'100');
+    assert.equal(area.options.length,6);
+    const files=()=>Array.from(form.querySelectorAll('input:checked'),box=>box.value);
+    assert.deepEqual(files(),['xps-technical-data','xps-msds']);
+    for (const box of form.querySelectorAll('input')) {
+      assert.ok(fs.existsSync('public/assets/docs/'+box.value+'.pdf'));
+      assert.ok(fs.existsSync('public/assets/docs/previews/'+box.value+'.jpg'));
+    }
+    family.selectedIndex=1;
+    family.dispatchEvent(new w.Event('change'));
+    assert.equal(grade.value,'Type 13');
+    assert.deepEqual(files(),['xps-block-insert-technical-data','xps-msds']);
+    family.selectedIndex=2;
+    family.dispatchEvent(new w.Event('change'));
+    assert.deepEqual(files(),['xps-msds']);
+    assert.deepEqual(Array.from(grade.options,o=>o.value),['G1','G2','G4']);
+    assert.ok(size.parentElement.hidden);
+    w.close();
+  }
+});

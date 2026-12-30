@@ -45,18 +45,10 @@
     dialog.querySelector('#xps-preview-title').textContent = title;
     const body = dialog.querySelector('#xps-preview-body');
     body.innerHTML = '';
-    if (type === 'image') {
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = title;
-      body.appendChild(img);
-    } else {
-      const frame = document.createElement('iframe');
-      frame.src = src;
-      frame.title = title;
-      frame.loading = 'lazy';
-      body.appendChild(frame);
-    }
+    const img = document.createElement('img');
+    img.src = type === 'image' ? src : 'assets/docs/previews/' + src.split('/').pop().replace(/\.pdf$/i,'.jpg');
+    img.alt = title;
+    body.appendChild(img);
     const dl = dialog.querySelector('#xps-preview-download');
     dl.href = src;
     if (downloadName) { dl.setAttribute('download', downloadName); } else { dl.removeAttribute('download'); }
@@ -303,17 +295,17 @@
         ur: 'صحت پروڈکٹ اعلان (HPD)',
       },
       desc: {
-        en: 'Health product declaration published on the official website. Issuer, reference and validity are not stated on that page.',
-        ar: 'إقرار المنتج الصحي منشور على الموقع الرسمي. الجهة المصدرة والمرجع والصلاحية غير مذكورة في الصفحة.',
-        hi: 'आधिकारिक वेबसाइट पर प्रकाशित स्वास्थ्य उत्पाद घोषणा। जारीकर्ता, संदर्भ और वैधता उस पृष्ठ पर नहीं दिए गए हैं।',
-        ur: 'سرکاری ویب سائٹ پر شائع صحت پروڈکٹ اعلان۔ جاری کنندہ، حوالہ اور مدتِ اعتبار اس صفحے پر درج نہیں۔',
+        en: 'HPD 20990485 · Page 1 of 11. Prepared by ToxServices LLC for XPS insulation boards.',
+        ar: 'إقرار HPD رقم 20990485 لألواح العزل XPS. الصفحة 1 من 11، إعداد ToxServices LLC.',
+        hi: 'HPD 20990485 · XPS बोर्ड के लिए ToxServices LLC द्वारा तैयार। पृष्ठ 1 / 11।',
+        ur: 'HPD 20990485 · XPS بورڈ کے لیے ToxServices LLC کی تیار کردہ دستاویز۔ صفحہ 1 از 11۔',
       },
       category: 'environmental',
       products: ['xps-board'],
       image: 'assets/images/certs/hpd.webp',
       size: '102 KB',
       docLang: 'English',
-      revision: tr('Validity not stated on official quality page', 'الصلاحية غير مذكورة في صفحة الجودة الرسمية', 'आधिकारिक गुणवत्ता पृष्ठ पर वैधता नहीं दी गई', 'سرکاری کوالٹی صفحے پر مدتِ اعتبار درج نہیں'),
+      revision: '2026-07-14 – 2029-07-08',
       source: 'spf-xps.com/quality.html',
       verified: 'official',
       note: tr('Verify the current HPD reference and expiry directly with SPF before relying on it in a submittal.',
@@ -377,10 +369,10 @@
 
   function resourcesMarkup() {
     const title = tr('Technical Download Centre', 'مركز التنزيلات الفني', 'तकनीकी डाउनलोड केंद्र', 'تکنیکی ڈاؤن لوڈ مرکز');
-    const intro = tr('Direct downloads for verified SPF documents published on the official website, plus a request route for restricted tests, approvals and project documents. Every file shows its scope, language, size and revision status.',
+    const intro = tr('Direct downloads for SPF documents published on the official website, plus a request route for restricted tests, approvals and project documents. Every file shows its scope, language, size and revision status.',
       'تنزيلات مباشرة لوثائق SPF المنشورة على الموقع الرسمي، مع مسار طلب للاختبارات والاعتمادات والوثائق المقيدة. يعرض كل ملف نطاقه ولغته وحجمه وحالة إصداره.',
-      'आधिकारिक वेबसाइट पर प्रकाशित सत्यापित SPF दस्तावेज़ों के लिए सीधे डाउनलोड, और प्रतिबंधित परीक्षण, मंजूरी व परियोजना दस्तावेज़ों के लिए अनुरोध मार्ग। हर फ़ाइल का दायरा, भाषा, आकार और संस्करण स्थिति दिखाई जाती है।',
-      'سرکاری ویب سائٹ پر شائع تصدیق شدہ SPF دستاویزات کے لیے براہِ راست ڈاؤن لوڈ، اور محدود ٹیسٹ، منظوریاں اور منصوبہ دستاویزات کے لیے درخواست کا راستہ۔ ہر فائل کا دائرہ، زبان، سائز اور نظرثانی کی حیثیت دکھائی جاتی ہے۔');
+      'आधिकारिक वेबसाइट पर प्रकाशित SPF दस्तावेज़ों के लिए सीधे डाउनलोड, और प्रतिबंधित परीक्षण, मंजूरी व परियोजना दस्तावेज़ों के लिए अनुरोध मार्ग। हर फ़ाइल का दायरा, भाषा, आकार और संस्करण स्थिति दिखाई जाती है।',
+      'سرکاری ویب سائٹ پر شائع SPF دستاویزات کے لیے براہِ راست ڈاؤن لوڈ، اور محدود ٹیسٹ، منظوریاں اور منصوبہ دستاویزات کے لیے درخواست کا راستہ۔ ہر فائل کا دائرہ، زبان، سائز اور نظرثانی کی حیثیت دکھائی جاتی ہے۔');
     return '<div class="xps-resources">' +
       '<h2>' + esc(title) + '</h2><p class="route-intro">' + esc(intro) + '</p>' +
       '<div class="xps-tools">' +
@@ -475,9 +467,79 @@
     list.innerHTML = cards.length ? cards.join('') : '<p class="xps-empty">' + esc(tr('No documents match these filters. Try another term or clear the filters.', 'لا توجد وثائق مطابقة. جرّب عبارة أخرى أو امسح عوامل التصفية.', 'इन फ़िल्टरों से कोई दस्तावेज़ मेल नहीं खाता। दूसरा शब्द आज़माएँ या फ़िल्टर हटाएँ।', 'ان فلٹرز سے کوئی دستاویز مماثل نہیں۔ دوسرا لفظ آزمائیں یا فلٹر صاف کریں۔')) + '</p>';
   }
 
+  function mountPackage() {
+    if (!window.spfProducts) return;
+    const {board,geofoam} = window.spfProducts;
+    const title = tr('Build a technical submittal','إعداد ملف فني','तकनीकी फ़ाइल बनाएँ','تکنیکی فائل تیار کریں');
+    const families = [tr('Insulation board','لوح عزل','इन्सुलेशन बोर्ड','موصلیت بورڈ'),tr('Block insert','حشوة بلوك','ब्लॉक इन्सर्ट','بلاک انسرٹ'),'XPS Geofoam'];
+    const areas = [tr('Roof','سطح','छत','چھت'),tr('Wall','جدار','दीवार','دیوار'),tr('Floor','أرضية','फ़र्श','فرش'),tr('Foundation','أساسات','नींव','بنیاد'),tr('Cold room','غرفة تبريد','कोल्ड रूम','کولڈ روم'),tr('Panel','لوح مركب','पैनल','پینل')];
+    const labels = [tr('Product','المنتج','उत्पाद','مصنوعات'),tr('Application','التطبيق','उपयोग','استعمال'),tr('Grade','الفئة','ग्रेड','گریڈ'),tr('Thickness (mm)','السماكة (مم)','मोटाई (मिमी)','موٹائی (ملی میٹر)')];
+    const warning = tr('For review only. Confirm grade, availability and revisions with SPF. Older documents may show former contacts and finishes. Boards are smooth only. Rough finish is limited to Type 13 inserts.','للمراجعة فقط. تأكد من الفئة والتوفر والإصدار مع المصنع. قد ترد بيانات اتصال وتشطيبات سابقة في المرفقات. الألواح ملساء فقط والخشونة لحشوات النوع 13 حصراً.','केवल समीक्षा के लिए। ग्रेड, उपलब्धता और संस्करण SPF से जाँचें। पुराने दस्तावेज़ों में पुराने संपर्क और फ़िनिश हो सकते हैं। बोर्ड केवल चिकने हैं। खुरदरी सतह केवल टाइप 13 इन्सर्ट पर है।','صرف جائزے کے لیے۔ گریڈ، دستیابی اور نسخے کی SPF سے تصدیق کریں۔ پرانی دستاویزات میں سابقہ رابطے اور سطحیں ہو سکتی ہیں۔ بورڈ صرف ہموار ہیں۔ کھردری سطح صرف ٹائپ 13 انسرٹ کے لیے ہے۔');
+    const form = document.createElement('form');
+    form.id = 'submittal';
+    form.className = 'document-register';
+    form.innerHTML = '<h2>'+title+'</h2><div class="xps-tools">'+labels.map(label=>'<label>'+label+'<select></select></label>').join('')+'</div><div class="package-options"></div><p class="note">'+warning+'</p><div><button class="xps-btn xps-btn--primary" type="submit">'+tr('Download combined PDF','تحميل ملف PDF المجمع','संयुक्त PDF डाउनलोड करें','مشترکہ PDF ڈاؤن لوڈ کریں')+'</button> <span role="status"></span></div>';
+    document.getElementById('document-library').before(form);
+    const fields = [...form.querySelectorAll('select')];
+    const [family,area,grade,size] = fields;
+    const options = (field,items) => {
+      field.parentElement.hidden = !items.length;
+      field.replaceChildren(...items.map(item=>new Option(item,item)));
+    };
+    options(family,families);
+    const status = form.querySelector('[role=status]');
+    const optionsBox = form.querySelector('.package-options');
+    function refresh() {
+      const index = family.selectedIndex;
+      options(area,index===0 ? areas : []);
+      options(grade,index===0 ? board.grades.map(g=>'Type '+g.id) : index===1 ? ['Type 13'] : geofoam.grades.filter(g=>!g.proposed).map(g=>g.id));
+      options(size,index===0 ? board.thicknesses : []);
+      if (!index) size.value='100';
+      const files = ['xps-msds','xps-company-profile'];
+      if(index!==2) files.unshift(index===0?'xps-technical-data':'xps-block-insert-technical-data');
+      optionsBox.replaceChildren();
+      if(index===2) {
+        const note=document.createElement('p');
+        note.textContent=tr('Request a current Geofoam datasheet from SPF separately.','اطلب ورقة بيانات الجيوفوم الحالية من المصنع بشكل منفصل.','Geofoam की वर्तमान डेटा शीट SPF से अलग से माँगें।','Geofoam کی موجودہ ڈیٹا شیٹ SPF سے الگ طلب کریں۔');
+        optionsBox.append(note);
+      }
+      for (const file of files) {
+        const label=document.createElement('label');
+        const box=document.createElement('input');
+        box.type='checkbox'; box.value=file; box.checked=file!=='xps-company-profile';
+        const entry=documents.find(doc=>doc.file==='assets/docs/'+file+'.pdf');
+        label.append(box,' '+entry.title[lang]);
+        optionsBox.append(label);
+      }
+      status.textContent='';
+    }
+    refresh();
+    family.onchange=refresh;
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      const files=[...optionsBox.querySelectorAll('input:checked')].map(box=>box.value);
+      if(!files.length) { status.textContent=tr('Select a document.','اختر وثيقة.','दस्तावेज़ चुनें।','دستاویز منتخب کریں۔'); return; }
+      const rows=fields.map((field,i)=>[labels[i],field.value]).filter(row=>row[1]);
+      if(family.selectedIndex===2) rows.push(['L × W × H',geofoam.blockMm.join(' × ')+' mm']);
+      const button=form.querySelector('button');
+      button.disabled=true;
+      status.textContent='PDF …';
+      try {
+        const {buildPackage}=await import('./submittal.js');
+        await buildPackage({lang,rows,warning,files});
+        status.textContent='';
+      } catch (error) {
+        console.error(error);
+        status.textContent=tr('Could not prepare the PDF. Retry or download each file below.','تعذر إعداد الملف. أعد المحاولة أو حمّل الوثائق أدناه.','PDF नहीं बन सकी। नीचे से अलग फ़ाइलें डाउनलोड करें।','PDF نہیں بن سکی۔ نیچے الگ فائلیں ڈاؤن لوڈ کریں۔');
+      } finally { button.disabled=false; }
+    };
+  }
+
   function mountResources() {
     const library = document.getElementById('document-library');
     if (!library) { return; }
+    document.getElementById('submittal')?.remove();
+    mountPackage();
     library.innerHTML = resourcesMarkup();
     updateResources();
   }
@@ -493,9 +555,9 @@
       valid: tr('Version 23 March 2026 · valid until 22 March 2031', 'الإصدار 23 مارس 2026 · صالح حتى 22 مارس 2031', 'संस्करण 23 मार्च 2026 · 22 मार्च 2031 तक वैध', 'ورژن 23 مارچ 2026 · 22 مارچ 2031 تک معتبر'),
       scope: tr('Declared to ISO 14025 and EN 15804+A2. One declaration per board type.', 'مُعلن وفق ISO 14025 وEN 15804+A2. إقرار لكل فئة من الألواح.', 'ISO 14025 और EN 15804+A2 के अनुसार घोषित। प्रत्येक बोर्ड प्रकार के लिए एक घोषणा।', 'ISO 14025 اور EN 15804+A2 کے مطابق اعلان۔ ہر بورڈ قسم کے لیے ایک اعلان۔') },
     { id: 'hpd', img: 'hpd.webp', name: tr('Health Product Declaration (HPD)', 'إقرار المنتج الصحي (HPD)', 'स्वास्थ्य उत्पाद घोषणा (HPD)', 'صحت پروڈکٹ اعلان (HPD)'),
-      issuer: tr('Not stated on official quality page', 'غير مذكورة في صفحة الجودة الرسمية', 'आधिकारिक गुणवत्ता पृष्ठ पर नहीं', 'سرکاری کوالٹی صفحے پر درج نہیں'), ref: tr('Not stated on official page', 'غير مذكور في الصفحة الرسمية', 'आधिकारिक पृष्ठ पर नहीं', 'سرکاری صفحے پر درج نہیں'), product: tr('XPS insulation', 'عزل XPS', 'XPS इन्सुलेशन', 'XPS موصلیت'),
-      valid: tr('Validity not stated on official page', 'الصلاحية غير مذكورة في الصفحة الرسمية', 'आधिकारिक पृष्ठ पर वैधता नहीं', 'سرکاری صفحے پر مدتِ اعتبار درج نہیں'),
-      scope: tr('Published as a health product declaration. Confirm reference and expiry with SPF.', 'منشور كإقرار منتج صحي. أكّد المرجع وتاريخ الانتهاء مع المصنع.', 'स्वास्थ्य उत्पाद घोषणा के रूप में प्रकाशित। SPF से संदर्भ और समाप्ति पुष्टि करें।', 'صحت پروڈکٹ اعلان کے طور پر شائع۔ SPF سے حوالہ اور میعاد کی تصدیق کریں۔') },
+      issuer: tr('Not stated on official quality page', 'غير مذكورة في صفحة الجودة الرسمية', 'आधिकारिक गुणवत्ता पृष्ठ पर नहीं', 'سرکاری کوالٹی صفحے پر درج نہیں'), ref: 'HPD 20990485', product: tr('XPS insulation', 'عزل XPS', 'XPS इन्सुलेशन', 'XPS موصلیت'),
+      valid: '2026-07-14 – 2029-07-08',
+      scope: tr('Page 1 of 11. Request the full declaration from SPF.', 'الصفحة 1 من 11. اطلب الإقرار الكامل من المصنع.', 'पृष्ठ 1 / 11। पूर्ण घोषणा SPF से माँगें।', 'صفحہ 1 از 11۔ مکمل دستاویز SPF سے طلب کریں۔') },
     { id: 'iso-9001', img: 'iso-9001.webp', name: 'ISO 9001:2015 — ' + tr('Quality management', 'إدارة الجودة', 'गुणवत्ता प्रबंधन', 'کوالٹی مینجمنٹ'),
       issuer: 'Certification Assurance International (CAI)', ref: 'KSA-Q-900429', product: tr('SPF — manufacture and supply of XPS products', 'SPF — تصنيع وتوريد منتجات XPS', 'SPF — XPS उत्पादों का निर्माण और आपूर्ति', 'SPF — XPS مصنوعات کی تیاری اور فراہمی'),
       valid: tr('Issued 11 July 2026 · valid until 10 July 2029', 'صادرة في 11 يوليو 2026 · صالحة حتى 10 يوليو 2029', 'जारी 11 जुलाई 2026 · 10 जुलाई 2029 तक वैध', 'جاری 11 جولائی 2026 · 10 جولائی 2029 تک معتبر'),

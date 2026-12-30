@@ -802,3 +802,13 @@ body[data-portal] {
 .register-head .btn { white-space: normal; }
 
 .document-register .table-scroll { overflow-x: auto; }
+
+#submittal { scroll-margin-top: 120px; }
+#submittal .xps-tools { margin:0; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+.package-options { display:flex; gap:14px 24px; flex-wrap:wrap; font-size:14px; }
+.package-options label { overflow-wrap:anywhere; cursor:pointer; }
+.package-options input { accent-color:#005e87; }
+
+#submittal .package-options input { width:18px; min-height:0; height:18px; flex:none; margin:0; }
+#submittal .package-options label { display:flex; align-items:center; gap:10px; }
+#submittal .package-options { display:grid; gap:12px; }
