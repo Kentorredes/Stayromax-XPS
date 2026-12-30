@@ -1042,3 +1042,18 @@ html:is(:lang(ar), :lang(ur)) .brand span { letter-spacing: normal; white-space:
 }
 
 html:lang(ur) .hero-bottom .material-spec { line-height: 1.6; }
+
+.board-schedule { margin-block: 2rem; }
+.schedule-scroll { overflow-x:auto; }
+.board-schedule table { width:100%; border-collapse:collapse; text-align:start; }
+.board-schedule :is(td,th) { text-align:start; padding:1rem; border-bottom:1px solid var(--line); }
+.board-schedule thead { background:#edf6fa; }
+.board-schedule h2 { margin-top:2rem; font-size:1.25rem; }
+.board-schedule .actions { margin-block:1rem; }
+@media print {
+  body:has(.board-schedule) :is(header,footer,canvas,button,.actions,.breadcrumbs,.skip-link) { display:none!important; }
+  body:has(.board-schedule) .board-schedule .actions { display:flex!important; }
+  body:has(.board-schedule) .route-page { padding:0; }
+  .schedule-scroll { overflow:visible; }
+  .board-schedule tr { break-inside:avoid; }
+}

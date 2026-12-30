@@ -13,7 +13,7 @@ const syncUrlLang = value => {
   const hashQuery = new URLSearchParams(hash.includes('?') ? hash.split('?').slice(1).join('?') : '');
   if (search.has('lang')) { search.set('lang', value); }
   if (hashQuery.has('lang')) { hashQuery.set('lang', value); }
-  const path = location.protocol === 'file:' ? location.pathname : pagePath(document.body.dataset.page, value);
+  const path = location.protocol === 'file:' ? location.pathname : currentPath(document.body.dataset.page, value);
   const searchPart = search.toString() ? `?${search}` : '';
   const hashPart = hashBase + (hashQuery.toString() ? `?${hashQuery}` : '');
   history.replaceState(null, '', `${path}${searchPart}${hashPart}`);
@@ -227,7 +227,12 @@ const applicationExtras = ['coldroom', 'panels', 'inserts', 'geofoam'];
 const applicationKeys = ['roof', 'wall', 'floor', 'foundation', 'specialized', ...applicationExtras];
 let showInsert=new URLSearchParams(location.search).get('sample')==='insert';
 let roofSystem=urlParams().get('system')==='conventional'?'conventional':'inverted';
-let route='home',application=['applications','solutions'].includes(document.body.dataset.page)&&applicationKeys.includes(urlParams().get('application'))?urlParams().get('application'):'roof',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,inspect=false,toastTimer;
+const guide = document.body.dataset.guide;
+const assemblyGuide = applicationKeys.includes(guide);
+const meetingTitle = () => t('Request a meeting','طلب اجتماع');
+const guidePath = (key, language) => '/' + (supported(language) && language !== 'en' ? language + '-' : '') + (key === 'meeting' ? key : 'application-' + key);
+const currentPath = (key, language) => guide && key === document.body.dataset.page ? guidePath(guide, language) : pagePath(key, language);
+let route='home',application=assemblyGuide ? guide : ['applications','solutions'].includes(document.body.dataset.page)&&applicationKeys.includes(urlParams().get('application'))?urlParams().get('application'):'roof',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,inspect=false,toastTimer;
 function t(en,ar) {
   if (lang === 'ar') return typeof ar === 'string' ? ar.replace(/<bdi>XPS<\/bdi>|(?<!\()\bXPS\b/g,'إكس بي إس') : ar;
   if (lang === 'en') return en;
@@ -321,9 +326,11 @@ function pagePath(key, language) {
 }
 function updateMetadata() {
   const copy = pageCopy[route];
-  const title = t(copy[0], copy[1]) + t(' | STAYROMAX XPS', ' | ستايروماكس XPS');
-  const description = t(copy[2], copy[3]);
-  const url = siteOrigin + pagePath(route, lang);
+  const detail = assemblyGuide && route === 'applications' ? guideData(guide) : null;
+  const meeting = guide === 'meeting' && route === 'contact';
+  const title = (detail ? detail.title : meeting ? meetingTitle() : t(copy[0], copy[1])) + t(' | STAYROMAX XPS', ' | ستايروماكس XPS');
+  const description = detail ? detail.p : meeting ? [t('Plant visit','زيارة المصنع'),t('Video call','مكالمة مرئية'),t('Phone call','مكالمة هاتفية')].join(' · ') + ' | SPF' : t(copy[2], copy[3]);
+  const url = siteOrigin + currentPath(route, lang);
   const image = siteOrigin + '/assets/images/stayromax-' + (lang === 'ar' ? 'ar' : 'en') + '.png';
   const alt = t('STAYROMAX XPS insulation boards from SPF Company Limited', 'ألواح ستايروماكس للعزل من SPF Company Limited');
   document.title = title;
@@ -339,7 +346,7 @@ function updateMetadata() {
   meta('robots', route === 'cart' ? 'noindex,follow' : 'index,follow,max-image-preview:large');
   set('link[rel=canonical]', 'link', { rel: 'canonical', href: url });
   for (const language of [...Object.keys(languages), 'x-default']) {
-    set('link[hreflang="' + language + '"]', 'link', { rel: 'alternate', hreflang: language, href: siteOrigin + pagePath(route, language) });
+    set('link[hreflang="' + language + '"]', 'link', { rel: 'alternate', hreflang: language, href: siteOrigin + currentPath(route, language) });
   }
   const social = { title, description, image, 'image:alt': alt };
   const graph = { ...social, type: 'website', url, site_name: 'STAYROMAX XPS', locale: {en:'en_SA',ar:'ar_SA',ur:'ur_PK',hi:'hi_IN'}[lang],
@@ -484,7 +491,10 @@ function portalLink(page) {
   };
   return `<a href="${page}/${lang === 'en' ? 'index' : lang}.html">${labels[page][lang]}</a>`;
 }
-function header(){return `<div class="header-inner"><a class="brand" href="index.html"><img src="${assets.logo}" alt="STAYROMAX" width="151" height="43"><span>${t('XPS','XPS')}<br>${t('INSULATION','عزل حراري')}</span></a><nav class="nav" aria-label="${t('Main navigation','التنقل الرئيسي')}">${link('products')}${link('solutions')}${link('applications')}<details class="nav-details"><summary>${t('Company','الشركة')}</summary><div class="nav-pop">${['about','manufacturing','quality','projects','careers','contact'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}${portalLink('export')}</div></details><details class="nav-details"><summary>${t(...names.resources)}</summary><div class="nav-pop">${link('resources')}${portalLink('knowledge')}${portalLink('faq')}</div></details>${link('quote',t('Request a quote','طلب عرض سعر'),'nav-quote')}</nav><div class="header-tools">${languageMenu()}<button class="basket-button" data-open-cart aria-label="${basketLabel(cart.reduce((s,c)=>s+c.quantity,0))}">${icon('cart')}<span class="count" data-count>${cart.reduce((s,c)=>s+c.quantity,0)}</span></button><button class="menu-button" data-menu aria-controls="mobile-navigation" aria-label="${t('Open navigation menu','افتح قائمة التنقل')}" aria-expanded="false">${icon('menu')}</button></div></div><nav class="mobile-panel" id="mobile-navigation" aria-label="${t('Mobile navigation','قائمة الجوال')}">${Object.keys(names).filter(k=>!['product','cart','home','terms','privacy'].includes(k)).map(k=>link(k)+(k==='about'?profileLink():'')).join('')}${portalLink('knowledge')}${portalLink('faq')}${portalLink('export')}</nav>`}
+function meetingLink() {
+  return `<a href="${guidePath('meeting', lang)}">${meetingTitle()}</a>`;
+}
+function header(){return `<div class="header-inner"><a class="brand" href="index.html"><img src="${assets.logo}" alt="STAYROMAX" width="151" height="43"><span>${t('XPS','XPS')}<br>${t('INSULATION','عزل حراري')}</span></a><nav class="nav" aria-label="${t('Main navigation','التنقل الرئيسي')}">${link('products')}${link('solutions')}${link('applications')}<details class="nav-details"><summary>${t('Company','الشركة')}</summary><div class="nav-pop">${['about','manufacturing','quality','projects','careers','contact'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}${portalLink('export')}${meetingLink()}</div></details><details class="nav-details"><summary>${t(...names.resources)}</summary><div class="nav-pop">${link('resources')}${portalLink('knowledge')}${portalLink('faq')}</div></details>${link('quote',t('Request a quote','طلب عرض سعر'),'nav-quote')}</nav><div class="header-tools">${languageMenu()}<button class="basket-button" data-open-cart aria-label="${basketLabel(cart.reduce((s,c)=>s+c.quantity,0))}">${icon('cart')}<span class="count" data-count>${cart.reduce((s,c)=>s+c.quantity,0)}</span></button><button class="menu-button" data-menu aria-controls="mobile-navigation" aria-label="${t('Open navigation menu','افتح قائمة التنقل')}" aria-expanded="false">${icon('menu')}</button></div></div><nav class="mobile-panel" id="mobile-navigation" aria-label="${t('Mobile navigation','قائمة الجوال')}">${Object.keys(names).filter(k=>!['product','cart','home','terms','privacy'].includes(k)).map(k=>link(k)+(k==='about'?profileLink():'')).join('')}${portalLink('knowledge')}${portalLink('faq')}${portalLink('export')}${meetingLink()}</nav>`}
 const factoryMap = 'https://www.google.com/maps/search/?api=1&query=' +
   encodeURIComponent('Second Industrial City, Dammam, Saudi Arabia');
 function factoryAddress() {
@@ -518,6 +528,11 @@ function footer() {
   </div>`;
 }
 
+function guideData(key) {
+  const data = applicationData(key);
+  if (key !== 'roof') return data;
+  return {...data, title:{en:'XPS roof insulation',ar:'عزل الأسطح بألواح XPS',hi:'XPS छत इन्सुलेशन',ur:'چھت کے لیے XPS موصلیت'}[lang]};
+}
 function applicationData(key) {
   const data = {
     roof: {
@@ -816,11 +831,11 @@ function applicationActions(key) {
 }
 function applicationSheet(key) {
   const data = applicationData(key);
-  return `${applicationTabs(true)}
+  return `${assemblyGuide ? '' : applicationTabs(true)}
     <article class="application-sheet" data-application-sheet="${key}">
       <div class="explorer-body">
         <div class="explorer-info">
-          <div class="application-head"><p class="eyebrow">${t('Application', 'التطبيق')}</p><h2>${data.title}</h2><p>${data.p}</p></div>
+          <div class="application-head"><p class="eyebrow">${t('Application', 'التطبيق')}</p>${assemblyGuide ? '' : `<h2>${data.title}</h2><p>${data.p}</p>`}</div>
           ${key === 'roof' ? roofComparison() : applicationDiagram(key, data)}
           <div class="layer-block"><h3>${t('Layers in this illustrative assembly', 'الطبقات في هذا التركيب التوضيحي')}</h3>
             <ol class="assembly-list" data-assembly="${key}">${data.layers.map(layer => `<li>${layer[0]}</li>`).join('')}</ol>
@@ -1512,7 +1527,14 @@ function syncApplicationUrl() {
   }
   localizeLinks();
 }
-function applicationsPage(){return intro(guideText('app'),guideText('tip')) + `<div id="application-copy" class="assembly-explorer">${applicationContent()}</div>`;}
+function applicationsPage() {
+  const detail = assemblyGuide ? guideData(guide) : null;
+  const index = applicationTabKeys.filter(([key]) => key !== 'specialized').map(([key,en,ar]) =>
+    `<a class="text-link" href="${guidePath(key,lang)}"${guide === key ? ' aria-current="page"' : ''}>${t(en,ar)}${icon()}</a>`).join('');
+  return (detail ? intro(detail.title,detail.p) : intro(guideText('app'),guideText('tip'))) +
+    `<div id="application-copy" class="assembly-explorer">${applicationContent()}</div>
+    <section class="guide-directory"><h2>${n('applications')}</h2><nav aria-label="${n('applications')}">${index}</nav></section>`;
+}
 function factoryTour() {
   const views = [
     ['002', t("Inspecting boards on the production line","فحص الألواح على خط الإنتاج")], ['004', t("Packed boards in storage","الألواح المغلّفة في المستودع")], ['005', t("Loading boards for dispatch","تحميل الألواح للشحن")],
@@ -2395,11 +2417,11 @@ document.addEventListener('click', event => {
   renderResources();
   search.focus();
 });
-function meetingForm() {
+function meetingForm(standalone=false) {
   const types = [['plant', t('Plant visit','زيارة المصنع')], ['video', t('Video call','مكالمة مرئية')], ['phone', t('Phone call','مكالمة هاتفية')]];
   const times = [['', t('Select a time window','اختر الفترة الزمنية')], ['09:00–11:00', t('09:00–11:00','09:00–11:00')], ['11:00–13:00', t('11:00–13:00','11:00–13:00')], ['13:00–15:00', t('13:00–15:00','13:00–15:00')], ['15:00–17:00', t('15:00–17:00','15:00–17:00')]];
-  return `<section class="meeting-section" id="meeting" aria-labelledby="meeting-title">
-    <h2 id="meeting-title">${t('Request a meeting','طلب اجتماع')}</h2>
+  return `<section class="meeting-section" id="meeting" aria-label="${meetingTitle()}">
+    ${standalone ? '' : `<h2 id="meeting-title">${meetingTitle()}</h2>`}
     <p>${t('Choose a plant visit, video call or phone call and share your preferred date and time. Hours are shown in Saudi time (UTC+3). SPF confirms availability by reply; a request is not a confirmed booking.','اختر زيارة للمصنع أو مكالمة مرئية أو هاتفية وحدّد التاريخ والوقت المفضلين. الأوقات بتوقيت السعودية (UTC+3). يؤكد المصنع التوفر بالرد؛ الطلب ليس حجزًا مؤكدًا.')}</p>
     <form id="meeting-form" novalidate><div class="meeting-fields">
       <div><label class="field-label" for="meeting-type">${t('Meeting type','نوع الاجتماع')} *</label><select id="meeting-type" name="meetingType" required>${types.map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select></div>
@@ -2773,8 +2795,14 @@ function totalsFor(items) {
 function summaryLabels() {
   return [t('Boards','عدد الألواح'),t('Nominal coverage','التغطية الاسمية'),estimateText('volume')];
 }
+const boardTools = {
+  en: ['Share board selection','Copy link','Link copied','Board schedule','Print schedule','Reference documents','Check the revision and grade with SPF before submitting. This schedule is an estimate.'],
+  ar: ['مشاركة اختيار الألواح','نسخ الرابط','تم نسخ الرابط','جدول الألواح','طباعة الجدول','الوثائق المرجعية','تحقق من الإصدار والفئة مع المصنع قبل التقديم. هذا الجدول تقديري.'],
+  hi: ['बोर्ड चयन साझा करें','लिंक कॉपी करें','लिंक कॉपी हुआ','बोर्ड सूची','सूची प्रिंट करें','संदर्भ दस्तावेज़','जमा करने से पहले SPF से संस्करण और ग्रेड की पुष्टि करें। यह सूची अनुमानित है।'],
+  ur: ['بورڈ کا انتخاب شیئر کریں','لنک کاپی کریں','لنک کاپی ہو گیا','بورڈ کی فہرست','فہرست پرنٹ کریں','حوالہ جاتی دستاویزات','جمع کرانے سے پہلے SPF سے نسخے اور گریڈ کی تصدیق کریں۔ یہ فہرست تخمینی ہے۔']
+};
 function downloadButton(scope) {
-  return `<button type="button" class="text-link selection-download" data-pdf="${scope}">${estimateText('download')} ↓</button>`;
+  return `<button type="button" class="text-link selection-download" data-pdf="${scope}">${estimateText('download')} ↓</button> <button type="button" class="text-link" data-share-boards="${scope}">${boardTools[lang][scope === 'shared' ? 1 : 0]}</button>`;
 }
 function boardTotals(items=cart) {
   const labels=summaryLabels();
@@ -2801,9 +2829,17 @@ function sharedBoards() {
 function sharedPage() {
   const items=sharedBoards();
   if(!items.length)return intro(estimateText('bad'),'')+link('products');
-  return intro(estimateText('title'),estimateText('note'))+
-    items.map(c=>`<p class="selection-line"><bdi>STAYROMAX XPS × ${c.quantity}</bdi> · ${configLabel(c)}</p>`).join('')+
-    boardTotals(items)+`<div class="actions"><button class="btn btn-primary" data-import-boards>${t('Add to quote','أضف إلى طلب السعر')}</button>${downloadButton('shared')}</div>`;
+  const labels = boardTools[lang];
+  const headings = summaryLabels();
+  const rows = items.map(item => `<tr><th scope="row">${escape(configLabel(item))}</th>${totalsFor([item]).map(value => '<td><bdi>'+escape(value)+'</bdi></td>').join('')}</tr>`).join('');
+  return intro(labels[3],estimateText('note')) +
+    `<section class="board-schedule"><div tabindex="0" class="schedule-scroll" role="region" aria-label="${labels[3]}">
+    <table><thead><tr><th scope="col">STAYROMAX XPS</th>${headings.map(h=>'<th scope="col">'+escape(h)+'</th>').join('')}</tr></thead>
+    <tbody>${rows}</tbody></table></div>${boardTotals(items)}
+    <h2>${labels[5]}</h2><p>${labels[6]}</p>
+    <div class="actions"><a class="text-link" href="assets/docs/xps-technical-data.pdf">XPS · TDS (PDF)</a>
+    <a class="text-link" href="assets/docs/xps-msds.pdf">XPS · MSDS (PDF)</a>${link('resources')}</div>
+    <button type="button" class="text-link" data-print-schedule>${labels[4]}</button></section>` +`<div class="actions"><button class="btn btn-primary" data-import-boards>${t('Add to quote','أضف إلى طلب السعر')}</button>${downloadButton('shared')}</div>`;
 }
 document.addEventListener('click',async event=>{
   if(event.target.closest('[data-import-boards]')) {
@@ -2813,6 +2849,26 @@ document.addEventListener('click',async event=>{
     cart.push(...items);
     history.replaceState(null,'',location.pathname);
     persistCart();
+    return;
+  }
+  if (event.target.closest('[data-print-schedule]')) { window.print(); return; }
+  const share = event.target.closest('[data-share-boards]');
+  if (share) {
+    const scope = share.dataset.shareBoards;
+    if (scope === 'single' && document.querySelector('[data-config=quantity]')?.reportValidity() === false) return;
+    const items = scope === 'single' ? [cartItem(config)] : scope === 'shared' ? sharedBoards() : cart.map(cartItem);
+    if (!items.length || items.length > 100) return notify(estimateText('bad'));
+    const url = new URL(selectionLink(items));
+    if (/^https?:$/.test(location.protocol)) {
+      url.protocol = location.protocol;
+      url.host = location.host;
+    }
+    if (scope !== 'shared') {
+      window.open(url.href, '_blank', 'noopener,noreferrer');
+    } else {
+      try { await navigator.clipboard.writeText(url.href); notify(boardTools[lang][2]); }
+      catch { window.prompt(boardTools[lang][1], url.href); }
+    }
     return;
   }
   const button=event.target.closest('[data-pdf]');
@@ -2909,6 +2965,11 @@ function factoryContact() {
     </div></section>`;
 }
 function formPage(quote=false) {
+  if (!quote && guide === 'meeting') {
+    return intro(meetingTitle()) + '<div class="request-layout"><div class="request-main">' +
+      meetingForm(true) +
+      '</div><aside>' + factoryContact() + '</aside></div>';
+  }
   const doc = !quote && requestedDocument();
   const review = quote && urlParams().has('grade') && requestContext();
   const heading = review ? t('Request a grade review', 'اطلب مراجعة الفئة') : quote ? t('Request a project quote','اطلب عرض سعر لمشروعك') :

@@ -2,15 +2,32 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://stayromax-xps.pages.dev/</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/about</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/application-coldroom</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/application-floor</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/application-foundation</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/application-geofoam</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/application-inserts</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/application-panels</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/application-roof</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/application-wall</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/applications</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-about</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-application-coldroom</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-application-floor</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-application-foundation</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-application-geofoam</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-application-inserts</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-application-panels</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-application-roof</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-application-wall</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-applications</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-block-insert</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-careers</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-contact</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-geofoam</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-manufacturing</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ar-meeting</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-privacy</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-product</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ar-products</loc></url>
@@ -42,12 +59,21 @@
   <url><loc>https://stayromax-xps.pages.dev/geofoam</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-about</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-application-coldroom</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-application-floor</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-application-foundation</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-application-geofoam</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-application-inserts</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-application-panels</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-application-roof</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-application-wall</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-applications</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-block-insert</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-careers</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-contact</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-geofoam</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-manufacturing</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/hi-meeting</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-privacy</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-product</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/hi-products</loc></url>
@@ -66,6 +92,7 @@
   <url><loc>https://stayromax-xps.pages.dev/knowledge/hi</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/knowledge/ur</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/manufacturing</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/meeting</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/news/</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/news/ar</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/news/hi</loc></url>
@@ -81,12 +108,21 @@
   <url><loc>https://stayromax-xps.pages.dev/terms</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-about</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-application-coldroom</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-application-floor</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-application-foundation</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-application-geofoam</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-application-inserts</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-application-panels</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-application-roof</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-application-wall</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-applications</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-block-insert</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-careers</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-contact</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-geofoam</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-manufacturing</loc></url>
+  <url><loc>https://stayromax-xps.pages.dev/ur-meeting</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-privacy</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-product</loc></url>
   <url><loc>https://stayromax-xps.pages.dev/ur-products</loc></url>

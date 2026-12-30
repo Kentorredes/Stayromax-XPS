@@ -265,3 +265,44 @@ test('localized library preserves both printable summaries and anchored links', 
     w.close();
   }
 });
+
+test('standalone applications and meeting pages preserve the selected language and request context', () => {
+  for (const prefix of locales) {
+    const index = new JSDOM(read(prefix+'applications.html')).window.document;
+    const links = [...index.querySelectorAll('.guide-directory a')];
+    assert.equal(links.length,8);
+    for (const a of links) {
+      const path = a.getAttribute('href');
+      assert.ok(path.startsWith('/'+prefix+'application-'));
+      const doc = new JSDOM(read(path.slice(1)+'.html')).window.document;
+      const key = doc.body.dataset.guide;
+      assert.equal(doc.querySelector('[data-application-sheet]').dataset.applicationSheet,key);
+      const quote = new URL(doc.querySelector('[data-discuss]').getAttribute('href'),'https://example.org/');
+      assert.equal(quote.searchParams.get('application'), key);
+      assert.equal(quote.pathname, '/'+prefix+'quote');
+      assert.ok(doc.querySelector('main .layer-notes'));
+      assert.equal(doc.querySelectorAll('main h1').length,1);
+    }
+    const meeting = new JSDOM(read(prefix+'meeting.html')).window.document;
+    assert.equal(meeting.querySelectorAll('main form').length,1);
+    assert.ok(meeting.querySelector('#meeting-form [name=meetingTime]'));
+  }
+});
+
+test('shared schedules display board lines without importing them or leaking request data', () => {
+  for (const prefix of locales) {
+    const file=prefix+'cart.html';
+    const w=boot(file,'https://example.org/'+file+'?boards=1700000a3111002&name=PrivateName');
+    const d=w.document;
+    assert.equal(d.querySelectorAll('.board-schedule tbody tr').length,2);
+    assert.equal(d.querySelectorAll('.board-schedule a[href$=".pdf"]').length,2);
+    assert.ok(d.querySelector('[data-print-schedule]'));
+    assert.ok(d.querySelector('[data-import-boards]'));
+    assert.ok(!d.querySelector('main').textContent.includes('PrivateName'));
+    let copied;
+    w.prompt=(_,link)=>{copied=link;};
+    d.querySelector('[data-share-boards]').click();
+    assert.equal(new URL(copied).search,'?boards=1700000a3111002');
+    w.close();
+  }
+});
