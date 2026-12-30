@@ -17,10 +17,12 @@ const urls = new Set();
 const titles = new Set();
 let origin;
 const familyPages = ['block-insert','geofoam'];
-const files = fs.readdirSync('public').filter(f => f.endsWith('.html') && !/^(ar|hi|ur)[-.]|^scroll-preview/.test(f) && !familyPages.includes(f.slice(0,-5)));
-for (const name of [...files,...familyPages.map(key=>key+'.html')]) {
+const guides = ['roof','wall','floor','foundation','coldroom','panels','inserts','geofoam'];
+const files = fs.readdirSync('public').filter(f => f.endsWith('.html') && !/^(ar|hi|ur)[-.]|^scroll-preview/.test(f) && !/^application-|^meeting\.html/.test(f) && !familyPages.includes(f.slice(0,-5)));
+for (const name of [...files,...familyPages.map(key=>key+'.html'), ...guides.map(key=>'application-'+key+'.html'), 'meeting.html']) {
   const family = familyPages.includes(name.slice(0,-5)) ? name.slice(0,-5) : '';
-  const original = family ? read('products.html').replace('<body ', '<body data-family="'+family+'" ') : read(name);
+  const guide = name.startsWith('application-') ? name.slice(12,-5) : name === 'meeting.html' ? 'meeting' : '';
+  const original = guide ? read(guide === 'meeting' ? 'contact.html' : 'applications.html').replace('<body ', '<body data-guide="'+guide+'" ') : family ? read('products.html').replace('<body ', '<body data-family="'+family+'" ') : read(name);
   for (const lang of ['en', 'ar', 'ur', 'hi']) {
     const { window } = new JSDOM(original, {
       url: 'http://localhost/' + name + '?lang=' + lang, runScripts: 'outside-only', pretendToBeVisual: true
@@ -82,9 +84,16 @@ for (const name of [...files,...familyPages.map(key=>key+'.html')]) {
       hi: '3D दृश्य, उत्पाद विकल्प और अनुरोध फ़ॉर्म के लिए JavaScript चालू करें।'
     };
     html = html.replace(/<noscript><section[^]*?<\/section><\/noscript>/, '<noscript><section class="wrap"><p>' + fallback[lang] + '</p></section></noscript>');
-    if (family === 'geofoam') html = html.replace(/^[ \t]+$/gm, '');
+    if (family === 'geofoam' || guide === 'meeting') html = html.replace(/^[ \t]+$/gm, '');
     write(target, html.replace(/\r?\n/g, '\n'));
     window.close();
+  }
+}
+for (const dir of fs.readdirSync('public', {withFileTypes:true})) {
+  if (!dir.isDirectory() || !fs.existsSync('public/'+dir.name+'/index.html')) continue;
+  for (const locale of ['index','ar','hi','ur']) {
+    const page = new JSDOM(read(dir.name+'/'+locale+'.html')).window.document;
+    urls.add(page.querySelector('link[rel=canonical]').href);
   }
 }
 write('sitemap.xml', ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

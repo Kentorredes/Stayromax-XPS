@@ -13,7 +13,7 @@ const syncUrlLang = value => {
   const hashQuery = new URLSearchParams(hash.includes('?') ? hash.split('?').slice(1).join('?') : '');
   if (search.has('lang')) { search.set('lang', value); }
   if (hashQuery.has('lang')) { hashQuery.set('lang', value); }
-  const path = location.protocol === 'file:' ? location.pathname : pagePath(document.body.dataset.page, value);
+  const path = location.protocol === 'file:' ? location.pathname : currentPath(document.body.dataset.page, value);
   const searchPart = search.toString() ? `?${search}` : '';
   const hashPart = hashBase + (hashQuery.toString() ? `?${hashQuery}` : '');
   history.replaceState(null, '', `${path}${searchPart}${hashPart}`);
@@ -81,12 +81,125 @@ const quoteProducts = [
   ['xps-board', 'XPS insulation board · Smooth finish', 'لوح عزل XPS · سطح أملس'],
   ['shapes', 'Custom XPS shape', 'شكل مخصص من إكس بي إس'],
   ['assistance', 'Technical assistance', 'مساعدة فنية'],
+  ['geofoam', 'XPS Geofoam · Standard block 2500 × 700 × 400 mm', 'جيوفوم XPS · القطعة القياسية 2500 × 700 × 400 مم'],
 ];
+const GEO_KEY = 'stayromax:geofoam-estimate';
+const INSERT_KEY = 'stayromax:insert-draft';
+const insertDesigns = window.spfProducts?.insertDesigns || [
+  { no: '01', block: [40, 25, 20], insert: [40, 20, 10] },
+  { no: '02', block: [40, 30, 20], insert: [40, 20, 10] },
+  { no: '03', block: [40, 25, 20], insert: [40, 20, 11.5] },
+  { no: '04', block: [40, 30, 20], insert: [40, 20, 11.5] },
+  { no: '05', block: [40, 20, 20], insert: [40, 20, 7.5] },
+  { no: '06', block: [40, 19, 20], insert: [40, 19, 7.5] },
+  { no: '07', block: [39, 20, 20], insert: [39, 20, 6] },
+  { no: '08', block: [39.5, 20, 20], insert: [39.5, 20, 6] },
+  { no: '09', block: [40, 20, 20], insert: [40, 20, 6] },
+];
+const insertDensities = window.spfProducts?.insertDensities || [
+  { density: '30–32', compressive: '210–224' },
+  { density: '32–35', compressive: '224–245' },
+  { density: '38–42', compressive: '266–294' },
+  { density: '42–45', compressive: '295–315' },
+];
+const geoGrades = window.spfProducts?.geofoam?.grades || [
+  { id: 'G1', density: '32–35', compressive: 105, flexural: 414, ref: 'XPS 29', proposed: false },
+  { id: 'G2', density: '38–40', compressive: 160, flexural: 517, ref: 'XPS 36', proposed: false },
+  { id: 'G3', density: '42–45', compressive: 220, flexural: 600, ref: 'XPS 36', proposed: true },
+  { id: 'G4', density: '48–50', compressive: 280, flexural: 689, ref: 'XPS 48', proposed: false },
+];
+const standardGeoBlock = window.spfProducts?.geofoam?.blockMm || [2500, 700, 400];
+const defaultGeo = { length: '', width: '', depth: '', allowance: '0', units: false, unit: ['2500', '700', '400'], grade: '', notes: '' };
+const geoValues = { ...defaultGeo, ...read(GEO_KEY, {}) };
+if (geoValues.unit && !Array.isArray(geoValues.unit)) geoValues.unit = [...defaultGeo.unit];
+let insertDraft = { profile: '', density: '32-35', qty: '', sketch: '', notes: '' }; // refreshed below after read exists
+
 const validProduct = id => quoteProducts.some(([key]) => key === id);
+insertDraft = { ...insertDraft, ...read(INSERT_KEY, {}) };
+function familyPageHref(slug) {
+  return lang === 'en' ? slug + '.html' : lang + '-' + slug + '.html';
+}
 const saudiCities = [['Riyadh', 'الرياض'], ['Jeddah', 'جدة'], ['Dammam', 'الدمام'], ['Khobar', 'الخبر'], ['Dhahran', 'الظهران'], ['Jubail', 'الجبيل'], ['Qatif', 'القطيف'], ['Al Ahsa', 'الأحساء'], ['Makkah', 'مكة المكرمة'], ['Madinah', 'المدينة المنورة'], ['Taif', 'الطائف'], ['Tabuk', 'تبوك'], ['Abha', 'أبها'], ['Jazan', 'جازان'], ['Najran', 'نجران'], ['Hail', 'حائل'], ['Buraidah', 'بريدة'], ['Yanbu', 'ينبع']];
+function geoEstimate(length, width, depth, allowance = 0) {
+  if (window.spfProducts?.fillEstimate) {
+    try {
+      return window.spfProducts.fillEstimate(length, width, depth, allowance);
+    } catch { /* fall through to tolerant UI calculation */ }
+  }
+  const l = Number(length), w = Number(width), d = Number(depth), a = Number(allowance) || 0;
+  if (![l, w, d].every(v => Number.isFinite(v) && v > 0 && v <= 10000) || !Number.isFinite(a) || a < 0 || a > 100) return null;
+  const volume = l * w * d;
+  const adjusted = volume * (1 + a / 100);
+  const unit = 0.7;
+  return { volume, adjusted, unit, count: String(Math.max(1, Math.ceil(adjusted / unit - 1e-9))) };
+}
+function geoResult(values = geoValues) {
+  const dims = values.units && Array.isArray(values.unit) ? values.unit : standardGeoBlock;
+  const result = geoEstimate(values.length, values.width, values.depth, values.allowance || 0);
+  if (!result) return null;
+  // Recalculate against a custom confirmed block size when one is entered.
+  if (values.units && dims) {
+    const unit = dims.map(Number);
+    if (unit.length === 3 && unit.every(v => v > 0)) {
+      const unitVol = unit[0] * unit[1] * unit[2] / 1e9;
+      result.unit = unitVol;
+      result.count = String(Math.max(1, Math.ceil(result.adjusted / unitVol - 1e-9)));
+    }
+  }
+  return result;
+}
+function geoGradeLabel(id) {
+  const found = geoGrades.find(row => row.id === id);
+  return found ? found.id + (found.proposed ? ' (' + t('Proposed','مقترح') + ')' : '') : t('To be advised','حسب التوصية');
+}
+function geoSummaryLines(values = geoValues) {
+  const result = geoResult(values);
+  if (!result) return [];
+  const dims = values.units && Array.isArray(values.unit) ? values.unit : standardGeoBlock;
+  return [
+    [t('Fill dimensions (m)','أبعاد الردم (م)'), [values.length, values.width, values.depth].join(' × ')],
+    [t('Block size (mm)','مقاس القطعة (مم)'), dims.join(' × ')],
+    [t('Fill volume','حجم الردم'), result.volume.toLocaleString(lang, { maximumFractionDigits: 3 }) + ' m³'],
+    [t('Cutting allowance','هدر القص'), (values.allowance || 0) + '%'],
+    [t('Volume including allowance','الحجم مع الهدر'), result.adjusted.toLocaleString(lang, { maximumFractionDigits: 3 }) + ' m³'],
+    [t('Estimated blocks (rounded up)','العدد التقديري (تقريب لأعلى)'), result.count],
+    [t('Grade for review','الفئة للمراجعة'), geoGradeLabel(values.grade)],
+  ];
+}
+function geoDraftText(values = geoValues) {
+  const lines = [t('XPS Geofoam estimate (draft — not sent)','تقدير جيوفوم XPS (مسودة — لم تُرسل)'), ...geoSummaryLines(values).map(([k, v]) => k + ': ' + v)];
+  if (values.notes) lines.push(t('Project notes','ملاحظات المشروع') + ': ' + values.notes);
+  lines.push('', t('Standard Geofoam block 2500 × 700 × 400 mm = 0.70 m³. G3 is proposed and is not offered for order; SPF confirms grade availability and suitability.','القطعة القياسية من الجيوفوم 2500 × 700 × 400 مم = 0.70 م³. الفئة G3 مقترحة ولا تُعرض للطلب؛ يؤكد المصنع توفر الفئة وملاءمتها.'));
+  return lines.join('\n');
+}
+function insertDraftMessage(draft = insertDraft) {
+  if (!draft || (!draft.qty && !draft.sketch && !draft.notes && !draft.profile)) return '';
+  const design = insertDesigns.find(row => row.no === draft.profile);
+  const profile = design ? `${design.no} · ${design.block.join(' × ')} cm → ${design.insert.join(' × ')} cm` : t('Other profile — reviewed from drawing','مقطع آخر — حسب الرسم');
+  const lines = [
+    t('XPS block insert request (draft — not sent)','طلب حشوة بلوك XPS (مسودة — لم تُرسل)'),
+    [t('Block / insert profile','مقطع البلوك / الحشوة'), profile],
+    [t('Insert density','كثافة الحشوة'), (draft.density || '32–35') + ' kg/m³'],
+    [t('Number of inserts','عدد الحشوات'), draft.qty],
+    [t('Sketch reference','مرجع الرسم'), draft.sketch],
+    [t('Notes','ملاحظات'), draft.notes],
+    t('Please attach the block drawing in your email or WhatsApp app before sending.','يرجى إرفاق رسم البلوك في تطبيق البريد أو واتساب قبل الإرسال.')
+  ];
+  return lines.filter(line => !Array.isArray(line) || line[1]).map(line => Array.isArray(line) ? line.join(': ') : line).join('\n');
+}
 function requestContext() {
   const params = urlParams();
-  if(params.get('product')==='block-insert')return t('Please review my XPS block insert request.\nBlock dimensions (mm) — \nCavity dimensions (mm) — \nQuantity — ', 'أرجو مراجعة طلبي لحشوات بلوك XPS.\nأبعاد البلوك (مم) — \nأبعاد التجويف (مم) — \nالكمية — ');
+  if(params.get('product')==='block-insert') {
+    const draft = insertDraftMessage();
+    if (draft) return draft;
+    if (params.get('application') === 'inserts') return t('Please review this XPS block insert request for my project.\nBlock dimensions (mm) — \nCavity dimensions (mm) — \nQuantity — ', 'أرجو مراجعة طلب حشوات البلوك من XPS لمشروعي.\nأبعاد البلوك (مم) — \nأبعاد التجويف (مم) — \nالكمية — ');
+    return t('Please review my XPS block insert request.\nBlock dimensions (mm) — \nCavity dimensions (mm) — \nQuantity — ', 'أرجو مراجعة طلبي لحشوات بلوك XPS.\nأبعاد البلوك (مم) — \nأبعاد التجويف (مم) — \nالكمية — ');
+  }
+  if (params.get('product') === 'geofoam') {
+    const geo = { ...defaultGeo, ...geoValues };
+    for (const [key, param] of [['length','length'],['width','width'],['depth','depth'],['allowance','allowance'],['grade','grade']]) if (params.has(param)) geo[key] = params.get(param);
+    return geoResult(geo) ? geoDraftText(geo) : t('Please review this XPS Geofoam request.','أرجو مراجعة طلب جيوفوم XPS هذا.');
+  }
   const project = projectReferences.find(p => String(p.id) === params.get('reference'));
   if (project) return referenceMessage(project);
   if (params.get('document') === 'tds') {
@@ -95,18 +208,31 @@ function requestContext() {
   const grade = productGrades.find(item => item.id === params.get('grade'));
   const applicationNames = {
     roof: t('Roof', 'السقف'), wall: t('Wall', 'الجدار'), floor: t('Floor', 'الأرضية'),
-    foundation: t('Foundation', 'الأساسات'), specialized: t('Specialized', 'متخصصة')
+    foundation: t('Foundation', 'الأساسات'), specialized: t('Specialized', 'متخصصة'),
+    coldroom: t('Cold room', 'غرفة تبريد'), panels: t('Insulated panel', 'لوح معزول'),
+    inserts: t('Block inserts', 'حشوات البلوك'), geofoam: t('Geofoam', 'جيوفوم')
   };
   const key = params.get('application');
   if (!Object.hasOwn(applicationNames, key)) return '';
-  if (!grade) return t('Please advise on STAYROMAX XPS for this application', 'أرجو اقتراح مواصفات ألواح ستايروماكس المناسبة لهذا الاستخدام') + ' — ' + applicationNames[key];
+  const system = params.get('system');
+  const systemLabel = system === 'conventional' ? t('conventional roof (XPS below membrane)','سقف تقليدي (العزل تحت الغشاء)') : system === 'inverted' ? t('inverted roof (XPS above membrane)','سقف مقلوب (العزل فوق الغشاء)') : '';
+  const appLabel = applicationNames[key] + (systemLabel ? ' — ' + systemLabel : '');
+  if (!grade) return t('Please advise on STAYROMAX XPS for this application', 'أرجو اقتراح مواصفات ألواح ستايروماكس المناسبة لهذا الاستخدام') + ' — ' + appLabel;
   const level = loadLevels.find(item => item[0] === params.get('load') && item[3] === grade.id);
-  const conditions = [applicationNames[key], level && t(level[1], level[2]), 'Type ' + grade.id].filter(Boolean);
+  const conditions = [appLabel, level && t(level[1], level[2]), 'Type ' + grade.id].filter(Boolean);
   return t('Please review this indicative grade', 'أرجو مراجعة الفئة المقترحة') + ' — ' + conditions.join(' · ');
 }
-const quoteDraft = { role: '', name: '', company: '', phone: '', email: '', product: '', city: '', quantity: '', message: '' };
+const quoteDraft = { role: '', name: '', company: '', phone: '', email: '', product: '', city: '', quantity: '', message: '', geoLength: '', geoWidth: '', geoDepth: '', geoAllowance: '', geoGrade: '' };
+const applicationExtras = ['coldroom', 'panels', 'inserts', 'geofoam'];
+const applicationKeys = ['roof', 'wall', 'floor', 'foundation', 'specialized', ...applicationExtras];
 let showInsert=new URLSearchParams(location.search).get('sample')==='insert';
-let route='home',application=['applications','solutions'].includes(document.body.dataset.page)&&Object.hasOwn(boardUses,urlParams().get('application'))?urlParams().get('application'):'roof',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,inspect=false,toastTimer;
+let roofSystem=urlParams().get('system')==='conventional'?'conventional':'inverted';
+const guide = document.body.dataset.guide;
+const assemblyGuide = applicationKeys.includes(guide);
+const meetingTitle = () => t('Request a meeting','طلب اجتماع');
+const guidePath = (key, language) => '/' + (supported(language) && language !== 'en' ? language + '-' : '') + (key === 'meeting' ? key : 'application-' + key);
+const currentPath = (key, language) => guide && key === document.body.dataset.page ? guidePath(guide, language) : pagePath(key, language);
+let route='home',application=assemblyGuide ? guide : ['applications','solutions'].includes(document.body.dataset.page)&&applicationKeys.includes(urlParams().get('application'))?urlParams().get('application'):'roof',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,inspect=false,toastTimer;
 function t(en,ar) {
   if (lang === 'ar') return typeof ar === 'string' ? ar.replace(/<bdi>XPS<\/bdi>|(?<!\()\bXPS\b/g,'إكس بي إس') : ar;
   if (lang === 'en') return en;
@@ -200,9 +326,11 @@ function pagePath(key, language) {
 }
 function updateMetadata() {
   const copy = pageCopy[route];
-  const title = t(copy[0], copy[1]) + t(' | STAYROMAX XPS', ' | ستايروماكس XPS');
-  const description = t(copy[2], copy[3]);
-  const url = siteOrigin + pagePath(route, lang);
+  const detail = assemblyGuide && route === 'applications' ? guideData(guide) : null;
+  const meeting = guide === 'meeting' && route === 'contact';
+  const title = (detail ? detail.title : meeting ? meetingTitle() : t(copy[0], copy[1])) + t(' | STAYROMAX XPS', ' | ستايروماكس XPS');
+  const description = detail ? detail.p : meeting ? [t('Plant visit','زيارة المصنع'),t('Video call','مكالمة مرئية'),t('Phone call','مكالمة هاتفية')].join(' · ') + ' | SPF' : t(copy[2], copy[3]);
+  const url = siteOrigin + currentPath(route, lang);
   const image = siteOrigin + '/assets/images/stayromax-' + (lang === 'ar' ? 'ar' : 'en') + '.png';
   const alt = t('STAYROMAX XPS insulation boards from SPF Company Limited', 'ألواح ستايروماكس للعزل من SPF Company Limited');
   document.title = title;
@@ -218,7 +346,7 @@ function updateMetadata() {
   meta('robots', route === 'cart' ? 'noindex,follow' : 'index,follow,max-image-preview:large');
   set('link[rel=canonical]', 'link', { rel: 'canonical', href: url });
   for (const language of [...Object.keys(languages), 'x-default']) {
-    set('link[hreflang="' + language + '"]', 'link', { rel: 'alternate', hreflang: language, href: siteOrigin + pagePath(route, language) });
+    set('link[hreflang="' + language + '"]', 'link', { rel: 'alternate', hreflang: language, href: siteOrigin + currentPath(route, language) });
   }
   const social = { title, description, image, 'image:alt': alt };
   const graph = { ...social, type: 'website', url, site_name: 'STAYROMAX XPS', locale: {en:'en_SA',ar:'ar_SA',ur:'ur_PK',hi:'hi_IN'}[lang],
@@ -246,7 +374,15 @@ const n=k=>t(...names[k]);
 const link=(r,label=n(r),cls='')=>`<a href="${lang !== 'en' ? pagePath(r, lang).slice(1) : pageFiles[r] + '.html'}" class="${cls}">${label}</a>`;
 const btn=(r,label,primary=true)=>link(r,`${label}${icon()}`,`btn ${primary?'btn-primary':'btn-light'}`);
 const nominalNote=()=>t('Nominal dimensions and options shown for specification planning. Availability and performance must be confirmed by SPF.','الأبعاد والخيارات المعروضة اسمية لأغراض التخطيط. يُرجى تأكيد التوفر والأداء مع المصنع.');
-const specRows=()=>[[t('Board size','مقاس اللوح'),'600 × 1250 '+t('mm','مم')],[t('Selected thickness','السماكة المختارة'),`${config.thickness} ${t('mm','مم')}`],[t('Nominal board area','مساحة اللوح الاسمية'),'0.75 '+t('m²','م²')],[t('Edge profile','شكل الحافة'),config.edge==='shiplap'?t('Shiplap','متراكبة'):t('Square','مستقيمة')],[t('Surface finish','تشطيب السطح'),t('Smooth','أملس')],[t('Grade & performance','الفئة والأداء'),config.grade !== 'recommend' ? 'Type '+config.grade : t('Project-specific. Request the approved datasheet.','بحسب المشروع. اطلب ورقة البيانات المعتمدة.')],[t('Standards & reports','المعايير والتقارير'),t('Ask SPF which test reports cover your grade and application.','اسأل المصنع عن تقارير الاختبار التي تشمل فئة المنتج وتطبيقه.')]];
+const designLambda = 0.030;
+const insulationR = mm => mm / 1000 / designLambda;
+function rValueText(mm = config.thickness) {
+  return `${t('Insulation resistance R','المقاومة الحرارية R')} <bdi dir="ltr">${insulationR(mm).toFixed(2)} m²·K/W</bdi>`;
+}
+function rValueNote(mm = config.thickness) {
+  return t(`Indicative insulation R at ${mm} mm using λ = 0.030 W/m·K. This is a material value only — not whole-assembly U-value, which depends on all layers, thermal bridges, moisture and workmanship.`, `قيمة R إرشادية للعزل عند ${mm} مم باستخدام λ = 0.030 واط/م·كلفن. هذه قيمة للمادة فقط وليست أداء التركيب الكامل الذي يعتمد على جميع الطبقات والجسور الحرارية والرطوبة وجودة التنفيذ.`);
+}
+const specRows=()=>[[t('Board size','مقاس اللوح'),'600 × 1250 '+t('mm','مم')],[t('Selected thickness','السماكة المختارة'),`${config.thickness} ${t('mm','مم')}`],[t('Nominal board area','مساحة اللوح الاسمية'),'0.75 '+t('m²','م²')],[t('Indicative insulation R','المقاومة الحرارية الإرشادية R'),`${insulationR(config.thickness).toFixed(2)} m²·K/W`],[t('Edge profile','شكل الحافة'),config.edge==='shiplap'?t('Shiplap','متراكبة'):t('Square','مستقيمة')],[t('Surface finish','تشطيب السطح'),t('Smooth','أملس')],[t('Grade & performance','الفئة والأداء'),config.grade !== 'recommend' ? 'Type '+config.grade : t('Project-specific. Request the approved datasheet.','بحسب المشروع. اطلب ورقة البيانات المعتمدة.')],[t('Standards & reports','المعايير والتقارير'),t('Ask SPF which test reports cover your grade and application.','اسأل المصنع عن تقارير الاختبار التي تشمل فئة المنتج وتطبيقه.')]];
 const table=()=>`<table class="spec-table"><tbody>${specRows().map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`;
 const option=(v,label,current)=>`<option value="${v}" ${v===current?'selected':''}>${label}</option>`;
 function liveVolume() {
@@ -347,7 +483,22 @@ function profileSection(compact=false){
   </section>`;
 }
 const basketLabel = total => t('Open quotation basket','افتح سلة طلب السعر') + ' · ' + total;
-function header(){return `<div class="header-inner"><a class="brand" href="index.html"><img src="${assets.logo}" alt="STAYROMAX" width="151" height="43"><span>${t('XPS','XPS')}<br>${t('INSULATION','عزل حراري')}</span></a><nav class="nav" aria-label="${t('Main navigation','التنقل الرئيسي')}">${link('products')}${link('solutions')}${link('applications')}<details class="nav-details"><summary>${t('Company','الشركة')}</summary><div class="nav-pop">${['about','manufacturing','quality','projects','careers','contact'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</div></details>${link('resources')}${link('quote',t('Request a quote','طلب عرض سعر'),'nav-quote')}</nav><div class="header-tools">${languageMenu()}<button class="basket-button" data-open-cart aria-label="${basketLabel(cart.reduce((s,c)=>s+c.quantity,0))}">${icon('cart')}<span class="count" data-count>${cart.reduce((s,c)=>s+c.quantity,0)}</span></button><button class="menu-button" data-menu aria-controls="mobile-navigation" aria-label="${t('Open navigation menu','افتح قائمة التنقل')}" aria-expanded="false">${icon('menu')}</button></div></div><nav class="mobile-panel" id="mobile-navigation" aria-label="${t('Mobile navigation','قائمة الجوال')}">${Object.keys(names).filter(k=>!['product','cart','home','terms','privacy'].includes(k)).map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</nav>`}
+function portalLink(page) {
+  const labels = {
+    knowledge: {en:'Knowledge Centre',ar:'مركز المعرفة',hi:'ज्ञान केंद्र',ur:'معلوماتی مرکز'},
+    export: {en:'Export & delivery',ar:'التصدير والتوصيل',hi:'निर्यात और वितरण',ur:'برآمد اور ترسیل'},
+    faq: {en:'FAQ',ar:'الأسئلة الشائعة',hi:'सामान्य प्रश्न',ur:'عام سوالات'}
+  };
+  return `<a href="${page}/${lang === 'en' ? 'index' : lang}.html">${labels[page][lang]}</a>`;
+}
+function packageLink() {
+  const label={en:'Technical submittal',ar:'الملف الفني',hi:'तकनीकी फ़ाइल',ur:'تکنیکی فائل'}[lang];
+  return `<a href="${pagePath('resources',lang)}#submittal">${label}</a>`;
+}
+function meetingLink() {
+  return `<a href="${guidePath('meeting', lang)}">${meetingTitle()}</a>`;
+}
+function header(){return `<div class="header-inner"><a class="brand" href="index.html"><img src="${assets.logo}" alt="STAYROMAX" width="151" height="43"><span>${t('XPS','XPS')}<br>${t('INSULATION','عزل حراري')}</span></a><nav class="nav" aria-label="${t('Main navigation','التنقل الرئيسي')}">${link('products')}${link('solutions')}${link('applications')}<details class="nav-details"><summary>${t('Company','الشركة')}</summary><div class="nav-pop">${['about','manufacturing','quality','projects','careers','contact'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}${portalLink('export')}${meetingLink()}</div></details><details class="nav-details"><summary>${t(...names.resources)}</summary><div class="nav-pop">${link('resources')}${packageLink()}${portalLink('knowledge')}${portalLink('faq')}</div></details>${link('quote',t('Request a quote','طلب عرض سعر'),'nav-quote')}</nav><div class="header-tools">${languageMenu()}<button class="basket-button" data-open-cart aria-label="${basketLabel(cart.reduce((s,c)=>s+c.quantity,0))}">${icon('cart')}<span class="count" data-count>${cart.reduce((s,c)=>s+c.quantity,0)}</span></button><button class="menu-button" data-menu aria-controls="mobile-navigation" aria-label="${t('Open navigation menu','افتح قائمة التنقل')}" aria-expanded="false">${icon('menu')}</button></div></div><nav class="mobile-panel" id="mobile-navigation" aria-label="${t('Mobile navigation','قائمة الجوال')}">${Object.keys(names).filter(k=>!['product','cart','home','terms','privacy'].includes(k)).map(k=>link(k)+(k==='about'?profileLink():'')).join('')}${packageLink()}${portalLink('knowledge')}${portalLink('faq')}${portalLink('export')}${meetingLink()}</nav>`}
 const factoryMap = 'https://www.google.com/maps/search/?api=1&query=' +
   encodeURIComponent('Second Industrial City, Dammam, Saudi Arabia');
 function factoryAddress() {
@@ -356,7 +507,7 @@ function factoryAddress() {
 }
 function footer() {
   const column = (title, pages) => `<nav class="spf-links" aria-label="${title}">
-    <h2>${title}</h2>${pages.map(page => link(page)).join('')}
+    <h2>${title}</h2>${pages.map(page => names[page] ? link(page) : portalLink(page)).join('')}
   </nav>`;
   return `<div class="wrap">
     <div class="spf-columns">
@@ -365,8 +516,8 @@ function footer() {
         <p>${t('STAYROMAX is a product brand of SPF Company Limited, a member of Yousef M. Al-Dossary & Sons Holding Group Co.','ستايروماكس علامة تجارية لمنتجات SPF Company Limited، إحدى شركات مجموعة يوسف محمد الدوسري وأولاده القابضة.')}</p>
         <a class="spf-profile" href="${profilePdf}" download>${icon('download')}<span>${t('Company Profile','الملف التعريفي')} <bdi dir="ltr">PDF · 13.3 MB</bdi></span></a>
       </div>
-      ${column(t('Explore','استكشف'), ['products','solutions','applications','resources','quote'])}
-      ${column(t('Company','الشركة'), ['about','manufacturing','quality','projects','careers'])}
+      ${column(t('Explore','استكشف'), ['products','solutions','applications','resources','knowledge','faq','quote'])}
+      ${column(t('Company','الشركة'), ['about','manufacturing','quality','projects','careers','export'])}
       <section class="spf-contact">
         <h2>${link('contact',t('Contact the XPS team','تواصل مع فريق XPS'))}</h2>
         <div class="spf-channels"><a href="tel:+${SALES_WHATSAPP}"><bdi dir="ltr">${XPS_MOBILE}</bdi></a>
@@ -381,7 +532,338 @@ function footer() {
   </div>`;
 }
 
-function applicationContent(){const d={roof:{title:t('The envelope, layer by layer.','الغلاف، طبقةً بعد طبقة.'),p:t('The blue STAYROMAX XPS boards sit above the waterproofing membrane and below the separation layer.','تقع ألواح ستايروماكس XPS الزرقاء فوق غشاء العزل المائي وتحت طبقة الفصل.'),layers:[t('Protective finish / ballast','طبقة الحماية / الحصى'),t('Separation layer','طبقة الفصل'),t('STAYROMAX XPS insulation','عزل ستايروماكس XPS'),t('Waterproofing membrane','غشاء العزل المائي'),t('Structural roof slab','البلاطة الإنشائية')]},wall:{title:t('XPS in a cavity wall','عزل الجدار المزدوج بألواح XPS'),p:t('The blue boards line the inner wall. A drainage cavity separates them from the outer masonry.','تغطي الألواح الزرقاء الجدار الداخلي، ويفصلها عن الجدار الخارجي فراغ لتصريف المياه.'),layers:[t('Outer masonry leaf','الطبقة الخارجية للمباني'),t('Drainage cavity','تجويف التصريف'),t('STAYROMAX XPS insulation','عزل ستايروماكس XPS'),t('Inner structural wall','الجدار الداخلي')]},floor:{title:t('XPS beneath the floor','عزل الأرضيات بألواح XPS'),p:t('The blue boards sit beneath the screed and above the moisture barrier. Check the design loads when selecting a grade.','تقع الألواح الزرقاء تحت طبقة التسوية وفوق حاجز الرطوبة. راجع الأحمال التصميمية عند اختيار فئة العزل.'),layers:[t('Floor finish','تشطيب الأرضية'),t('Screed / load distribution layer','طبقة التسوية وتوزيع الأحمال'),t('STAYROMAX XPS insulation','عزل ستايروماكس XPS'),t('Moisture protection','حاجز الرطوبة'),t('Structural slab','البلاطة الإنشائية')]},foundation:{title:t('Performance below grade.','الأداء تحت مستوى الأرض.'),p:t('Explore insulation on a foundation wall. Load, moisture and waterproofing details must be reviewed for each project.','استكشف العزل على جدار أساس. يجب مراجعة الأحمال والرطوبة وتفاصيل العزل المائي لكل مشروع.'),layers:[t('Protection / drainage layer','طبقة الحماية والتصريف'),t('STAYROMAX XPS insulation','عزل ستايروماكس XPS'),t('Waterproofing membrane','غشاء العزل المائي'),t('Structural foundation wall','جدار الأساس الإنشائي')]},specialized:{title:t('Engineered forms for difficult conditions.','أشكال هندسية للظروف الصعبة.'),p:t('Void formers, lift-pit fill, block inserts and custom shapes use the same XPS platform in project-specific geometries. Geometry and load requirements are reviewed per application.','تستخدم حشوات الفراغات وملء حفر المصاعد وإدخالات البلوك والأشكال المخصصة المنصة نفسها من XPS بأشكال خاصة بكل مشروع. تُراجع الأبعاد ومتطلبات الأحمال لكل تطبيق.'),layers:[t('Project-specific finish or protection','حماية أو تشطيب حسب المشروع'),t('STAYROMAX XPS engineered shape','شكل هندسي من ستايروماكس XPS'),t('Supporting structure or void','الإنشاء الداعم أو الفراغ')]}};const a=d[application];const tabs=`<div class="application-tabs" aria-label="${t('Application assembly','تركيب التطبيق')}">${[['roof','Inverted roof','السقف المقلوب'],['wall','Cavity wall','الجدار المزدوج'],['floor','Floor','الأرضية'],['foundation','Foundation','الأساسات'],['specialized','Specialized','متخصصة']].map(([v,en,ar])=>`<button data-application="${v}" aria-pressed="${v===application}">${t(en,ar)}</button>`).join('')}</div>`;if(route==="applications")return assemblyDetail(a,tabs);return `<h2>${a.title}</h2><p>${a.p}</p>${tabs}<ol class="assembly-list" data-assembly="${application}">${a.layers.map(x=>`<li>${x}</li>`).join('')}</ol><p class="note">${t('Illustrative assembly, not a construction detail. Consult the project designer and current technical documentation.','تركيب توضيحي وليس تفصيلًا تنفيذيًا. يُرجى الرجوع إلى مصمم المشروع والوثائق الفنية الحالية.')}</p>${route==='home'?`<a class="text-link" data-configure-use href="#configure">${t('Configure for this application','حدّد مواصفات اللوح لهذا التطبيق')}${icon()}</a>`:`<a class="text-link" data-configure-use href="${pagePath('product',lang).slice(1)}">${t('Configure for this application','حدّد مواصفات اللوح لهذا التطبيق')}${icon()}</a>`}`}
+function guideData(key) {
+  const data = applicationData(key);
+  if (key !== 'roof') return data;
+  return {...data, title:{en:'XPS roof insulation',ar:'عزل الأسطح بألواح XPS',hi:'XPS छत इन्सुलेशन',ur:'چھت کے لیے XPS موصلیت'}[lang]};
+}
+function applicationData(key) {
+  const data = {
+    roof: {
+      title: t('The envelope, layer by layer.', 'الغلاف، طبقةً بعد طبقة.'),
+      p: t('The blue STAYROMAX XPS boards sit above the waterproofing membrane and below the separation layer.', 'تقع ألواح ستايروماكس XPS الزرقاء فوق غشاء العزل المائي وتحت طبقة الفصل.'),
+      layers: [
+        [t('Protective finish / ballast', 'طبقة الحماية / الحصى'), t('Surfacing, ballast or pavers protect the insulation and provide the required finish. Confirm finish loads, drainage and fire performance with the designer.', 'تحمي طبقة التشطيب أو الحصى أو البلاط العزل وتوفر التشطيب المطلوب. أكّد أحمال التشطيب والتصريف وأداء الحريق مع المصمم.')],
+        [t('Separation layer', 'طبقة الفصل'), t('Separates the insulation from the finish and helps manage water movement. Confirm compatibility and slip resistance with the designer.', 'تفصل العزل عن التشطيب وتساعد في إدارة حركة الماء. أكّد التوافق ومقاومة الانزلاق مع المصمم.')],
+        [t('STAYROMAX XPS insulation', 'عزل ستايروماكس XPS'), t('Rigid closed-cell XPS provides thermal resistance at the selected thickness. Confirm grade, thickness and long-term load with SPF and the project engineer.', 'يوفر XPS الصلب مغلق الخلايا مقاومة حرارية عند السماكة المختارة. أكّد الفئة والسماكة والحمل طويل الأمد مع المصنع ومهندس المشروع.')],
+        [t('Waterproofing membrane', 'غشاء العزل المائي'), t('In an inverted roof the membrane sits below the insulation. Confirm membrane compatibility with XPS, detailing and protection.', 'في السقف المقلوب يقع الغشاء تحت العزل. أكّد توافق الغشاء مع XPS والتفاصيل والحماية.')],
+        [t('Structural roof slab', 'البلاطة الإنشائية'), t('Supporting slab and falls are by others. Confirm structural capacity, drainage falls and code requirements.', 'البلاطة الحاملة والميول من مسؤولية الجهة الأخرى. أكّد القدرة الإنشائية وميول التصريف ومتطلبات الكود.')]
+      ],
+      fills: ['#ad987c', '#dce3de', '#397fb4', '#475865', '#a7b1b6'],
+      factors: [
+        t('Roof use, finish and expected foot traffic', 'استخدام السطح والتشطيب وحركة المشاة المتوقعة'),
+        t('Ballast, paver or equipment loads and how they are distributed', 'أحمال الحصى أو البلاط أو المعدات وكيفية توزيعها'),
+        t('Drainage falls, outlets and the path of water around the insulation', 'ميول التصريف والمنافذ ومسار الماء حول العزل'),
+        t('Wind uplift and perimeter or parapet detailing', 'الرفع بالرياح وتفاصيل الحواف والجدران الساندة'),
+        t('Membrane compatibility, protection and fire performance of the complete assembly', 'توافق الغشاء وحمايته وأداء الحريق للتركيب الكامل'),
+        t('Target thermal resistance and the available insulation depth', 'المقاومة الحرارية المستهدفة وعمق العزل المتاح')
+      ],
+      faqs: [
+        [t('What is the difference between an inverted and a conventional roof?', 'ما الفرق بين السقف المقلوب والسقف التقليدي؟'), t('In an inverted (protected membrane) roof, XPS sits above the waterproofing membrane. In a conventional roof, XPS sits below the membrane. Keep the membrane position clear on drawings and confirm which system the project designer specifies.', 'في السقف المقلوب (الغشاء المحمي) يقع XPS فوق غشاء العزل المائي. في السقف التقليدي يقع XPS تحت الغشاء. وضّح موضع الغشاء في الرسومات وأكّد النظام الذي يحدده مصمم المشروع.')],
+        [t('Is the compressive resistance an allowable long-term load?', 'هل مقاومة الانضغاط حمل تصميم مسموح به على المدى الطويل؟'), t('No. Values are measured at 10% deformation to ASTM D 1621 and are not an allowable long-term design load. The designer must confirm creep, load duration and safety factors for the roof assembly.', 'لا. تُقاس القيم عند تشوه 10% وفق ASTM D 1621 وليست حمل تصميم مسموحًا به على المدى الطويل. يجب أن يؤكد المصمم الزحف ومدة الحمل ومعاملات الأمان لتركيب السقف.')],
+        [t('Can I calculate the thermal resistance from the thickness?', 'هل يمكنني حساب المقاومة الحرارية من السماكة؟'), t('The product page shows an indicative material resistance from thickness and the published declared conductivity λ = 0.030 W/m·K. It is not a whole-assembly U-value; confirm the current datasheet and include all layers, bridges and surface resistances in the project calculation.', 'تعرض صفحة المنتج مقاومة تقديرية للمادة من السماكة وقيمة التوصيل الحراري المعلنة λ = 0.030 واط/م·كلفن. وهي ليست قيمة U للتركيب الكامل؛ أكّد ورقة البيانات الحالية وأدرج جميع الطبقات والجسور ومقاومات الأسطح في حساب المشروع.')],
+        [t('Are the boards left exposed?', 'هل تُترك الألواح مكشوفة؟'), t('STAYROMAX boards are supplied smooth-faced. Confirm UV exposure, protection and fire requirements for the finished roof with the project designer; do not assume an exposed finish without review.', 'تُورَّد ألواح ستايروماكس بسطح أملس. أكّد التعرض للأشعة فوق البنفسجية والحماية ومتطلبات الحريق للسطح النهائي مع مصمم المشروع؛ لا تفترض تشطيبًا مكشوفًا دون مراجعة.')]
+      ]
+    },
+    wall: {
+      title: t('XPS in a cavity wall', 'عزل الجدار المزدوج بألواح XPS'),
+      p: t('The blue boards line the inner wall. A drainage cavity separates them from the outer masonry.', 'تغطي الألواح الزرقاء الجدار الداخلي، ويفصلها عن الجدار الخارجي فراغ لتصريف المياه.'),
+      layers: [
+        [t('Outer masonry leaf', 'الطبقة الخارجية للمباني'), t('External masonry or cladding forms the weather screen. Confirm its support and movement joints with the designer.', 'تشكّل الطبقة الخارجية أو الكسوة حاجز الطقس. أكّد ارتكازها وفواصل الحركة مع المصمم.')],
+        [t('Drainage cavity', 'تجويف التصريف'), t('The cavity drains water and separates the outer leaf from the insulation. Confirm cavity width, wall ties and drainage openings with the designer.', 'يصرّف التجويف الماء ويفصل الطبقة الخارجية عن العزل. أكّد عرض التجويف وروابط الجدار وفتحات التصريف مع المصمم.')],
+        [t('STAYROMAX XPS insulation', 'عزل ستايروماكس XPS'), t('Smooth-faced boards line the inner leaf at the selected thickness. Confirm attachment, cavity closure and fire performance with the designer.', 'تُبطّن الألواح ذات الوجه الأملس الجدار الداخلي بالسماكة المختارة. أكّد التثبيت وإغلاق التجويف وأداء الحريق مع المصمم.')],
+        [t('Inner structural wall', 'الجدار الداخلي'), t('Structural inner leaf or backing wall by others. Confirm structural capacity, thermal bridging and airtightness details.', 'الجدار الداخلي الإنشائي أو الحامل من مسؤولية الجهة الأخرى. أكّد القدرة الإنشائية والجسور الحرارية وتفاصيل الإحكام.')]
+      ],
+      fills: ['#b98768', '#d8e1e6', '#397fb4', '#a7b1b6'],
+      factors: [
+        t('Available cavity width, wall ties and drainage openings', 'عرض التجويف المتاح وروابط الجدار وفتحات التصريف'),
+        t('Required thermal resistance and board thickness', 'المقاومة الحرارية المطلوبة وسماكة اللوح'),
+        t('Fire performance of the complete wall assembly', 'أداء الحريق لتركيب الجدار الكامل'),
+        t('Attachment method and protection during construction', 'طريقة التثبيت والحماية أثناء التنفيذ'),
+        t('Thermal bridging at reveals, floor junctions and party walls', 'الجسور الحرارية عند الفتحات والتقاء الأسقف والجدران المشتركة')
+      ],
+      faqs: [
+        [t('Are STAYROMAX boards smooth or rough?', 'هل ألواح ستايروماكس ملساء أم خشنة؟'), t('STAYROMAX insulation boards are supplied smooth-faced only. A rough finish is exclusive to Type 13 block inserts and is not a board option.', 'تُورَّد ألواح ستايروماكس بسطح أملس فقط. السطح الخشن مخصص لحشوات البلوك من النوع 13 وليس خيارًا للألواح.')],
+        [t('How is the thermal resistance calculated?', 'كيف تُحسب المقاومة الحرارية؟'), t('The product page shows an indicative material resistance from selected thickness and λ = 0.030 W/m·K as published. Whole-wall U-value depends on every layer, bridge and surface resistance and must be calculated by the designer.', 'تعرض صفحة المنتج مقاومة تقديرية للمادة من السماكة المختارة وقيمة λ = 0.030 واط/م·كلفن كما نُشرت. تعتمد قيمة U للجدار الكامل على كل طبقة وجسر ومقاومة سطح ويجب أن يحسبها المصمم.')],
+        [t('Can the boards be left uncovered?', 'هل يمكن ترك الألواح دون تغطية؟'), t('Do not assume an exposed finish. Confirm UV exposure, mechanical protection and fire requirements with the project designer.', 'لا تفترض تشطيبًا مكشوفًا. أكّد التعرض للأشعة فوق البنفسجية والحماية الميكانيكية ومتطلبات الحريق مع مصمم المشروع.')]
+      ]
+    },
+    floor: {
+      title: t('XPS beneath the floor', 'عزل الأرضيات بألواح XPS'),
+      p: t('The blue boards sit beneath the screed and above the moisture barrier. Check the design loads when selecting a grade.', 'تقع الألواح الزرقاء تحت طبقة التسوية وفوق حاجز الرطوبة. راجع الأحمال التصميمية عند اختيار فئة العزل.'),
+      layers: [
+        [t('Floor finish', 'تشطيب الأرضية'), t('The final floor finish is by others. Confirm its compatibility with the screed and the intended use of the space.', 'التشطيب النهائي للأرضية من مسؤولية الجهة الأخرى. أكّد توافقه مع طبقة التسوية واستخدام الفراغ.')],
+        [t('Screed / load distribution layer', 'طبقة التسوية وتوزيع الأحمال'), t('The screed or load distribution layer spreads loads to the insulation. Confirm thickness, reinforcement and curing with the designer.', 'تنشر طبقة التسوية أو توزيع الأحمال الأحمال على العزل. أكّد السماكة والتسليح والمعالجة مع المصمم.')],
+        [t('STAYROMAX XPS insulation', 'عزل ستايروماكس XPS'), t('The selected grade and thickness provide thermal resistance and support the floor build-up. Confirm compressive resistance, creep and duration of loads with the designer.', 'توفر الفئة والسماكة المختارتان المقاومة الحرارية وتدعمان طبقات الأرضية. أكّد مقاومة الانضغاط والزحف ومدة الأحمال مع المصمم.')],
+        [t('Moisture protection', 'حاجز الرطوبة'), t('A moisture barrier protects the insulation from ground moisture where the designer requires one. Confirm laps, sealing and detailing at edges.', 'يحمي حاجز الرطوبة العزل من رطوبة الأرض حيث يطلبه المصمم. أكّد التراكيب والإحكام والتفاصيل عند الحواف.')],
+        [t('Structural slab', 'البلاطة الإنشائية'), t('The supporting slab or ground-bearing construction is by others. Confirm flatness, structural capacity and level tolerances.', 'البلاطة الحاملة أو الإنشاء المستند إلى الأرض من مسؤولية الجهة الأخرى. أكّد الاستواء والقدرة الإنشائية وتفاوتات المناسيب.')]
+      ],
+      fills: ['#cdb69f', '#a49c92', '#397fb4', '#475865', '#a7b1b6'],
+      factors: [
+        t('Floor use and sustained, concentrated or wheel loads', 'استخدام الأرضية والأحمال المستمرة أو المركّزة أو أحمال العجلات'),
+        t('Screed thickness, reinforcement and load distribution', 'سماكة التسوية والتسليح وتوزيع الأحمال'),
+        t('Floor build-up height and finished level tolerances', 'ارتفاع طبقات الأرضية وتفاوتات المنسوب النهائي'),
+        t('Ground moisture conditions and moisture barrier details', 'ظروف رطوبة الأرض وتفاصيل حاجز الرطوبة'),
+        t('Edge insulation and thermal bridging at perimeter walls', 'عزل الحواف والجسور الحرارية عند الجدران المحيطة')
+      ],
+      faqs: [
+        [t('How do I choose a board grade for a floor?', 'كيف أختار فئة اللوح للأرضية؟'), t('Start with the expected load and the floor build-up, then ask SPF to review the selection. Compressive resistance at 10% deformation is not an allowable long-term design load; the designer must confirm creep and load duration.', 'ابدأ بالحمل المتوقع وطبقات الأرضية ثم اطلب من المصنع مراجعة الاختيار. مقاومة الانضغاط عند تشوه 10% ليست حمل تصميم مسموحًا به على المدى الطويل؛ يجب أن يؤكد المصمم الزحف ومدة الحمل.')],
+        [t('What is the minimum thickness?', 'ما أقل سماكة؟'), t('Current published site options start at 25 mm. Confirm available thicknesses and the approved datasheet with SPF before specifying. The official range starting at 20 mm is not yet reconciled in the selector, so do not assume a 20 mm option is orderable.', 'تبدأ الخيارات المنشورة الحالية في الموقع من 25 مم. أكّد السماكات المتاحة وورقة البيانات المعتمدة مع المصنع قبل التحديد. النطاق الرسمي الذي يبدأ من 20 مم لم يُعتمد بعد في أداة الاختيار، فلا تفترض أن خيار 20 مم متاح للطلب.')],
+        [t('Can the boards carry point loads directly?', 'هل تتحمل الألواح الأحمال المركّزة مباشرة؟'), t('Do not assume direct point loading. The designer must confirm a load distribution layer and the grade for the actual equipment, racking or traffic loads.', 'لا تفترض تحميل الأحمال المركّزة مباشرة. يجب أن يؤكد المصمم طبقة توزيع الأحمال والفئة المناسبة لأحمال المعدات أو الرفوف أو الحركة الفعلية.')]
+      ]
+    },
+    foundation: {
+      title: t('Performance below grade.', 'الأداء تحت مستوى الأرض.'),
+      p: t('Explore insulation on a foundation wall. Load, moisture and waterproofing details must be reviewed for each project.', 'استكشف العزل على جدار أساس. يجب مراجعة الأحمال والرطوبة وتفاصيل العزل المائي لكل مشروع.'),
+      layers: [
+        [t('Protection / drainage layer', 'طبقة الحماية والتصريف'), t('The protection or drainage layer shields the insulation during backfill and manages water. Confirm drainage, filter fabric and protection board requirements with the designer.', 'تحمي طبقة الحماية أو التصريف العزل أثناء الردم وتدير الماء. أكّد متطلبات التصريف وقماش الترشيح ولوح الحماية مع المصمم.')],
+        [t('STAYROMAX XPS insulation', 'عزل ستايروماكس XPS'), t('XPS reduces heat loss through the foundation wall. Confirm grade, thickness, attachment and protection with the designer.', 'يقلل XPS فقدان الحرارة عبر جدار الأساس. أكّد الفئة والسماكة والتثبيت والحماية مع المصمم.')],
+        [t('Waterproofing membrane', 'غشاء العزل المائي'), t('The membrane waterproofs the foundation wall. Confirm membrane compatibility with XPS and continuity with the damp-proofing details.', 'يعزل الغشاء جدار الأساس مائيًا. أكّد توافق الغشاء مع XPS واستمراريته مع تفاصيل العزل الرطوبي.')],
+        [t('Structural foundation wall', 'جدار الأساس الإنشائي'), t('The structural wall and footings are by others. Confirm design loads, groundwater conditions and code requirements.', 'الجدار الإنشائي والقواعد من مسؤولية الجهة الأخرى. أكّد أحمال التصميم وظروف المياه الجوفية ومتطلبات الكود.')]
+      ],
+      fills: ['#bdb3a6', '#397fb4', '#475865', '#a7b1b6'],
+      factors: [
+        t('Burial depth, soil and groundwater conditions', 'عمق الدفن وظروف التربة والمياه الجوفية'),
+        t('Lateral soil pressure and protection during backfill', 'ضغط التربة الجانبي والحماية أثناء الردم'),
+        t('Waterproofing system compatibility and continuity', 'توافق نظام العزل المائي واستمراريته'),
+        t('Board grade, thickness and attachment method', 'فئة اللوح والسماكة وطريقة التثبيت'),
+        t('Fire performance and protection requirements for the complete assembly', 'أداء الحريق ومتطلبات الحماية للتركيب الكامل')
+      ],
+      faqs: [
+        [t('Where does XPS sit in the foundation assembly?', 'أين يقع XPS في تركيب الأساس؟'), t('In the illustrative assembly shown here, XPS sits outside the waterproofing membrane and is covered by a protection or drainage layer. Confirm the exact sequence, attachment and protection with the project designer and waterproofing supplier.', 'في التركيب التوضيحي المعروض هنا يقع XPS خارج غشاء العزل المائي وتغطيه طبقة الحماية أو التصريف. أكّد التسلسل الدقيق والتثبيت والحماية مع مصمم المشروع ومورّد العزل المائي.')],
+        [t('Does compressive resistance cover soil loads?', 'هل تغطي مقاومة الانضغاط أحمال التربة؟'), t('No. Published compressive values are measured at 10% deformation and are not an allowable long-term design load. The designer must check sustained lateral and vertical loads, creep and safety factors for the project.', 'لا. تُقاس قيم الانضغاط المنشورة عند تشوه 10% وليست حمل تصميم مسموحًا به على المدى الطويل. يجب أن يتحقق المصمم من الأحمال الجانبية والرأسية المستمرة والزحف ومعاملات الأمان للمشروع.')],
+        [t('What documents should I send for a below-grade review?', 'ما الوثائق التي أرسلها لمراجعة العزل تحت الأرض؟'), t('Share the foundation section, burial depth, groundwater information, waterproofing system and protection details. SPF and the project designer can then review the insulation selection.', 'أرسل مقطع الأساس وعمق الدفن ومعلومات المياه الجوفية ونظام العزل المائي وتفاصيل الحماية. يمكن للمصنع ومصمم المشروع بعد ذلك مراجعة اختيار العزل.')]
+      ]
+    },
+    coldroom: {
+      title: t('Cold room envelopes', 'أغلفة غرف التبريد'),
+      p: t('STAYROMAX XPS boards can be used in cold room envelopes where the designer confirms vapour control, hygiene finishes, fire performance and the operating temperature range.', 'يمكن استخدام ألواح ستايروماكس XPS في أغلفة غرف التبريد حيث يؤكد المصمم الإحكام ضد البخار والتشطيبات الصحية وأداء الحريق ونطاق حرارة التشغيل.'),
+      layers: [
+        [t('Washable lining / hygienic finish', 'تلبيس قابل للغسل / تشطيب صحي'), t('A cleanable lining protects the insulation and meets the hygiene requirements of the facility. Confirm the finish and its fixings with the designer.', 'يحمي التلبيس القابل للتنظيف العزل ويلبي متطلبات النظافة في المنشأة. أكّد التشطيب وتثبيته مع المصمم.')],
+        [t('STAYROMAX XPS insulation', 'عزل ستايروماكس XPS'), t('Smooth-faced XPS provides continuous thermal resistance. Confirm the thickness, board grade and panel build-up for the operating temperature range.', 'يوفر XPS ذو الوجه الأملس مقاومة حرارية متصلة. أكّد السماكة وفئة اللوح وتركيب الألواح لنطاق حرارة التشغيل.')],
+        [t('Vapour control layer and sealed joints', 'طبقة الإحكام ضد البخار والوصلات المختومة'), t('A continuous vapour control layer and sealed joints limit moisture migration into the cold envelope. Confirm the system and detailing with the designer.', 'تحد طبقة مستمرة للإحكام ضد البخار والوصلات المحكمة من انتقال الرطوبة إلى الغلاف البارد. أكّد النظام والتفاصيل مع المصمم.')],
+        [t('Substrate / panel structure', 'الطبقة الحاملة / هيكل الألواح'), t('The supporting structure and panel system are designed by others. Confirm structural spans, movement joints and fire requirements.', 'يُصمم الهيكل الحامل ونظام الألواح من جهة أخرى. أكّد البحور الإنشائية وفواصل الحركة ومتطلبات الحريق.')]
+      ],
+      fills: ['#dce3de', '#397fb4', '#475865', '#a7b1b6'],
+      factors: [
+        t('Operating temperature range, defrost cycles and humidity', 'نطاق حرارة التشغيل ودورات إذابة الصقيع والرطوبة'),
+        t('Vapour control continuity and joint sealing', 'استمرارية الإحكام ضد البخار وإحكام الوصلات'),
+        t('Washdown, cleaning chemicals and hygiene requirements', 'الغسيل ومواد التنظيف ومتطلبات النظافة'),
+        t('Fire performance of the complete sandwich or lining assembly', 'أداء الحريق لتركيب الساندويتش أو التلبيس الكامل'),
+        t('Floor insulation, thermal bridging and floor loads', 'عزل الأرضية والجسور الحرارية وأحمال الأرضية')
+      ],
+      faqs: [
+        [t('What information does SPF need for a cold room review?', 'ما المعلومات التي يحتاجها المصنع لمراجعة غرفة التبريد؟'), t('Share the operating temperature range, envelope build-up, vapour control design, lining or panel details and the expected floor loads. Confirm fire and hygiene requirements with the project designer.', 'أرسل نطاق حرارة التشغيل وطبقات الغلاف وتصميم الإحكام ضد البخار وتفاصيل التلبيس أو الألواح وأحمال الأرضية المتوقعة. أكّد متطلبات الحريق والنظافة مع مصمم المشروع.')],
+        [t('Is XPS a complete cold room system?', 'هل XPS نظام كامل لغرفة التبريد؟'), t('No. STAYROMAX XPS is the insulation board. The lining, vapour control, structure, refrigeration and fire strategy must be designed and specified by the project team.', 'لا. ستايروماكس XPS هو لوح العزل. يجب أن يصمم فريق المشروع ويحدد التلبيس والإحكام ضد البخار والهيكل والتبريد واستراتيجية الحريق.')]
+      ]
+    },
+    panels: {
+      title: t('Insulated panel systems', 'أنظمة الألواح المعزولة'),
+      p: t('STAYROMAX XPS boards can be specified as the insulation core in fabricated panel systems where the panel fabricator and designer confirm adhesion, facing, structural performance and fire requirements.', 'يمكن تحديد ألواح ستايروماكس XPS كقلب عازل في أنظمة الألواح المصنّعة حيث يؤكد مصنّع الألواح والمصمم الالتصاق والكسوة والأداء الإنشائي ومتطلبات الحريق.'),
+      layers: [
+        [t('Exterior facing', 'الكسوة الخارجية'), t('The external sheet or cladding provides weather resistance. Confirm material, thickness, joints and fixing with the panel fabricator.', 'توفر الصفيحة الخارجية أو الكسوة مقاومة الطقس. أكّد المادة والسماكة والوصلات والتثبيت مع مصنّع الألواح.')],
+        [t('Adhesive / lamination layer', 'طبقة اللاصق / التصفيح'), t('The adhesive or lamination method is selected by the panel fabricator. Confirm compatibility with XPS and the intended service conditions.', 'يختار مصنّع الألواح طريقة اللاصق أو التصفيح. أكّد توافقها مع XPS وظروف الخدمة المقصودة.')],
+        [t('STAYROMAX XPS core', 'قلب ستايروماكس XPS'), t('Smooth-faced XPS boards form the insulation core. Confirm thickness, grade, board dimensions and lamination requirements with SPF and the fabricator.', 'تشكّل ألواح XPS ذات الوجه الأملس القلب العازل. أكّد السماكة والفئة وأبعاد الألواح ومتطلبات التصفيح مع المصنع والمصنّع.')],
+        [t('Interior facing', 'الكسوة الداخلية'), t('The internal lining provides the required finish and surface performance. Confirm hygiene, fire and fixing requirements with the designer.', 'يوفر التلبيس الداخلي التشطيب وأداء السطح المطلوبين. أكّد متطلبات النظافة والحريق والتثبيت مع المصمم.')]
+      ],
+      fills: ['#cdb69f', '#dce3de', '#397fb4', '#e5eef1'],
+      factors: [
+        t('Facing material, adhesive compatibility and lamination method', 'مادة الكسوة وتوافق اللاصق وطريقة التصفيح'),
+        t('Structural spans, handling and support conditions', 'البحور الإنشائية والمناولة وظروف الارتكاز'),
+        t('Fire performance of the complete panel, not only the core', 'أداء الحريق للوح الكامل وليس للقلب فقط'),
+        t('Joint detailing, airtightness and moisture protection', 'تفاصيل الوصلات والإحكام ضد الهواء والحماية من الرطوبة'),
+        t('Thickness, weight and required thermal resistance', 'السماكة والوزن والمقاومة الحرارية المطلوبة')
+      ],
+      faqs: [
+        [t('Does SPF fabricate the finished panels?', 'هل يصنّع المصنع الألواح النهائية؟'), t('STAYROMAX supplies XPS insulation boards. Confirm the panel fabrication, facings, adhesives and finished panel approvals with your panel fabricator and SPF before specification.', 'تورّد ستايروماكس ألواح XPS العازلة. أكّد تصنيع الألواح والكسوات واللواصق واعتمادات اللوح النهائي مع مصنّع الألواح والمصنع قبل التحديد.')],
+        [t('Can the XPS core resistance be used as the panel U-value?', 'هل يمكن استخدام مقاومة قلب XPS كقيمة U للوح؟'), t('No. The material value shown on the product page excludes facings, adhesive, joints and surface resistances. The panel fabricator or designer must provide the assembly U-value from test data or calculation.', 'لا. قيمة المادة المعروضة في صفحة المنتج لا تشمل الكسوات واللاصق والوصلات ومقاومات الأسطح. يجب أن يقدم مصنّع الألواح أو المصمم قيمة U للتركيب من بيانات الاختبار أو الحساب.')]
+      ]
+    },
+    inserts: {
+      title: t('XPS block inserts', 'حشوات البلوك من XPS'),
+      p: t('Type 13 inserts are made to fit a masonry block cavity. Block inserts are supplied with a rough finish; STAYROMAX boards are smooth-faced only.', 'تُصنع حشوات النوع 13 لتلائم تجويف بلوك البناء. تُورَّد حشوات البلوك بسطح خشن؛ أما ألواح ستايروماكس فسطحها أملس فقط.'),
+      layers: [
+        [t('Block web and face shells', 'الفواصل الداخلية وأوجه البلوك'), t('The concrete block geometry defines the cavity. Measure the outside block and the clear cavity dimensions before selecting a design.', 'يحدد شكل البلوك الخرساني التجويف. قِس البلوك الخارجي والأبعاد الصافية للتجويف قبل اختيار التصميم.')],
+        [t('Type 13 rough-finish XPS insert', 'حشوة XPS نوع 13 ذات السطح الخشن'), t('The insert fills the cavity to reduce thermal bridging through the block. Confirm the design, density and availability with SPF.', 'تملأ الحشوة التجويف لتقليل الجسور الحرارية عبر البلوك. أكّد التصميم والكثافة والتوفر مع المصنع.')],
+        [t('Block cavity / mortar and finishes', 'تجويف البلوك / المونة والتشطيبات'), t('Mortar, reinforcement and wall finishes remain the designer responsibility. Confirm protection, fire performance and site cutting requirements.', 'تبقى المونة والتسليح وتشطيبات الجدار مسؤولية المصمم. أكّد الحماية وأداء الحريق ومتطلبات القص في الموقع.')]
+      ],
+      fills: ['#b98768', '#397fb4', '#dce3de'],
+      factors: [
+        t('Block type, outside dimensions and clear cavity size', 'نوع البلوك والأبعاد الخارجية وحجم التجويف الصافي'),
+        t('Verified design number and insert dimensions', 'رقم التصميم المعتمد وأبعاد الحشوة'),
+        t('Insert density confirmed for the application', 'كثافة الحشوة المؤكدة للتطبيق'),
+        t('Quantity per block, total quantity and site cutting', 'العدد لكل بلوك والكمية الإجمالية والقص في الموقع'),
+        t('Fire performance and finishing requirements of the wall', 'أداء الحريق ومتطلبات تشطيب الجدار')
+      ],
+      faqs: [
+        [t('Which inserts are rough-finished?', 'أي الحشوات ذات سطح خشن؟'), t('Rough finish is exclusive to Type 13 XPS block inserts. Insulation boards are supplied smooth-faced only.', 'السطح الخشن مخصص لحشوات البلوك XPS من النوع 13. تُورَّد ألواح العزل بسطح أملس فقط.')],
+        [t('What if my block is not in the verified design list?', 'ماذا لو لم يكن البلوك ضمن قائمة التصاميم المعتمدة؟'), t('Choose Other profile in the block insert configurator, describe the cavity and attach your block drawing in your email or WhatsApp app before sending. SPF reviews the profile and availability.', 'اختر مقطعًا آخر في أداة تهيئة حشوات البلوك، وصف التجويف وأرفق رسم البلوك في تطبيق البريد أو واتساب قبل الإرسال. يراجع المصنع المقطع وتوفره.')],
+        [t('How do I measure the cavity?', 'كيف أقيس التجويف؟'), t('Measure the outside block length, width and height, then the clear length, width and depth inside each cavity excluding webs and ribs. Note any taper, ledge or change in depth and count the inserts per block.', 'قِس الطول والعرض والارتفاع الخارجي للبلوك، ثم الطول والعرض والعمق الصافي داخل كل تجويف دون الفواصل والأضلاع. سجّل أي ميل أو حافة أو تغيّر في العمق وحدّد عدد الحشوات لكل بلوك.')]
+      ]
+    },
+    geofoam: {
+      title: t('XPS Geofoam', 'جيوفوم XPS'),
+      p: t('Lightweight XPS Geofoam fill for geotechnical and infrastructure applications. The standard block is 2500 × 700 × 400 mm = 0.70 m³. SPF confirms available grades and suitability for each project.', 'ردم خفيف الوزن من جيوفوم XPS للتطبيقات الجيوتقنية والبنية التحتية. القطعة القياسية 2500 × 700 × 400 مم = 0.70 م³. يؤكد المصنع الفئات المتاحة والملاءمة لكل مشروع.'),
+      layers: [
+        [t('Surfacing, pavement or ballast', 'التشطيب أو الرصف أو الحصى'), t('The top system distributes surface loads and protects the fill. Confirm traffic loads, pavement build-up and drainage with the designer.', 'يوزع النظام العلوي أحمال السطح ويحمي الردم. أكّد أحمال الحركة وطبقات الرصف والتصريف مع المصمم.')],
+        [t('Separation geotextile', 'قماش جيوتكستايل فاصل'), t('A separation layer keeps fill and surrounding soil apart where the designer requires one. Confirm the geotextile specification and overlaps.', 'تفصل طبقة الفصل بين الردم والتربة المحيطة حيث يطلب المصمم ذلك. أكّد مواصفات القماش والتراكيب.')],
+        [t('XPS Geofoam fill blocks', 'قطع ردم جيوفوم XPS'), t('Standard blocks are 2500 × 700 × 400 mm (0.70 m³). Confirm grade availability, layout, cutting allowance and protection requirements with SPF and the designer.', 'القطع القياسية 2500 × 700 × 400 مم (0.70 م³). أكّد توفر الفئة والتخطيط وهدر القص ومتطلبات الحماية مع المصنع والمصمم.')],
+        [t('Prepared foundation or soil', 'الأساس أو التربة المجهزة'), t('The supporting ground and bearing capacity are by others. Confirm preparation, drainage and settlement requirements with the designer.', 'الأرض الحاملة وقدرة التحمل من مسؤولية الجهة الأخرى. أكّد التجهيز والتصريف ومتطلبات الهبوط مع المصمم.')]
+      ],
+      fills: ['#a7b1b6', '#dce3de', '#397fb4', '#cdb69f'],
+      factors: [
+        t('Total and superimposed loads and how long they act', 'الأحمال الكلية والإضافية ومدة تأثيرها'),
+        t('Compressive values at 1% strain are not an allowable long-term design load', 'قيم الانضغاط عند انفعال 1% ليست حمل تصميم مسموحًا به على المدى الطويل'),
+        t('Water exposure, buoyancy and drainage conditions', 'التعرض للماء والطفو وظروف التصريف'),
+        t('Protection against ultraviolet light and site damage', 'الحماية من الأشعة فوق البنفسجية وأضرار الموقع'),
+        t('Grade availability, block layout and cutting allowance', 'توفر الفئة وتخطيط القطع وهدر القص')
+      ],
+      faqs: [
+        [t('What is the standard Geofoam block size?', 'ما مقاس قطعة الجيوفوم القياسية؟'), t('The standard block is 2500 × 700 × 400 mm, which is 0.70 m³. Confirm any other size with SPF before ordering.', 'القطعة القياسية 2500 × 700 × 400 مم، أي 0.70 م³. أكّد أي مقاس آخر مع المصنع قبل الطلب.')],
+        [t('Which Geofoam grades can I order?', 'أي فئات الجيوفوم يمكنني طلبها؟'), t('Available grades are confirmed by SPF for your project. Proposed grades shown for review are not offered for order and must not be specified as standard products.', 'يؤكد المصنع الفئات المتاحة لمشروعك. الفئات المقترحة المعروضة للمراجعة غير متاحة للطلب ولا يجوز تحديدها كمنتجات قياسية.')],
+        [t('Is the compressive value a design load?', 'هل قيمة الانضغاط حمل تصميم؟'), t('No. Geofoam compressive values are measured at 1% strain and are not an allowable long-term design load. The designer must confirm creep, load duration, buoyancy and protection requirements.', 'لا. تُقاس قيم انضغاط الجيوفوم عند انفعال 1% وليست حمل تصميم مسموحًا به على المدى الطويل. يجب أن يؤكد المصمم الزحف ومدة الحمل والطفو ومتطلبات الحماية.')]
+      ]
+    },
+    specialized: {
+      title: t('Engineered forms for difficult conditions.', 'أشكال هندسية للظروف الصعبة.'),
+      p: t('Void formers, lift-pit fill, block inserts and custom shapes use the same XPS platform in project-specific geometries. Geometry and load requirements are reviewed per application.', 'تستخدم حشوات الفراغات وملء حفر المصاعد وإدخالات البلوك والأشكال المخصصة المنصة نفسها من XPS بأشكال خاصة بكل مشروع. تُراجع الأبعاد ومتطلبات الأحمال لكل تطبيق.'),
+      layers: [
+        [t('Project-specific finish or protection', 'حماية أو تشطيب حسب المشروع'), t('Protection, finishes and interfaces are defined by the project designer for the specific detail.', 'تحدد الحماية والتشطيبات والواجهات من قبل مصمم المشروع للتفصيل المحدد.')],
+        [t('STAYROMAX XPS engineered shape', 'شكل هندسي من ستايروماكس XPS'), t('Shapes are reviewed from your dimensioned drawing. Confirm geometry, tolerances, quantity and intended use with SPF.', 'تُراجع الأشكال من رسمكم بالأبعاد. أكّد الهندسة والتفاوتات والكمية والاستخدام المقصود مع المصنع.')],
+        [t('Supporting structure or void', 'الإنشاء الداعم أو الفراغ'), t('The supporting structure, loads and temporary works are by others and must be confirmed by the project engineer.', 'الإنشاء الداعم والأحمال والأعمال المؤقتة من مسؤولية الجهة الأخرى ويجب أن يؤكدها مهندس المشروع.')]
+      ],
+      fills: ['#dce3de', '#397fb4', '#a7b1b6'],
+      factors: [
+        t('Dimensioned drawing with clearances and tolerances', 'رسم بالأبعاد يوضح الخلوص والتفاوتات'),
+        t('Quantity, packing and site handling requirements', 'الكمية والتغليف ومتطلبات المناولة في الموقع'),
+        t('Load conditions, support and protection', 'ظروف التحميل والارتكاز والحماية'),
+        t('Interface with waterproofing, finishes and adjacent trades', 'الواجهة مع العزل المائي والتشطيبات والأعمال المجاورة')
+      ],
+      faqs: [
+        [t('What do I need to send for a custom shape?', 'ماذا أحتاج أن أرسل للشكل المخصص؟'), t('Send a dimensioned drawing with the required clearances, quantity and load conditions, then SPF can confirm feasibility and review the request.', 'أرسل رسمًا بالأبعاد يوضح الخلوص المطلوب والكمية وظروف التحميل، ثم يمكن للمصنع تأكيد الجدوى ومراجعة الطلب.')],
+        [t('Are block inserts a separate product?', 'هل حشوات البلوك منتج منفصل؟'), t('Yes. Type 13 block inserts have their own verified designs, densities and configurator. Use the Block inserts page for cavity-based requests.', 'نعم. لحشوات البلوك نوع 13 تصاميمها المعتمدة وكثافاتها وأداتها الخاصة. استخدم صفحة حشوات البلوك لطلبات التجاويف.')]
+      ]
+    }
+  };
+  return data[key] || data.roof;
+}
+const applicationTabKeys = [
+  ['roof', 'Inverted roof', 'السقف المقلوب'],
+  ['wall', 'Cavity wall', 'الجدار المزدوج'],
+  ['floor', 'Floor', 'الأرضية'],
+  ['foundation', 'Foundation', 'الأساسات'],
+  ['coldroom', 'Cold rooms', 'غرف التبريد'],
+  ['panels', 'Insulated panels', 'الألواح المعزولة'],
+  ['inserts', 'Block inserts', 'حشوات البلوك'],
+  ['geofoam', 'Geofoam', 'جيوفوم'],
+  ['specialized', 'Specialized', 'متخصصة']
+];
+function applicationTabs(extended) {
+  const keys = extended ? applicationTabKeys : applicationTabKeys.filter(([v]) => ['roof', 'wall', 'floor', 'foundation', 'specialized'].includes(v));
+  return `<div class="application-tabs" role="group" aria-label="${t('Application assembly', 'تركيب التطبيق')}">${keys.map(([v, en, ar]) => `<button type="button" data-application="${v}" aria-pressed="${v === application}">${t(en, ar)}</button>`).join('')}</div>`;
+}
+function applicationDiagram(key, data) {
+  const count = data.layers.length;
+  const height = 28 + count * 34;
+  const rows = data.layers.map((layer, index) => {
+    const y = 14 + index * 34;
+    const fill = data.fills[index] || '#dce3de';
+    const dark = ['#397fb4', '#475865', '#1d3a4d'].includes(fill);
+    return `<g><rect x="18" y="${y}" width="190" height="24" rx="4" fill="${fill}" stroke="#567182" stroke-width="1"/><text x="34" y="${y + 16}" font-size="12" font-weight="700" fill="${dark ? '#fff' : '#132a32'}">${String(index + 1).padStart(2, '0')}</text><text x="222" y="${y + 16}" font-size="11" fill="#35505d">${escape(layer[0])}</text></g>`;
+  }).join('');
+  return `<figure class="application-figure"><svg class="application-diagram" viewBox="0 0 560 ${height + 14}" role="img" aria-label="${escape(t('Illustrative layer diagram for ', 'رسم توضيحي لطبقات ') + data.title)}" direction="ltr">${rows}</svg><figcaption>${t('Illustrative layer diagram only — not a construction detail. Numbers match the layer list below.', 'رسم توضيحي للطبقات فقط — ليس تفصيلًا تنفيذيًا. تطابق الأرقام قائمة الطبقات أدناه.')}</figcaption></figure>`;
+}
+function roofSectionSvg(system) {
+  const inverted = system === 'inverted';
+  const rows = inverted
+    ? [['#ad987c', 14, 22, ''], ['#dce3de', 41, 9, ''], ['#397fb4', 55, 28, ''], ['#1d3a4d', 88, 8, 'membrane'], ['#a7b1b6', 101, 40, '']]
+    : [['#ad987c', 14, 22, ''], ['#1d3a4d', 41, 8, 'membrane'], ['#397fb4', 54, 28, ''], ['#dce3de', 87, 8, ''], ['#a7b1b6', 100, 41, '']];
+  const labels = inverted
+    ? [t('Finish / ballast', 'تشطيب / حصى'), t('Separation', 'فصل'), t('XPS', 'XPS'), t('Membrane', 'الغشاء'), t('Roof slab', 'بلاطة السقف')]
+    : [t('Finish / screed', 'تشطيب / تسوية'), t('Membrane', 'الغشاء'), t('XPS', 'XPS'), t('Vapour control', 'إحكام البخار'), t('Roof slab', 'بلاطة السقف')];
+  return `<svg viewBox="0 0 360 164" role="img" aria-label="${escape(t(inverted ? 'Illustrative inverted roof section with the membrane below XPS' : 'Illustrative conventional roof section with the membrane above XPS', inverted ? 'مقطع توضيحي لسقف مقلوب يقع فيه الغشاء تحت XPS' : 'مقطع توضيحي لسقف تقليدي يقع فيه الغشاء فوق XPS'))}">${rows.map(([fill, y, h, role], index) => `<g><rect x="18" y="${y}" width="176" height="${h}" rx="${h < 12 ? 1 : 4}" fill="${fill}" stroke="${role === 'membrane' ? '#d8621f' : '#567182'}" stroke-width="${role === 'membrane' ? 2.5 : 1}"/><text x="210" y="${y + Math.max(10, h / 2 + 4)}" font-size="11" font-weight="${role === 'membrane' ? '700' : '400'}" fill="${role === 'membrane' ? '#a63d0c' : '#35505d'}">${escape(labels[index])}</text></g>`).join('')}</svg>`;
+}
+function roofComparison() {
+  const systems = [
+    ['inverted', t('Inverted roof', 'السقف المقلوب'), t('XPS above the membrane', 'XPS فوق الغشاء'), t('Membrane sits below XPS', 'يقع الغشاء تحت XPS'), [
+      t('Membrane compatibility with XPS and protection from movement or puncture.', 'توافق الغشاء مع XPS وحمايته من الحركة أو الثقب.'),
+      t('Drainage path for water that reaches the membrane below the insulation.', 'مسار تصريف الماء الذي يصل إلى الغشاء تحت العزل.'),
+      t('Ballast, paver or finish loads and wind uplift resistance.', 'أحمال الحصى أو البلاط أو التشطيب ومقاومة الرفع بالرياح.'),
+      t('Perimeter, parapet, outlet and thermal bridge details.', 'تفاصيل الحواف والجدران الساندة والمنافذ والجسور الحرارية.'),
+      t('Long-term compressive creep and load duration for the selected grade.', 'الزحف الانضغاطي طويل الأمد ومدة الحمل للفئة المختارة.')
+    ]],
+    ['conventional', t('Conventional roof', 'السقف التقليدي'), t('XPS below the membrane', 'XPS تحت الغشاء'), t('Membrane sits above XPS', 'يقع الغشاء فوق XPS'), [
+      t('Membrane compatibility with XPS and the selected attachment method.', 'توافق الغشاء مع XPS وطريقة التثبيت المختارة.'),
+      t('Vapour control and condensation risk for the occupied space below.', 'الإحكام ضد البخار وخطر التكاثف للفراغ المشغول أدناه.'),
+      t('Adhesive or mechanical fixing, wind uplift and fire performance of the assembly.', 'اللاصق أو التثبيت الميكانيكي والرفع بالرياح وأداء الحريق للتركيب.'),
+      t('Drainage, outlets and protection of the membrane and insulation during works.', 'التصريف والمنافذ وحماية الغشاء والعزل أثناء التنفيذ.'),
+      t('Long-term compressive creep and suitability of XPS below the membrane.', 'الزحف الانضغاطي طويل الأمد وملاءمة XPS تحت الغشاء.')
+    ]]
+  ];
+  const active = roofSystem;
+  return `<section class="roof-systems" aria-labelledby="roof-systems-title">
+    <div class="roof-systems-head"><h3 id="roof-systems-title">${t('Conventional or inverted roof?', 'سقف تقليدي أم مقلوب؟')}</h3>
+      <div class="segmented roof-system-switch" role="group" aria-label="${t('Roof system', 'نظام السقف')}">${systems.map(([key, name]) => `<button type="button" data-roof-system="${key}" aria-pressed="${key === active}">${name}</button>`).join('')}</div></div>
+    <p class="note">${t('The membrane position changes the sequence and the risks the designer must check. Choose a system to compare it and to carry it into the quote inquiry. The interactive layer model shows the inverted assembly; the conventional sequence is shown here as a static illustrative section.', 'يغيّر موضع الغشاء التسلسل والمخاطر التي يجب أن يتحقق منها المصمم. اختر نظامًا لمقارنته ونقله إلى طلب العرض. يعرض نموذج الطبقات التفاعلي تركيب السقف المقلوب؛ أما التسلسل التقليدي فيُعرض هنا كمقطع توضيحي ثابت.')}</p>
+    <div class="roof-system-grid">${systems.map(([key, name, short, position, checks]) => `<article class="roof-system-card${key === active ? ' is-active' : ''}" data-system-card="${key}">
+      <div class="roof-system-head"><h3>${name}</h3><span class="status-badge">${short}</span></div>
+      <div class="roof-section">${roofSectionSvg(key)}</div>
+      <p class="roof-membrane-position"><strong>${t('Membrane position', 'موضع الغشاء')}:</strong> ${position}</p>
+      <h4>${t('What the designer must confirm', 'ما يجب أن يؤكده المصمم')}</h4>
+      <ul class="designer-checks">${checks.map(check => `<li>${check}</li>`).join('')}</ul>
+    </article>`).join('')}</div>
+    ${active === 'conventional' ? `<p class="note roof-model-note">${t('Selected for the inquiry: conventional roof (XPS below membrane). The interactive 3D layer model continues to show the inverted roof; the static section above shows the conventional sequence.', 'المحدد للطلب: سقف تقليدي (XPS تحت الغشاء). يستمر نموذج الطبقات ثلاثي الأبعاد في عرض السقف المقلوب؛ ويعرض المقطع الثابت أعلاه التسلسل التقليدي.')}</p>` : `<p class="note roof-model-note">${t('Selected for the inquiry: inverted roof (XPS above membrane). The interactive layer model matches this assembly.', 'المحدد للطلب: سقف مقلوب (XPS فوق الغشاء). يطابق نموذج الطبقات التفاعلي هذا التركيب.')}</p>`}
+  </section>`;
+}
+function applicationDocs(key) {
+  const board = `<button type="button" class="text-link" data-download-datasheet="board">${t('Download board data summary', 'نزّل ملخص بيانات اللوح')}${icon('download')}</button><a class="text-link" href="resources.html#board-datasheet">${t('Document register & issued documents', 'سجل الوثائق والوثائق الصادرة')}${icon()}</a>`;
+  const reports = documentLink('reports', t('Request test reports', 'اطلب تقارير الاختبار'));
+  const tds = documentLink('tds', t('Request issued datasheet', 'اطلب ورقة البيانات الصادرة'));
+  const insert = `<button type="button" class="text-link" data-download-datasheet="insert">${t('Download insert data summary', 'نزّل ملخص بيانات الحشوة')}${icon('download')}</button><a class="text-link" href="${familyPageHref('block-insert')}">${t('Insert technical data & designs', 'بيانات وتصاميم الحشوات')}${icon()}</a>`;
+  if (key === 'inserts') return insert + reports;
+  if (key === 'geofoam') return `<a class="text-link" href="${familyPageHref('geofoam')}#geo-grades">${t('Geofoam grades & test conditions', 'فئات الجيوفوم وظروف الاختبار')}${icon()}</a>` + tds + reports;
+  return board + reports;
+}
+function applicationActions(key) {
+  const quote = `<a class="btn btn-primary" data-discuss href="${applicationQuoteLink()}">${t('Discuss this application', 'استفسر عن هذا التطبيق')}${icon()}</a>`;
+  if (key === 'inserts') return quote + `<a class="text-link" href="${familyPageHref('block-insert')}#insert-configurator">${t('Open the block insert configurator', 'افتح أداة تهيئة حشوات البلوك')}${icon()}</a>`;
+  if (key === 'geofoam') return quote + `<a class="text-link" href="${familyPageHref('geofoam')}">${t('Open the Geofoam estimator', 'افتح حاسبة الجيوفوم')}${icon()}</a>`;
+  const configure = ['roof', 'wall', 'floor', 'foundation', 'specialized'].includes(key)
+    ? `<a class="text-link" data-configure-use href="${pagePath('products', lang).slice(1)}">${t('Configure for this application', 'حدّد مواصفات اللوح لهذا التطبيق')}${icon()}</a>`
+    : `<a class="text-link" href="${pagePath('product', lang).slice(1)}">${t('Configure an insulation board', 'حدّد مواصفات لوح العزل')}${icon()}</a>`;
+  return quote + configure;
+}
+function applicationSheet(key) {
+  const data = applicationData(key);
+  return `${assemblyGuide ? '' : applicationTabs(true)}
+    <article class="application-sheet" data-application-sheet="${key}">
+      <div class="explorer-body">
+        <div class="explorer-info">
+          <div class="application-head"><p class="eyebrow">${t('Application', 'التطبيق')}</p>${assemblyGuide ? '' : `<h2>${data.title}</h2><p>${data.p}</p>`}</div>
+          ${key === 'roof' ? roofComparison() : applicationDiagram(key, data)}
+          <div class="layer-block"><h3>${t('Layers in this illustrative assembly', 'الطبقات في هذا التركيب التوضيحي')}</h3>
+            <ol class="assembly-list" data-assembly="${key}">${data.layers.map(layer => `<li>${layer[0]}</li>`).join('')}</ol>
+            <ol class="layer-notes">${data.layers.map((layer, index) => `<li><span class="layer-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><div><strong>${layer[0]}</strong><p>${layer[1]}</p></div></li>`).join('')}</ol>
+          </div>
+          <div class="actions">${applicationActions(key)}</div>
+          <p class="note">${t('Illustrative assembly, not a construction detail. Values depend on the selected product and must be confirmed by the project designer and current technical documentation.', 'تركيب توضيحي وليس تفصيلًا تنفيذيًا. تعتمد القيم على المنتج المختار ويجب تأكيدها من مصمم المشروع والوثائق الفنية الحالية.')}</p>
+        </div>
+      </div>
+      <div class="assembly-review"><h3>${t('For your project review', 'لمراجعة مشروعك')}</h3>
+        <div><p>${projectChecks(key)[1]}</p><p class="note">${t('Share the drawings, build-up, loads, exposure and target thermal resistance with SPF. Nothing is submitted automatically; use the draft in WhatsApp or your email app and press Send yourself.', 'أرسل الرسومات والطبقات والأحمال والتعرّض والمقاومة الحرارية المستهدفة إلى المصنع. لا يُرسل شيء تلقائيًا؛ استخدم المسودة في واتساب أو تطبيق البريد واضغط إرسال بنفسك.')}</p></div>
+      </div>
+      <section class="application-section" aria-labelledby="factors-${key}"><h3 id="factors-${key}">${t('Selection factors', 'عوامل الاختيار')}</h3><ul class="factor-list">${data.factors.map(item => `<li>${item}</li>`).join('')}</ul></section>
+      <section class="application-section" aria-labelledby="docs-${key}"><h3 id="docs-${key}">${t('Documents & evidence', 'الوثائق والأدلة')}</h3><div class="application-docs">${applicationDocs(key)}</div></section>
+      <section class="application-section" aria-labelledby="faq-${key}"><h3 id="faq-${key}">${t('Questions engineers ask', 'أسئلة يطرحها المهندسون')}</h3><div class="application-faqs">${data.faqs.map(([q, a]) => `<details class="application-faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
+    </article>`;
+}
+function applicationContent() {
+  const data = applicationData(application);
+  if (route === 'applications') return applicationSheet(application);
+  const tabs = applicationTabs(false);
+  return `<h2>${data.title}</h2><p>${data.p}</p>${tabs}<ol class="assembly-list" data-assembly="${application}">${data.layers.map(layer => `<li>${layer[0]}</li>`).join('')}</ol><p class="note">${t('Illustrative assembly, not a construction detail. Consult the project designer and current technical documentation.', 'تركيب توضيحي وليس تفصيلًا تنفيذيًا. يُرجى الرجوع إلى مصمم المشروع والوثائق الفنية الحالية.')}</p>${route === 'home' ? `<a class="text-link" data-configure-use href="#configure">${t('Configure for this application', 'حدّد مواصفات اللوح لهذا التطبيق')}${icon()}</a>` : `<a class="text-link" data-configure-use href="${pagePath('product', lang).slice(1)}">${t('Configure for this application', 'حدّد مواصفات اللوح لهذا التطبيق')}${icon()}</a>`}`;
+}
+
 const productGrades = [
   { id: 'IV', compressive: 173, density: '22–28', flexural: 345 },
   { id: 'VI', compressive: 276, density: '32–35', flexural: 414 },
@@ -395,8 +877,19 @@ const loadLevels = [
   ['veryHigh', 'Very high loads', 'أحمال مرتفعة جدًا', 'V'],
 ];
 const specNote = () => t('Values as published in the STAYROMAX company profile. Confirm them against the current approved technical datasheet before specification. Compressive resistance is measured at 10% deformation and is not an allowable long-term design load.', 'القيم كما وردت في الملف التعريفي لستايروماكس. يجب تأكيدها مقابل ورقة البيانات الفنية المعتمدة الحالية قبل اعتماد المواصفات. تُقاس مقاومة الانضغاط عند تشوه 10% وليست حمل تصميم مسموحًا به على المدى الطويل.');
+const astmLink = method => `<a href="https://store.astm.org/standards/${method.toLowerCase()}.html" target="_blank" rel="noopener noreferrer">ASTM ${method} ↗</a>`;
+const gradeProperties = g => [
+  [t('Compressive resistance at 10% deformation','مقاومة الانضغاط عند تشوه 10%'), g.compressive + ' kPa', 'D1621'],
+  [t('Density','الكثافة'), g.density + ' kg/m³', 'D1622'],
+  [t('Flexural strength','مقاومة الانحناء'), g.flexural + ' kPa', 'C203'],
+  [t('Minimum thermal resistance at 25.4 mm, mean temperature 24°C','الحد الأدنى للمقاومة الحرارية عند سماكة 25.4 مم ومتوسط حرارة 24°م'), '0.88 K·m²/W', 'C518'],
+  [t('Water absorption by total immersion','امتصاص الماء بالغمر الكامل'), '0.3 % vol', 'C272'],
+  [t('Water vapour permeance','نفاذية بخار الماء'), ({IV:'1.5',VI:'1.1',VII:'1.1',V:'1.1'}[g.id] || '1.1') + ' perm', 'E96'],
+  [t('Dimensional stability, linear change, max.','الاستقرار البعدي، التغير الخطي الأقصى'), '≤2 %', 'D2126'],
+  [t('Oxygen index, min.','مؤشر الأكسجين، الأدنى'), '≥24 % vol', 'D2863'],
+];
 function gradeCard(g) {
-  return `<article class="grade-card"><div class="grade-head"><h3>Type ${g.id}</h3><strong dir="ltr">${g.compressive} kPa</strong></div><p class="small">${t('Compressive resistance at 10% deformation', 'مقاومة الانضغاط عند تشوه 10%')}</p><dl class="grade-facts"><div><dt>${t('Density', 'الكثافة')}</dt><dd dir="ltr">${g.density} kg/m³</dd></div><div><dt>${t('Flexural strength', 'مقاومة الانحناء')}</dt><dd dir="ltr">${g.flexural} kPa</dd></div><div><dt>${t("Minimum thermal resistance at 25.4 mm, mean temperature 24°C", "الحد الأدنى للمقاومة الحرارية عند سماكة 25.4 مم ومتوسط حرارة 24°م")}</dt><dd dir="ltr">0.88 K·m²/W</dd></div></dl></article>`;
+  return `<article class="grade-card"><div class="grade-head"><h3>Type ${g.id}</h3><strong dir="ltr">${g.compressive} kPa</strong></div><p class="small">${t('Compressive resistance at 10% deformation', 'مقاومة الانضغاط عند تشوه 10%')}</p><dl class="grade-facts"><div><dt>${t('Density', 'الكثافة')}</dt><dd dir="ltr">${g.density} kg/m³</dd></div><div><dt>${t('Flexural strength', 'مقاومة الانحناء')}</dt><dd dir="ltr">${g.flexural} kPa</dd></div><div><dt>${t("Minimum thermal resistance at 25.4 mm, mean temperature 24°C", "الحد الأدنى للمقاومة الحرارية عند سماكة 25.4 مم ومتوسط حرارة 24°م")}</dt><dd dir="ltr">0.88 K·m²/W</dd></div></dl><details class="grade-more"><summary>${t('Test conditions & sources','ظروف الاختبار والمصادر')}</summary><dl class="grade-properties">${gradeProperties(g).map(([label, value, method]) => `<div><dt>${label}</dt><dd><bdi dir="ltr">${value}</bdi> <small>${astmLink(method)}</small></dd></div>`).join('')}</dl><p class="note">${t('Values as published in the STAYROMAX company profile. Confirm the current approved datasheet and test reports before specification. Compressive resistance at 10% deformation is not an allowable long-term design load.','القيم كما وردت في الملف التعريفي لستايروماكس. أكّد ورقة البيانات المعتمدة الحالية وتقارير الاختبار قبل الاعتماد. مقاومة الانضغاط عند تشوه 10% ليست حمل تصميم مسموحًا به على المدى الطويل.')}</p></details></article>`;
 }
 function gradeTable() {
   const rows = [
@@ -405,6 +898,8 @@ function gradeTable() {
     [t('Flexural strength', 'مقاومة الانحناء'), 'kPa', g => g.flexural, 'C203'],
     [t("Minimum thermal resistance at 25.4 mm, mean temperature 24°C", "الحد الأدنى للمقاومة الحرارية عند سماكة 25.4 مم ومتوسط حرارة 24°م"), 'K·m²/W', () => '0.88', 'C518'],
     [t("Water absorption by total immersion", "امتصاص الماء بالغمر الكامل"), '% vol', () => '0.3', 'C272'],
+    [t('Water vapour permeance','نفاذية بخار الماء'), 'perm', g => ({IV:'1.5',VI:'1.1',VII:'1.1',V:'1.1'}[g.id] || '1.1'), 'E96'],
+    [t('Dimensional stability, linear change, max.','الاستقرار البعدي، التغير الخطي الأقصى'), '%', () => '≤2', 'D2126'],
     [t('Oxygen index, min.', 'مؤشر الأكسجين، الأدنى'), '% vol', () => '≥24', 'D2863'],
   ];
   return `<p class="compare-hint">${t('Scroll sideways to compare all four grades.', 'مرّر الجدول أفقيًا لمقارنة الفئات الأربع.')}</p><div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0"><table class="spec-table grade-table"><thead><tr><th scope="col">${t('Property', 'الخاصية')}</th><th scope="col">${t('Unit', 'الوحدة')}</th>${productGrades.map(g => `<th scope="col">Type ${g.id}</th>`).join('')}</tr></thead><tbody>${rows.map(([label, unit, value, method]) => `<tr><th scope="row">${label}<small class="test-ref" dir="ltr">ASTM ${method}</small></th><td><bdi dir="ltr">${unit}</bdi></td>${productGrades.map(g => `<td><bdi dir="ltr">${value(g)}</bdi></td>`).join('')}</tr>`).join('')}<tr><th scope="row">${t("Surface burning characteristics", "خصائص الاحتراق السطحي")}<small class="test-ref" dir="ltr">ASTM E84 / UL 723</small></th><td colspan="5">${t("Check the report for the tested grade, thickness and mounting. These results do not establish the fire resistance of a building assembly.", "راجع التقرير لمعرفة الفئة والسماكة وطريقة التثبيت المختبرة. لا تحدد النتائج مقاومة نظام البناء للحريق.")} ${documentLink('reports',t('Request test reports','اطلب تقارير الاختبار'))}</td></tr></tbody></table></div>`;
@@ -603,7 +1098,11 @@ function projectChecks(key) {
     wall:[t('Cavity wall','الجدار المزدوج'),t('Share a wall section showing the available cavity width, ties and drainage gap.','أرفق مقطع الجدار موضحًا عرض التجويف والروابط وفراغ التصريف.')],
     floor:[t('Insulated floor','الأرضية المعزولة'),t('List the floor finish, equipment weights and any concentrated wheel loads.','حدّد تشطيب الأرضية وأوزان المعدات وأحمال العجلات المركّزة.')],
     foundation:[t('Below grade','العزل تحت الأرض'),t('Include the burial depth, groundwater conditions and waterproofing system.','أرفق عمق الدفن وظروف المياه الجوفية ونظام العزل المائي.')],
-    specialized:[t('Custom XPS shapes','أشكال عزل خاصة'),t('Send a dimensioned drawing with the required clearances, quantity and load conditions.','أرسل رسمًا بالأبعاد يوضّح الخلوص المطلوب والكمية وظروف التحميل.')]
+    specialized:[t('Custom XPS shapes','أشكال عزل خاصة'),t('Send a dimensioned drawing with the required clearances, quantity and load conditions.','أرسل رسمًا بالأبعاد يوضّح الخلوص المطلوب والكمية وظروف التحميل.')],
+    coldroom:[t('Cold room','غرفة تبريد'),t('Share the operating temperature range, envelope build-up, vapour control design, lining details and expected floor loads.','أرسل نطاق حرارة التشغيل وطبقات الغلاف وتصميم الإحكام ضد البخار وتفاصيل التلبيس وأحمال الأرضية المتوقعة.')],
+    panels:[t('Insulated panel','لوح معزول'),t('Share the panel build-up, facings, adhesive or lamination method, spans and fire requirements with SPF and the panel fabricator.','أرسل طبقات اللوح والكسوات وطريقة اللاصق أو التصفيح والبحور ومتطلبات الحريق إلى المصنع ومصنّع الألواح.')],
+    inserts:[t('Block inserts','حشوات البلوك'),t('Send the measured block and cavity dimensions, the verified design number or a drawing for another profile, the density and the quantity. Attach the drawing in your email or WhatsApp app before sending.','أرسل أبعاد البلوك والتجويف المقاسة ورقم التصميم المعتمد أو رسمًا لمقطع آخر والكثافة والكمية. أرفق الرسم في تطبيق البريد أو واتساب قبل الإرسال.')],
+    geofoam:[t('Geofoam','جيوفوم'),t('Share the fill dimensions, expected loads, exposure and drainage conditions, target grade if known, and the cutting allowance. SPF confirms grade availability and the project engineer confirms long-term design.','أرسل أبعاد الردم والأحمال المتوقعة وظروف التعرّض والتصريف والفئة المستهدفة إن وُجدت وهدر القص. يؤكد المصنع توفر الفئة ويؤكد مهندس المشروع التصميم طويل الأمد.')]
   }[key];
 }
 function challengeDetail() {
@@ -639,22 +1138,6 @@ document.addEventListener('click',event=>{
   updateSelector();
   if (innerWidth<=760 && panel.getBoundingClientRect().top>innerHeight*.65) button.scrollIntoView({block:'start'});
 });
-function assemblyDetail(a,tabs) {
-  const [name,checks]=projectChecks(application);
-  const custom=application==='specialized';
-  return `${tabs}
-    <div class="explorer-body">
-      <div class="explorer-info">
-        <h2>${name}</h2><p>${a.p}</p>
-        <ol class="assembly-list" data-assembly="${application}">${a.layers.map(x=>`<li>${x}</li>`).join('')}</ol>
-        <div class="actions"><a class="btn btn-primary" data-discuss href="${applicationQuoteLink()}">${t('Discuss this application','استفسر عن هذا التطبيق')}${icon()}</a>
-        ${custom?`<a class="text-link" href="${pagePath('products',lang)}?sample=insert">${t('Explore block inserts','استكشف حشوات البلوك')}${icon()}</a>`:`<a class="text-link" data-configure-use href="${pagePath('products',lang)}">${t('Configure for this application','حدّد مواصفات اللوح لهذا التطبيق')}${icon()}</a>`}</div>
-      </div>
-    </div>
-    <div class="assembly-review"><h3>${t('For your project review','لمراجعة مشروعك')}</h3>
-      <div><p>${checks}</p><p class="note">${t('Illustrative assembly, not a construction detail. Consult the project designer and current technical documentation.','تركيب توضيحي وليس تفصيلًا تنفيذيًا. يُرجى الرجوع إلى مصمم المشروع والوثائق الفنية الحالية.')}</p></div>
-    </div>`;
-}
 function solutionsPage() {
   styleOnce('solutions-styles', solutionsCss);
   return intro(guideText('heading'),guideText('lead')) + challengesPanel() + `
@@ -697,7 +1180,8 @@ function boardSection() {
   return `<svg viewBox="0 0 216 40" aria-hidden="true">
     <path d="M8 3v34M208 3v34" stroke="#92a7b2" stroke-dasharray="2 2"/>
     <rect x="8" y="${20-height/2}" width="200" height="${height}" fill="#397fb4" stroke="#216496"/>
-  </svg><span>${t('Board dimensions', 'أبعاد اللوح')}<strong dir="ltr">1250 × 600 × ${config.thickness} ${t('mm', 'مم')}</strong></span>`;
+  </svg><span>${t('Board dimensions', 'أبعاد اللوح')}<strong dir="ltr">1250 × 600 × ${config.thickness} ${t('mm', 'مم')}</strong></span>
+  <div class="thermal-line" data-rvalue><strong dir="auto">${rValueText()}</strong><small>${t('Material value at λ = 0.030 W/m·K. Not whole-assembly U-value; confirm the current datasheet.','قيمة للمادة عند λ = 0.030 واط/م·كلفن. ليست أداء التركيب الكامل؛ أكّد ورقة البيانات الحالية.')}</small></div>`;
 }
 function refreshChoices() {
   const use = document.getElementById('board-use');
@@ -738,7 +1222,7 @@ document.addEventListener('click', event => {
   dispatch('performance', performanceMode);
 });
 
-function home(){return `<section class="story-chapter hero" data-scene="hero"><div class="wrap"><div class="copy"><div class="hero-meta">${t('SPF Company Limited · SAUDI ARABIA','SPF Company Limited · المملكة العربية السعودية')}</div><h1>${t('STAYROMAX XPS','ستايروماكس <bdi>XPS</bdi>')} <span>${t('Engineered for performance.','صُمّم لأداء متميز')}</span></h1><p>${t('Rigid extruded polystyrene insulation designed to meet the thermal and mechanical demands of modern buildings.','عزل حراري من البوليسترين المبثوق الصلب (XPS)، صُمّم لتلبية المتطلبات الحرارية والميكانيكية للمباني الحديثة.')}</p><div class="actions">${btn('products',t('Explore products','استكشف المنتجات'))}${btn('quote',t('Request a quote','طلب عرض سعر'),false)}</div><a class="text-link" href="solutions.html">${t('Explore building applications','استكشف تطبيقات العزل')}${icon()}</a></div></div><div class="hero-bottom wrap"><div class="material-spec"><div><strong>600 × 1250</strong>${t('Nominal dimensions · mm','الأبعاد الاسمية · مم')}</div><div><strong>25–200</strong>${t('Thickness range · mm','نطاق السماكة · مم')}</div><div><strong>${t('XPS','XPS')}</strong>${t('Closed-cell insulation','عزل بخلايا مغلقة')}</div></div><span class="scroll-hint">${t('Scroll to explore the material','مرّر لاستكشاف المادة')}</span></div></section>
+function home(){return `<section class="story-chapter hero" data-scene="hero"><div class="wrap"><div class="copy"><div class="hero-meta">${t('SPF Company Limited · SAUDI ARABIA','SPF Company Limited · المملكة العربية السعودية')}</div><h1>${t('STAYROMAX XPS','ستايروماكس <bdi>XPS</bdi>')} <span>${t('Engineered for performance.','صُمّم لأداء متميز')}</span></h1><p>${t('Rigid extruded polystyrene insulation designed to meet the thermal and mechanical demands of modern buildings.','عزل حراري من البوليسترين المبثوق الصلب (XPS)، صُمّم لتلبية المتطلبات الحرارية والميكانيكية للمباني الحديثة.')}</p><div class="actions hero-actions">${btn('products',t('Choose a product','اختر منتجًا'))}<a class="btn btn-light" href="resources.html#board-datasheet">${t('Download technical data','حمّل البيانات الفنية')}${icon('download')}</a>${btn('quote',t('Request a quote','طلب عرض سعر'),false)}</div><nav class="hero-products" aria-label="${t('Product range','عائلة المنتجات')}"><span>${t('Products','المنتجات')}</span><a href="${familyPageHref('products')}">${t('Insulation board','لوح العزل')}</a><a href="${familyPageHref('block-insert')}">${t('Block insert','حشوة البلوك')}</a><a href="${familyPageHref('geofoam')}">${t('Geofoam','جيوفوم')}</a><a href="solutions.html#compare-title">${t('Compare grades','قارن الفئات')}</a></nav><a class="text-link" href="solutions.html">${t('Explore building applications','استكشف تطبيقات العزل')}${icon()}</a></div></div><div class="hero-bottom wrap"><div class="material-spec"><div><strong>600 × 1250</strong>${t('Nominal dimensions · mm','الأبعاد الاسمية · مم')}</div><div><strong>25–200</strong>${t('Thickness range · mm','نطاق السماكة · مم')}</div><div><strong>${t('XPS','XPS')}</strong>${t('Closed-cell insulation','عزل بخلايا مغلقة')}</div></div><span class="scroll-hint">${t('Scroll to explore the material','مرّر لاستكشاف المادة')}</span></div></section>
 <section class="story-chapter chapter-right" data-scene="engineering" id="performance"><div class="wrap"><div class="copy"><h2>${t('How XPS performs','خصائص ألواح XPS')}</h2>${performanceControls()}</div></div></section>
 <section class="story-chapter chapter-left" data-scene="cells" id="inside-xps"><div class="wrap"><div class="copy"><h2>${t('Inside the board','داخل اللوح')}</h2><p>${t('An extrusion process forms a rigid board with a fine, closed-cell structure. The cellular material contributes to thermal insulation and resistance to moisture uptake.','تُنتج عملية البثق لوحًا صلبًا ببنية دقيقة من الخلايا المغلقة. تُسهم هذه البنية في العزل الحراري ومقاومة امتصاص الرطوبة.')}</p><p class="note">${t('Illustrative 3D cutaway. Cell shapes and sizes are shown at an enlarged, approximate scale.','مقطع توضيحي ثلاثي الأبعاد يعرض أشكال الخلايا وأحجامها بمقياس مكبّر وتقريبي.')}</p>${link('resources',t('Understand the specifications','تعرّف على المواصفات'),'text-link')}</div></div></section>
 <section class="story-chapter chapter-right" data-scene="edges" id="shiplap"><div class="wrap"><div class="copy"><h2>${t('How shiplap edges fit','كيف تتداخل حواف الألواح')}</h2><p>${t('Shiplap edges create an overlapping joint between adjacent boards. Join or separate the two enlarged samples to see how the edges fit.','تُشكّل الحواف المتراكبة وصلة متداخلة بين الألواح المتجاورة. وصّل العيّنتين المكبّرتين أو افصلهما لترى كيف تتداخل الحواف.')}</p><div class="selector-panel"><button type="button" class="btn btn-primary" data-joint>${t("Join boards","وصّل اللوحين")}</button> <button class="text-link" data-macro>${t('Inspect the edge detail','افحص تفاصيل الحافة')}${icon()}</button></div><p class="note">${t('Confirm edge availability with SPF for your selected grade.','تأكد من توفر الحواف للفئة المختارة مع المصنع.')}</p></div></div></section>
@@ -872,6 +1356,7 @@ document.addEventListener('input',event=>{
   const value=config.thickness+' '+t('mm','مم');
   slider.setAttribute('aria-valuetext',value);
   slider.parentElement.querySelector('output').value=value;
+  document.querySelectorAll('[data-rvalue]').forEach(el=>{el.innerHTML=`<strong dir="auto">${rValueText()}</strong><small>${t('Material value at λ = 0.030 W/m·K. Not whole-assembly U-value; confirm the current datasheet.','قيمة للمادة عند λ = 0.030 واط/م·كلفن. ليست أداء التركيب الكامل؛ أكّد ورقة البيانات الحالية.')}</small>`});
   document.querySelectorAll('[data-volume]').forEach(el=>el.textContent=totalsFor([{config,quantity:config.quantity}])[2]);
   save(CONFIG_KEY,config);
   dispatch('config',config);
@@ -898,6 +1383,7 @@ function sampleOrder() {
         <output for="sample-count" data-coverage>${(config.quantity*.75).toLocaleString(lang,{maximumFractionDigits:2})} ${t('m² nominal','م² اسميًا')}</output></div>
     </div>
   </div>
+  <div class="thermal-line" data-rvalue><strong dir="auto">${rValueText()}</strong><small>${t('Material value at λ = 0.030 W/m·K. Not whole-assembly U-value; confirm the current datasheet.','قيمة للمادة عند λ = 0.030 واط/م·كلفن. ليست أداء التركيب الكامل؛ أكّد ورقة البيانات الحالية.')}</small></div>
   ${liveVolume()}<div class="actions"><button type="button" class="btn btn-primary" data-add>${t('Add to quote','أضف إلى طلب السعر')}${icon()}</button>
     <a class="text-link" href="#product-grades-title">${t('Compare grades','قارن الفئات')} ↓</a>
     ${downloadButton('single')}</div>`;
@@ -940,6 +1426,64 @@ function productStage(insert){
     </div>
   </div>`;
 }
+function insertConfigurator() {
+  return `<div class="insert-config" id="insert-configurator">
+    <h2>${t('Configure a Type 13 block insert','حدّد مواصفات حشوة البلوك نوع 13')}</h2>
+    <p>${t('Type 13 rough-finish inserts are made to fit a masonry block cavity. Choose a verified design or send a drawing for another profile. Confirm density and design availability with SPF.','تُصنع حشوات النوع 13 ذات السطح الخشن لتلائم تجويف بلوك البناء. اختر تصميمًا معتمدًا أو أرسل رسمًا لمقطع آخر. أكّد الكثافة وتوفر التصميم مع المصنع.')}</p>
+    <form id="insert-config" class="geo-form">
+      <fieldset class="insert-designs"><legend>${t('Verified dimensioned designs (cm) — block → insert','تصاميم معتمدة بالأبعاد (سم) — البلوك ← الحشوة')}</legend>
+        ${insertDesigns.map(d => `<label><input type="radio" name="profile" value="${d.no}"${insertDraft.profile === d.no ? ' checked' : ''}><span><strong><bdi dir="ltr">${d.no}</bdi></strong><small><bdi dir="ltr">${d.block.join(' × ')} cm → ${d.insert.join(' × ')} cm</bdi></small></span></label>`).join('')}
+        <label><input type="radio" name="profile" value="other"${insertDraft.profile === 'other' ? ' checked' : ''}><span><strong>${t('Other profile','مقطع آخر')}</strong><small>${t('Reviewed from your drawing','يُراجع من رسمكم')}</small></span></label>
+      </fieldset>
+      <div class="fill-fields">
+        <label>${t('Insert density (kg/m³)','كثافة الحشوة (كغ/م³)')}<select name="density">${insertDensities.map(d => `<option value="${d.density}"${d.density === insertDraft.density ? ' selected' : ''}><bdi dir="ltr">${d.density}</bdi></option>`).join('')}</select></label>
+        <label>${t('Number of inserts','عدد الحشوات')}<input name="qty" type="number" inputmode="numeric" min="1" max="100000" step="1" value="${escape(String(insertDraft.qty || ''))}" placeholder="${t('e.g. 500','مثال: 500')}"></label>
+        <label class="wide">${t('Drawing / sketch reference','مرجع الرسم أو الكروكي')}<input name="sketch" maxlength="120" value="${escape(String(insertDraft.sketch || ''))}" placeholder="${t('Drawing number, revision or sketch note','رقم الرسم أو الإصدار أو ملاحظة الكروكي')}"></label>
+        <label class="wide">${t('Project details (optional)','تفاصيل المشروع (اختياري)')}<textarea name="notes" rows="3" maxlength="400">${escape(String(insertDraft.notes || ''))}</textarea></label>
+      </div>
+      <div class="insert-guide"><h3>${t('How to measure the block cavity','كيف تقيس تجويف البلوك')}</h3><ol>
+        <li>${t('Measure the outside block length, width and height in cm.','قِس الطول والعرض والارتفاع الخارجي للبلوك بالسنتيمتر.')}</li>
+        <li>${t('Measure the clear length, width and depth inside each cavity, excluding webs and ribs.','قِس الطول والعرض والعمق الصافي داخل كل تجويف دون احتساب الفواصل والأضلاع.')}</li>
+        <li>${t('Note any taper, ledge, opening or change in depth.','سجّل أي ميل أو حافة أو فتحة أو تغيّر في العمق.')}</li>
+        <li>${t('Count the inserts required per block and the total quantity, plus a drawing reference.','حدّد عدد الحشوات لكل بلوك والكمية الإجمالية ومرجع الرسم.')}</li>
+      </ol></div>
+      <p class="note">${t('For an Other profile, attach your block drawing in your email or WhatsApp app before sending. This form prepares a draft only; nothing is sent automatically.','للمقطع الآخر، أرفق رسم البلوك في تطبيق البريد أو واتساب قبل الإرسال. يُجهّز النموذج مسودة فقط؛ لا يُرسل شيء تلقائيًا.')}</p>
+      <pre class="insert-draft-preview" id="insert-draft-preview" dir="auto"></pre>
+      <div class="actions"><a class="btn btn-primary" id="insert-quote" href="${pagePath('quote', lang).slice(1)}?product=block-insert">${t('Review in quote','راجع في طلب السعر')}${icon()}</a><a class="btn btn-light" id="insert-email" href="mailto:${XPS_EMAIL}?subject=STAYROMAX%20XPS%20block%20insert">${t('Open email draft','افتح مسودة البريد')}${icon()}</a><a class="btn btn-light" id="insert-chat" href="https://wa.me/${SALES_WHATSAPP}" target="_blank" rel="noopener noreferrer">${t('Open WhatsApp draft','افتح مسودة واتساب')}</a></div>
+    </form>
+  </div>`;
+}
+function syncInsert() {
+  const form = document.getElementById('insert-config');
+  if (!form) return;
+  for (const field of form.querySelectorAll('[name]')) {
+    if (field.name === 'profile') field.checked = field.value === insertDraft.profile;
+    else if (field.name in insertDraft) field.value = insertDraft[field.name] ?? '';
+  }
+  const text = insertDraftMessage(insertDraft);
+  const preview = document.getElementById('insert-draft-preview');
+  if (preview) preview.textContent = text;
+  const url = encodeURIComponent(text);
+  const email = document.getElementById('insert-email');
+  if (email) email.href = `mailto:${XPS_EMAIL}?subject=${encodeURIComponent(t('XPS block insert request','طلب حشوة بلوك XPS'))}&body=${url}`;
+  const chat = document.getElementById('insert-chat');
+  if (chat) chat.href = `https://wa.me/${SALES_WHATSAPP}?text=${url}`;
+}
+document.addEventListener('input', event => {
+  const form = event.target.closest?.('#insert-config');
+  if (!form || !event.target.name) return;
+  insertDraft[event.target.name] = event.target.value;
+  save(INSERT_KEY, insertDraft);
+  syncInsert();
+});
+document.addEventListener('change', event => {
+  const form = event.target.closest?.('#insert-config');
+  if (!form || !event.target.name) return;
+  if (event.target.name === 'profile') insertDraft.profile = event.target.value;
+  else insertDraft[event.target.name] = event.target.value;
+  save(INSERT_KEY, insertDraft);
+  syncInsert();
+});
 function productsPage(){
   styleOnce('solutions-styles',solutionsCss);
   return `<div class="range-heading">${intro(t('XPS products','منتجات XPS'),'')}
@@ -960,13 +1504,41 @@ function productsPage(){
     <h2 id="insert-title">${t('What to include in your drawing','ماذا يتضمن رسم البلوك؟')}</h2>
     <p>${t('Show the outside dimensions, the location of each web and the clear space inside each cavity. Mark any taper or change in depth.','وضّح الأبعاد الخارجية ومواقع الفواصل الداخلية والفراغ المتاح داخل كل تجويف، وحدّد أي ميل أو تغيّر في العمق.')}</p>
     <a class="text-link" href="mailto:info@spf-xps.com?subject=STAYROMAX%20XPS%20block%20insert">${t('Email your drawing to SPF','أرسل الرسم للمصنع بالبريد الإلكتروني')}${icon()}</a>
+    ${insertConfigurator()}
   </section>`;
 }
 
 function applicationQuoteLink() {
-  return pagePath('quote', lang).slice(1) + '?product=' + (application==='specialized'?'shapes':'xps-board') + '&application=' + application;
+  if (application === 'inserts') return pagePath('quote', lang).slice(1) + '?product=block-insert&application=inserts';
+  if (application === 'geofoam') return pagePath('quote', lang).slice(1) + '?product=geofoam&application=geofoam';
+  const params = new URLSearchParams({ product: application === 'specialized' ? 'shapes' : 'xps-board', application });
+  if (application === 'roof' && roofSystem === 'conventional') params.set('system', 'conventional');
+  return pagePath('quote', lang).slice(1) + '?' + params;
 }
-function applicationsPage(){return intro(guideText('app'),guideText('tip')) + `<div id="application-copy" class="assembly-explorer">${applicationContent()}</div>`;}
+function syncApplicationUrl() {
+  if (route !== 'applications') return;
+  if (location.hash.startsWith('#/')) {
+    const base = location.hash.split('?')[0];
+    const q = new URLSearchParams(location.hash.includes('?') ? location.hash.split('?').slice(1).join('?') : '');
+    q.set('application', application);
+    if (application === 'roof' && roofSystem === 'conventional') q.set('system', 'conventional'); else q.delete('system');
+    history.replaceState(null, '', location.pathname + location.search + base + '?' + q);
+  } else {
+    const url = new URL(location.href);
+    url.searchParams.set('application', application);
+    if (application === 'roof' && roofSystem === 'conventional') url.searchParams.set('system', 'conventional'); else url.searchParams.delete('system');
+    history.replaceState(null, '', url);
+  }
+  localizeLinks();
+}
+function applicationsPage() {
+  const detail = assemblyGuide ? guideData(guide) : null;
+  const index = applicationTabKeys.filter(([key]) => key !== 'specialized').map(([key,en,ar]) =>
+    `<a class="text-link" href="${guidePath(key,lang)}"${guide === key ? ' aria-current="page"' : ''}>${t(en,ar)}${icon()}</a>`).join('');
+  return (detail ? intro(detail.title,detail.p) : intro(guideText('app'),guideText('tip'))) +
+    `<div id="application-copy" class="assembly-explorer">${applicationContent()}</div>
+    <section class="guide-directory"><h2>${n('applications')}</h2><nav aria-label="${n('applications')}">${index}</nav></section>`;
+}
 function factoryTour() {
   const views = [
     ['002', t("Inspecting boards on the production line","فحص الألواح على خط الإنتاج")], ['004', t("Packed boards in storage","الألواح المغلّفة في المستودع")], ['005', t("Loading boards for dispatch","تحميل الألواح للشحن")],
@@ -1107,8 +1679,100 @@ const resourceGroups = {
 const libraryProducts = [
   ['all','All products','كل المنتجات'],
   ['xps-board','Insulation board','لوح العزل'],
-  ['block-insert','Block insert','حشوة البلوك']
+  ['block-insert','Block insert','حشوة البلوك'],
+  ['geofoam','XPS Geofoam','جيوفوم XPS']
 ];
+function boardDatasheetHtml() {
+  const rows = [
+    [t('Compressive resistance at 10% deformation','مقاومة الانضغاط عند تشوه 10%'), 'kPa', g => g.compressive, 'ASTM D1621'],
+    [t('Density','الكثافة'), 'kg/m³', g => g.density, 'ASTM D1622'],
+    [t('Flexural strength','مقاومة الانحناء'), 'kPa', g => g.flexural, 'ASTM C203'],
+    [t('Minimum thermal resistance at 25.4 mm, 24°C','الحد الأدنى للمقاومة الحرارية عند 25.4 مم و24°م'), 'm²·K/W', () => '0.88', 'ASTM C518'],
+    [t('Water absorption by total immersion','امتصاص الماء بالغمر الكامل'), '% vol', () => '0.3', 'ASTM C272'],
+    [t('Water vapour permeance','نفاذية بخار الماء'), 'perm', g => ({IV:'1.5',VI:'1.1',VII:'1.1',V:'1.1'}[g.id] || '1.1'), 'ASTM E96'],
+    [t('Dimensional stability, max.','الاستقرار البعدي، الأقصى'), '%', () => '≤2', 'ASTM D2126'],
+    [t('Oxygen index, min.','مؤشر الأكسجين، الأدنى'), '% vol', () => '≥24', 'ASTM D2863'],
+  ];
+  const title = t('STAYROMAX XPS board technical data','البيانات الفنية لألواح ستايروماكس XPS');
+  return `<!doctype html><html lang="${lang}" dir="${isRtl(lang)?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${escape(title)}</title><style>body{font:15px/1.55 system-ui,sans-serif;color:#132a3a;margin:32px;max-width:980px}h1{color:#10336b;font-size:26px}table{border-collapse:collapse;width:100%;margin:18px 0}th,td{border:1px solid #c9d7de;padding:8px;text-align:start;font-size:13px}th{background:#eef4f7}small{color:#415e70}.note{border-inline-start:3px solid #0a6b91;padding:8px 12px;background:#f2f8fa}@media print{body{margin:12mm}}</style></head><body>
+  <h1>${escape(title)}</h1>
+  <p><strong>${escape(t('Owner: SPF Company Limited','المالك: SPF Company Limited'))}</strong> · ${escape(t('Revision: 30 Dec 2026 — draft for review','الإصدار: 30 ديسمبر 2026 — مسودة للمراجعة'))}</p>
+  <p>${escape(t('Scope: STAYROMAX XPS insulation boards, smooth finish only. Nominal board 1250 × 600 mm (0.75 m²). The 25–200 mm selector range reflects the development configurator; confirm the board thickness range with SPF before ordering.','النطاق: ألواح ستايروماكس XPS للعزل، بسطح أملس فقط. اللوح الاسمي 1250 × 600 مم (0.75 م²). يعكس نطاق السماكات 25–200 مم أداة الموقع؛ أكّد نطاق السماكات مع المصنع قبل الطلب.'))}</p>
+  <table><thead><tr><th>${escape(t('Property','الخاصية'))}</th><th>${escape(t('Unit','الوحدة'))}</th>${productGrades.map(g=>`<th>Type ${g.id}</th>`).join('')}<th>${escape(t('Test method','طريقة الاختبار'))}</th></tr></thead><tbody>${rows.map(([label,unit,value,method])=>`<tr><th>${escape(label)}</th><td dir="ltr">${escape(unit)}</td>${productGrades.map(g=>`<td dir="ltr">${escape(String(value(g)))}</td>`).join('')}<td dir="ltr">${escape(method)}</td></tr>`).join('')}</tbody></table>
+  <p class="note">${escape(specNote())}</p>
+  <p class="note">${escape(rValueNote(config.thickness))} ${escape(t('Compressive resistance at stated deformation is not an allowable long-term design load.','مقاومة الانضغاط عند التشوه المذكور ليست حمل تصميم مسموحًا به على المدى الطويل.'))}</p>
+  <p><small>${escape(t('Source values: STAYROMAX company profile and official product data. Confirm against the current approved datasheet and test reports.','المصادر: الملف التعريفي لستايروماكس وبيانات المنتج الرسمية. أكّد القيم مقابل ورقة البيانات المعتمدة وتقارير الاختبار الحالية.'))}</small></p>
+  </body></html>`;
+}
+function insertDatasheetHtml() {
+  const title = t('STAYROMAX XPS block insert technical data','البيانات الفنية لحشوات البلوك من ستايروماكس XPS');
+  const rows = [
+    [t('Thermal conductivity, max. k (23.9°C)','أقصى توصيل حراري k (23.9°م)'), 'W/m·K', '≤0.029', 'DIN 52612 / ASTM C518'],
+    [t('Water absorption by total immersion','امتصاص الماء بالغمر الكامل'), '% vol', '≤1', 'ASTM D2842'],
+    [t('Water vapour permeance','نفاذية بخار الماء'), 'perm', '1.1', 'ASTM E96'],
+    [t('Dimensional stability, linear change, max.','الاستقرار البعدي، التغير الخطي الأقصى'), '%', '2', 'ASTM D2126'],
+    [t('Oxygen index, min.','مؤشر الأكسجين، الأدنى'), '% vol', '≥24', 'ASTM D2863'],
+  ];
+  return `<!doctype html><html lang="${lang}" dir="${isRtl(lang)?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${escape(title)}</title><style>body{font:15px/1.55 system-ui,sans-serif;color:#132a3a;margin:32px;max-width:980px}h1{color:#10336b;font-size:26px}table{border-collapse:collapse;width:100%;margin:18px 0}th,td{border:1px solid #c9d7de;padding:8px;text-align:start;font-size:13px}th{background:#eef4f7}small{color:#415e70}.note{border-inline-start:3px solid #0a6b91;padding:8px 12px;background:#f2f8fa}@media print{body{margin:12mm}}</style></head><body>
+  <h1>${escape(title)}</h1>
+  <p><strong>${escape(t('Owner: SPF Company Limited','المالك: SPF Company Limited'))}</strong> · ${escape(t('Revision: 30 Dec 2026 — draft for review','الإصدار: 30 ديسمبر 2026 — مسودة للمراجعة'))}</p>
+  <p>${escape(t('Scope: Type 13 block inserts, rough finish only (the smooth skin is removed to improve cement adhesion). Standard insert size 39.6 × 40 × 20 cm. Confirm insert density and design availability independently with SPF.','النطاق: حشوات البلوك من النوع 13 بسطح خشن فقط (تُزال القشرة الملساء لتحسين التصاق الأسمنت). مقاس الحشوة القياسي 39.6 × 40 × 20 سم. أكّد كثافة الحشوة وتوفر التصميم مع المصنع.'))}</p>
+  <table><thead><tr><th>${escape(t('Property','الخاصية'))}</th><th>${escape(t('Unit','الوحدة'))}</th>${insertDensities.map(d=>`<th>${escape(d.density)} kg/m³</th>`).join('')}<th>${escape(t('Test method','طريقة الاختبار'))}</th></tr></thead><tbody><tr><th>${escape(t('Compressive resistance at 10% deformation','مقاومة الانضغاط عند تشوه 10%'))}</th><td>kPa</td>${insertDensities.map(d=>`<td dir="ltr">${escape(d.compressive)}</td>`).join('')}<td dir="ltr">ASTM D1621</td></tr>${rows.map(([label,unit,value,method])=>`<tr><th>${escape(label)}</th><td>${escape(unit)}</td><td colspan="${insertDensities.length}" dir="ltr">${escape(value)}</td><td dir="ltr">${escape(method)}</td></tr>`).join('')}<tr><th>${escape(t('Fire rating','تصنيف الحريق'))}</th><td>—</td><td colspan="${insertDensities.length}">Class A or Class 1 · B1 / B2</td><td dir="ltr">ASTM E84 / DIN 4102</td></tr></tbody></table>
+  <h2>${escape(t('Verified dimensioned designs (cm)','التصاميم المعتمدة بالأبعاد (سم)'))}</h2>
+  <table><thead><tr><th>#</th><th>${escape(t('Block with insulation','البلوك مع العزل'))}</th><th>${escape(t('Insert','الحشوة'))}</th></tr></thead><tbody>${insertDesigns.map(d=>`<tr><td>${d.no}</td><td dir="ltr">${d.block.join(' × ')}</td><td dir="ltr">${d.insert.join(' × ')}</td></tr>`).join('')}</tbody></table>
+  <p class="note">${escape(t('Source: company XPS catalogue. Values require confirmation against the approved insert datasheet. Compressive resistance at 10% deformation is not an allowable long-term design load.','المصدر: كتالوج XPS للشركة. تتطلب القيم التأكيد مقابل ورقة بيانات الحشوة المعتمدة. مقاومة الانضغاط عند تشوه 10% ليست حمل تصميم مسموحًا به على المدى الطويل.'))}</p>
+  </body></html>`;
+}
+function datasheetHtml(kind) { return kind === 'insert' ? insertDatasheetHtml() : boardDatasheetHtml(); }
+function openDatasheet(kind, print = false) {
+  const html = datasheetHtml(kind);
+  if (print) {
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.open(); win.document.write(html); win.document.close(); win.focus();
+      setTimeout(() => { try { win.print(); } catch { /* printing is browser controlled */ } }, 150);
+      return;
+    }
+  }
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'stayromax-xps-' + (kind === 'insert' ? 'block-insert' : 'board') + '-technical-data-' + lang + '.html';
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.addEventListener('click', event => {
+  const download = event.target.closest('[data-download-datasheet]');
+  if (download) { openDatasheet(download.dataset.downloadDatasheet, false); return; }
+  const print = event.target.closest('[data-print-datasheet]');
+  if (print) openDatasheet(print.dataset.printDatasheet, true);
+});
+function documentRegister() {
+  const meta = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const languageList = t('English · العربية · اردو · हिन्दी','الإنجليزية · العربية · اردو · हिन्दी');
+  const revision = t('30 Dec 2026 · Draft for review','30 ديسمبر 2026 · مسودة للمراجعة');
+  const owner = 'SPF Company Limited';
+  return `<section class="document-register" id="board-datasheet" aria-labelledby="datasheet-title">
+    <div class="register-head"><div><span class="resource-meta">${t('Direct preview & download','معاينة وتنزيل مباشر')}</span><h2 id="datasheet-title">${t('Board technical data sheet','ورقة البيانات الفنية للألواح')}</h2><p>${t('Read the grade data with units and test methods, then download or print a self-contained copy. No form or contact details required.','اطّلع على بيانات الفئات مع الوحدات وطرق الاختبار، ثم نزّل أو اطبع نسخة مستقلة دون نموذج أو بيانات تواصل.')}</p></div>
+      <div class="register-actions"><button type="button" class="btn btn-primary" data-download-datasheet="board">${t('Download data sheet','تنزيل ورقة البيانات')}${icon('download')}</button><button type="button" class="btn btn-light" data-print-datasheet="board">${t('Print / save PDF','طباعة / حفظ PDF')}</button></div>
+    </div>
+    <dl class="register-meta">${meta(t('Language','اللغة'), languageList)}${meta(t('Format & size','الصيغة والحجم'), t('HTML · printable A4','HTML · قابل للطباعة A4'))}${meta(t('Revision','الإصدار'), revision)}${meta(t('Scope','النطاق'), t('Smooth insulation boards · Types IV, VI, VII, V · 1250 × 600 mm','ألواح العزل الملساء · الأنواع IV وVI وVII وV · 1250 × 600 مم'))}${meta(t('Owner','المالك'), owner)}</dl>
+    <details class="register-preview" open><summary>${t('Preview board data by grade','معاينة بيانات اللوحات حسب الفئة')}</summary>${gradeTable().replace('aria-labelledby="compare-title"','aria-labelledby="datasheet-title"')}<p class="note">${specNote()}</p><p class="note">${rValueNote(config.thickness)}</p></details>
+    <p class="note">${({en:'Confirm the latest revision with SPF before specification.',ar:'تأكد من أحدث إصدار مع المصنع قبل اعتماد المواصفات.',hi:'विनिर्देश तय करने से पहले SPF से नवीनतम संस्करण की पुष्टि करें।',ur:'تفصیلات طے کرنے سے پہلے SPF سے تازہ ترین نسخے کی تصدیق کریں۔'})[lang]} ${documentLink('tds', t('Request issued datasheet','اطلب ورقة البيانات الصادرة'))}</p>
+  </section>
+  <section class="document-register" id="insert-datasheet" aria-labelledby="insert-datasheet-title">
+    <div class="register-head"><div><span class="resource-meta">${t('Direct preview & download','معاينة وتنزيل مباشر')}</span><h2 id="insert-datasheet-title">${t('Block insert technical data','البيانات الفنية لحشوات البلوك')}</h2><p>${t('Type 13 rough-finish inserts: four densities, properties and the nine verified dimensioned designs.','حشوات النوع 13 ذات السطح الخشن: أربع كثافات وخصائص وتسعة تصاميم معتمدة بالأبعاد.')}</p></div>
+      <div class="register-actions"><button type="button" class="btn btn-primary" data-download-datasheet="insert">${t('Download insert data','تنزيل بيانات الحشوة')}${icon('download')}</button><button type="button" class="btn btn-light" data-print-datasheet="insert">${t('Print / save PDF','طباعة / حفظ PDF')}</button></div>
+    </div>
+    <dl class="register-meta">${meta(t('Language','اللغة'), languageList)}${meta(t('Format & size','الصيغة والحجم'), t('HTML · printable A4','HTML · قابل للطباعة A4'))}${meta(t('Revision','الإصدار'), revision)}${meta(t('Scope','النطاق'), t('Type 13 rough finish only · insert 39.6 × 40 × 20 cm · densities 30–45 kg/m³','النوع 13 بسطح خشن فقط · الحشوة 39.6 × 40 × 20 سم · كثافات 30–45 كغ/م³'))}${meta(t('Owner','المالك'), owner)}</dl>
+    <details class="register-preview"><summary>${t('Preview insert properties and designs','معاينة خصائص الحشوة والتصاميم')}</summary><div class="table-scroll" role="region" aria-label="${t('Insert properties','خصائص الحشوة')}" tabindex="0"><table class="spec-table"><thead><tr><th scope="col">${t('Property','الخاصية')}</th><th scope="col">${t('Unit','الوحدة')}</th>${insertDensities.map(d=>`<th scope="col"><bdi dir="ltr">${d.density} kg/m³</bdi></th>`).join('')}</tr></thead><tbody><tr><th scope="row">${t('Compressive resistance at 10% deformation','مقاومة الانضغاط عند تشوه 10%')}<small class="test-ref">ASTM D1621</small></th><td>kPa</td>${insertDensities.map(d=>`<td><bdi dir="ltr">${d.compressive}</bdi></td>`).join('')}</tr><tr><th scope="row">${t('Thermal conductivity, max. k','أقصى توصيل حراري k')}<small class="test-ref">DIN 52612 / ASTM C518</small></th><td>W/m·K</td><td colspan="4"><bdi dir="ltr">≤0.029</bdi></td></tr><tr><th scope="row">${t('Water absorption','امتصاص الماء')}<small class="test-ref">ASTM D2842</small></th><td>% vol</td><td colspan="4"><bdi dir="ltr">≤1</bdi></td></tr></tbody></table></div><p class="note">${t('Rough finish: the smooth skin is removed to improve adhesion with cement. Confirm density and design availability with SPF.','السطح الخشن: تُزال القشرة الملساء لتحسين الالتصاق مع الأسمنت. أكّد الكثافة وتوفر التصميم مع المصنع.')}</p></details>
+    <p class="note">${({en:'Confirm the latest revision with SPF before specification.',ar:'تأكد من أحدث إصدار مع المصنع قبل اعتماد المواصفات.',hi:'विनिर्देश तय करने से पहले SPF से नवीनतम संस्करण की पुष्टि करें।',ur:'تفصیلات طے کرنے سے پہلے SPF سے تازہ ترین نسخے کی تصدیق کریں۔'})[lang]} ${documentLink('tds', t('Request insert datasheet','اطلب ورقة بيانات الحشوة'))}</p>
+  </section>
+  <section class="document-register compact" id="safety-datasheet" aria-labelledby="safety-title">
+    <div class="register-head"><div><span class="resource-meta">${t('Safety','السلامة')}</span><h2 id="safety-title">${t('Safety data sheet (MSDS)','صحيفة بيانات السلامة (MSDS)')}</h2><p>${({en:'Check the current revision with SPF before use.',ar:'تحقق من الإصدار الحالي مع المصنع قبل الاستخدام.',hi:'उपयोग से पहले SPF से वर्तमान संस्करण की पुष्टि करें।',ur:'استعمال سے پہلے SPF سے موجودہ نسخے کی تصدیق کریں۔'})[lang]}</p></div><div class="register-actions">${link('contact', t('Request current MSDS','اطلب صحيفة السلامة الحالية'),'btn btn-light')}</div></div>
+    <dl class="register-meta">${meta(t('Language','اللغة'), languageList)}${meta(t('Revision','الإصدار'), '<a href="assets/docs/xps-msds.pdf">MSDS · PDF ↓</a>')}${meta(t('Owner','المالك'), owner)}</dl>
+  </section>`;
+}
 function requestTitle(row,product) {
   if (product === 'block-insert' && row[0] === 'tds') return t('XPS technical datasheet','ورقة البيانات الفنية لحشوة XPS');
   if (product === 'block-insert' && row[0] === 'reports') return t('XPS test reports','تقارير اختبار حشوة XPS');
@@ -1153,24 +1817,189 @@ function renderResources() {
     }
     return matches(row.concat(group || [], keywords, labels).flat(3).join(' '));
   });
+  const shownRequests = requests.filter(row => product !== 'geofoam' || ['tds','reports'].includes(row[0]));
+  const geoCard = product === 'all' || product === 'geofoam' ? (type === 'all' || type === 'technical') &&
+    matches('XPS Geofoam grade data fill volume estimate grades G1 G2 G4 densities compressive flexural test methods جيوفوم') : false;
   const showProfile = product === 'all' && (type === 'all' || type === 'corporate') &&
     matches(t('Company Profile','الملف التعريفي للشركة') + ' SPF STAYROMAX XPS corporate documents company profile PDF brochure الملف التعريفي للشركة وثائق الشركة ستايروماكس');
   document.getElementById('company-profile').hidden = !showProfile;
-  const total = requests.length + Number(showProfile);
-  document.getElementById('resource-count').textContent = t('{n} of {total} results','عدد النتائج {n} من {total}').replace('{n}',total).replace('{total}',documentRequests.length + 1);
-  list.innerHTML = total ? requests.map(row => requestCard(row,product)).join('') :
+  const total = shownRequests.length + Number(showProfile) + Number(geoCard);
+  document.getElementById('resource-count').textContent = t('{n} of {total} results','عدد النتائج {n} من {total}').replace('{n}',total).replace('{total}',documentRequests.length + 2);
+  list.innerHTML = total ? [
+    geoCard ? `<article class="resource-card geo-resource"><div><span class="resource-meta">${labelOf(resourceFilters,'technical')}</span><h3>${t('XPS Geofoam grade and fill data','بيانات فئات وحجم جيوفوم XPS')}</h3><p>${t('Reviewed grade table, standard block 2500 × 700 × 400 mm = 0.70 m³ and printable fill estimate assumptions.','جدول الفئات المعتمدة، القطعة القياسية 2500 × 700 × 400 مم = 0.70 م³ وافتراضات تقدير الردم القابلة للطباعة.')}</p></div><div class="actions"><a class="text-link" href="${familyPageHref('geofoam')}#geo-grades">${t('View grades & estimator','اعرض الفئات والتقدير')}${icon()}</a></div></article>` : '',
+    ...shownRequests.map(row => requestCard(row,product))
+  ].join('') :
     `<p class="empty-state">${t('No matches. Try another term or clear the filters.','لا توجد نتائج. جرّب عبارة أخرى أو امسح عوامل التصفية.')}</p>`;
 }
 
 const resourcesCss = '.resource-title{font-size:clamp(22px,2.6vw,30px);margin-top:40px}.resource-tools{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:28px}.resource-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:26px}.resource-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:10px}.resource-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}.resource-card h3{font-size:16px}.resource-card .actions{margin-top:auto;display:flex;gap:16px;flex-wrap:wrap}.resource-card .text-link{font-size:13px;display:inline-flex;align-items:center;gap:6px}.resource-card .text-link svg{width:15px;height:15px}@media(max-width:600px){.resource-tools{grid-template-columns:1fr}}';
+const revisionCss = `
+.hero-products{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0 14px;font-size:12px;letter-spacing:.02em}
+.hero-products>span{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.12em}
+.hero-products a{color:#0b5c7a;text-decoration:underline;text-underline-offset:3px}
+.hero-products a:hover{color:#004867}
+.hero-actions{flex-wrap:wrap}
+.thermal-line{display:grid;gap:4px;margin:12px 0;padding:10px 12px;border-inline-start:3px solid var(--cyan,#00a6d6);background:#eef8fb;border-radius:4px}
+.thermal-line strong{font-size:14px}
+.thermal-line small,.grade-properties small{color:var(--muted);font-size:11px;line-height:1.5}
+.grade-more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.grade-more summary{cursor:pointer;font-size:12px;font-weight:600;color:#0b5c7a;min-height:32px;display:flex;align-items:center}
+.grade-properties{display:grid;gap:8px;margin-top:10px}
+.grade-properties div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:12px}
+.grade-properties dt{color:var(--muted);max-width:62%}
+.grade-properties dd{margin:0;text-align:end;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.grade-properties a{color:#0b5c7a}
+.test-ref{display:inline-block;margin-inline-start:8px;font-size:10px;color:var(--muted);font-weight:400;white-space:nowrap}
+.status-badge{display:inline-block;padding:3px 8px;border-radius:999px;background:#e5f6fa;color:#07566f;font-size:11px;font-weight:600;line-height:1.4}
+.status-badge.proposed{background:#fff2e0;color:#8a4b00}
+.document-register{margin:28px 0 36px;padding:22px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;gap:18px}
+.document-register.compact{padding:18px 22px}
+.register-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.register-head>div{max-width:68ch}
+.register-head h2{font-size:clamp(19px,2.4vw,24px);margin:4px 0 8px}
+.register-head p{color:var(--muted);font-size:14px}
+.register-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.register-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 18px;margin:0;padding:14px 0;border-block:1px solid var(--line)}
+.register-meta div{display:grid;gap:3px}
+.register-meta dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.register-meta dd{margin:0;font-size:13px;font-weight:600}
+.register-preview summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;color:#0b5c7a}
+.register-preview[open] summary{margin-bottom:10px}
+.document-register .grade-table{margin-top:0}
+.geo-layout{display:grid;gap:24px}
+.geo-estimator{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.geo-form{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}
+.geo-form h2{font-size:clamp(19px,2.4vw,24px)}
+.geo-form .fill-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.geo-form label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.geo-form input,.geo-form select{min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;font:inherit;color:inherit;background:#fff;width:100%}
+.geo-form input:focus-visible,.geo-form select:focus-visible{outline:3px solid #0a6b91;outline-offset:2px}
+.geo-form .geo-grade-note{font-size:12px;color:var(--muted);margin-top:4px}
+.geo-result{background:#e5f6fa;border-radius:10px;padding:18px 20px;display:grid;gap:10px}
+.geo-result h3{font-size:16px}
+.geo-result dl,.geo-summary{display:grid;gap:7px;margin:0}
+.geo-result dl div,.geo-summary div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.geo-result dt,.geo-summary dt{color:var(--muted)}
+.geo-result dd,.geo-summary dd{margin:0;font-weight:600;text-align:end}
+.geo-result .note,.geo-card .note{font-size:12px}
+.geo-grade-table{grid-column:1/-1}
+.geo-table{min-width:720px}
+.geo-table th,.geo-table td{text-align:start;padding:11px 12px;font-size:12px;border-bottom:1px solid var(--line)}
+.geo-table thead th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.geo-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.geo-estimate-print{font-size:12px;color:var(--muted)}
+.insert-config{display:grid;gap:22px;margin-bottom:28px}
+.insert-config h2{font-size:clamp(19px,2.4vw,24px)}
+.insert-config .geo-form{display:grid;gap:14px}
+.insert-designs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0;padding:0;border:0}
+.insert-designs legend{font-size:13px;color:var(--muted);margin-bottom:6px}
+.insert-designs label{display:flex;gap:7px;align-items:flex-start;border:1px solid var(--line);border-radius:6px;padding:9px;font-size:12px;cursor:pointer;color:inherit;background:#fff}
+.insert-designs label:has(input:checked){border-color:#0a6b91;background:#eef8fb;box-shadow:inset 0 0 0 1px #0a6b91}
+.insert-designs input{margin-top:3px;min-height:auto;width:auto}
+.insert-designs span{display:grid;gap:2px}
+.insert-designs small{color:var(--muted);font-size:11px}
+.insert-guide{display:grid;gap:8px;padding:14px 16px;border-radius:8px;background:#f1f7f9;font-size:13px}
+.insert-guide h3{font-size:14px}
+.insert-guide ol{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+.insert-draft-preview{white-space:pre-wrap;background:#f5f9fb;border:1px solid var(--line);border-radius:6px;padding:12px;font-size:12px;line-height:1.55;max-height:240px;overflow:auto}
+.meeting-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+.meeting-fields .wide{grid-column:1/-1}
+.meeting-fields input,.meeting-fields select,.meeting-fields textarea{width:100%}
+.meeting-section{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.meeting-section h2{font-size:clamp(22px,2.8vw,30px);margin-bottom:8px}
+.meeting-section>p{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:70ch}
+.meeting-section .meeting-fields{margin-bottom:12px}
+.meeting-section textarea#meeting-output{min-height:120px}
+.meeting-note{font-size:12px;color:var(--muted)}
+.draft-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#fff2e0;color:#8a4b00;font-size:11px;font-weight:700}
+.application-system{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.application-system button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
+.application-system button[aria-pressed=true]{background:#0a6b91;border-color:#0a6b91;color:#fff;font-weight:600}
+.application-diagram{margin:18px 0;background:#edf3f5;border:1px solid var(--line);border-radius:8px;padding:10px}
+.application-diagram svg{display:block;width:100%;height:auto;max-height:280px}
+.application-diagram figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+.application-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:18px 0}
+.application-panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.application-panel h3{font-size:15px;margin-bottom:8px}
+.application-panel ul,.application-panel ol{margin:0;padding-inline-start:20px;display:grid;gap:6px;font-size:13px}
+.application-compare table{min-width:560px}
+.application-compare th,.application-compare td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12px}
+.application-compare .is-membrane{background:#fff2e0}
+.application-faq details{border-top:1px solid var(--line);padding:10px 0}
+.application-faq summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center;font-size:14px}
+.application-faq p{font-size:13px;color:var(--muted);margin-top:8px}
+.application-docs{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:760px){.geo-estimator,.application-grid{grid-template-columns:1fr}.meeting-fields{grid-template-columns:1fr}.geo-form .fill-fields{grid-template-columns:1fr}.document-register{padding:16px}}
+.geo-quote-fields{margin:8px 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:#f6fafb}
+.geo-quote-fields h3{font-size:15px;margin-bottom:6px}
+.geo-quote-fields .note{font-size:12px;margin-bottom:10px}
+.geo-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.geo-fields-grid label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.geo-fields-grid .wide{grid-column:1/-1}
+.geo-fields-grid input,.geo-fields-grid select{min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;color:inherit;background:#fff;width:100%}
+.geo-fields-grid .field-error{font-size:11px}
+#geo-quote-result{margin-top:10px}
+.geo-summary{display:grid;gap:6px;margin:8px 0}
+.geo-summary div{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.geo-summary dt{color:var(--muted)}
+.geo-summary dd{margin:0;font-weight:600;text-align:end}
+.geo-grade-panel{margin:22px 0 4px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:8px}
+.geo-grade-panel h3{font-size:15px}
+.geo-grade-panel .table-scroll{margin-top:0}
+.geo-grade-select{display:grid;gap:6px;margin:12px 0;font-size:13px;color:var(--muted)}
+.geo-grade-select select{min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;font:inherit;color:inherit;background:#fff;width:100%}
+.geo-grade-select .geo-grade-note{font-size:11px;line-height:1.5}
+.application-sheet{display:grid;gap:0}
+.application-head .eyebrow{margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#0b5c7a;font-weight:700}
+.application-figure{margin:18px 0 6px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#f6fafb}
+.application-diagram{display:block;width:100%;height:auto;max-height:360px}
+.application-figure figcaption{font-size:12px;color:var(--muted);margin-top:8px}
+.layer-block h3,.application-section h3,.roof-systems h3{font-size:17px;color:#10336b;margin:20px 0 8px}
+.layer-notes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.layer-notes li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.layer-number{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#e5f6fa;color:#07566f;font-size:11px;font-weight:700}
+.layer-notes strong{display:block;font-size:13px;color:var(--ink)}
+.layer-notes p{margin:3px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+.roof-systems{margin:20px 0 8px;padding:16px;border:1px solid var(--line);border-radius:10px;background:#f6fafb}
+.roof-systems-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.roof-systems-head h3{margin:0}
+.roof-system-switch button{min-height:40px;padding:6px 12px;font-size:12px}
+.roof-system-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.roof-system-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:8px;align-content:start}
+.roof-system-card.is-active{border-color:#1384ad;box-shadow:0 0 0 1px #1384ad}
+.roof-system-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.roof-system-head h3{font-size:14px;margin:0;color:var(--ink)}
+.roof-section svg{display:block;width:100%;height:auto}
+.roof-membrane-position{font-size:12px;margin:0;color:#7a3707}
+.roof-system-card h4{font-size:12px;margin:4px 0 0;color:#10336b;text-transform:uppercase;letter-spacing:.06em}
+.designer-checks{margin:0;padding-inline-start:18px;display:grid;gap:5px;font-size:12px;line-height:1.55;color:var(--muted)}
+.roof-model-note{margin-top:8px}
+.application-section{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.factor-list{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:7px;font-size:13px;line-height:1.55;color:var(--muted)}
+.factor-list li::marker{color:#0b5c7a}
+.application-docs{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:8px}
+.application-docs .text-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:none;border:0;padding:4px 0;cursor:pointer;color:#0b5c7a;text-decoration:underline;text-underline-offset:3px}
+.application-docs .text-link svg{width:15px;height:15px}
+.application-faqs{display:grid;gap:8px;margin-top:8px}
+.application-faq{border:1px solid var(--line);border-radius:8px;padding:0 14px;background:#fff}
+.application-faq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--ink)}
+.application-faq p{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--muted)}
+@media(max-width:1100px){.roof-system-grid{grid-template-columns:1fr}}
+@media(min-width:761px) and (max-width:960px){.explorer-body{grid-template-columns:1fr;gap:24px}}
+@media(max-width:760px){.application-figure{padding:10px}}
+@media(prefers-reduced-motion:reduce){.hero-products a,.geo-actions *{scroll-behavior:auto}}
+`;
 function resourcesPage(){
   styleOnce('resources-styles', resourcesCss);
+  styleOnce('revision-styles', revisionCss);
   return intro(t('STAYROMAX XPS documents','وثائق ستايروماكس XPS'),t('Download the company profile or select a product to request technical documents from SPF.', 'حمّل الملف التعريفي للشركة أو اختر منتجًا لطلب وثائقه الفنية من المصنع.'))
-    + `<div class="resource-tools"><div><label class="field-label" for="resource-search">${t('Search documents and standards','ابحث في الوثائق والمعايير')}</label><input id="resource-search" type="search" placeholder="${t('XPS TDS, test reports, ISO 9001…','تقارير الاختبار، XPS، ISO 9001…')}"></div>
+    + documentRegister()
+    + `<div id="document-library"><h2 class="resource-title">${t('Request issued documents','اطلب الوثائق الصادرة')}</h2>
+    <div class="resource-tools"><div><label class="field-label" for="resource-search">${t('Search documents and standards','ابحث في الوثائق والمعايير')}</label><input id="resource-search" type="search" placeholder="${t('XPS TDS, test reports, ISO 9001…','تقارير الاختبار، XPS، ISO 9001…')}"></div>
     <div><label class="field-label" for="resource-product">${t('Product','المنتج')}</label><select id="resource-product">${libraryProducts.map(([v,en,ar])=>option(v,t(en,ar),'all')).join('')}</select></div>
     <div><label class="field-label" for="resource-type">${t('Filter documents','تصفية الوثائق')}</label><select id="resource-type">${resourceFilters.map(([v,en,ar])=>option(v,t(en,ar),'all')).join('')}</select></div></div>
     <div class="library-info"><span role="status" id="resource-count"></span><button type="button" data-reset-library>${t('Clear filters','مسح عوامل التصفية')}</button></div>
-    ${profileSection(true)}<div class="resource-grid" id="resource-list"></div>`;
+    ${profileSection(true)}<div class="resource-grid" id="resource-list"></div></div>`;
 }
 const sectors = {
   parks: ['Parks & landscaping','الحدائق وتنسيق المواقع'],
@@ -1475,6 +2304,7 @@ function quoteFields() {
     <p class="wide form-note" id="reply-method">${t("Enter a phone number or email address.", "أدخل رقم الهاتف أو البريد الإلكتروني.")}</p><div><label class="field-label" for="request-phone">${t('Phone', 'الهاتف')}</label><input id="request-phone" name="phone" type="tel" minlength="8" maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr" value="${escape(quoteDraft.phone)}" aria-describedby="reply-method request-phone-error"><p class="field-error" id="request-phone-error" hidden></p></div>
     <div><label class="field-label" for="request-email">${t('Email', 'البريد الإلكتروني')}</label><input id="request-email" type="email" name="email" maxlength="180" autocomplete="email" dir="ltr" value="${escape(quoteDraft.email)}" aria-describedby="reply-method request-email-error"><p class="field-error" id="request-email-error" hidden></p></div>
     ${formStep(2, t('Project requirements','متطلبات المشروع'))}<div class="wide"><label class="field-label" for="request-product">${t('Product', 'المنتج')} *</label><select id="request-product" name="product" required aria-describedby="request-product-error"><option value="">${t('Select a product', 'اختر منتجًا')}</option>${products.map(p => `<option value="${escape(p[0])}"${p[0] === quoteDraft.product ? ' selected' : ''}>${t(p[1], p[2])}</option>`).join('')}</select><p class="field-error" id="request-product-error" hidden></p></div>
+    <div class="wide geo-quote-fields" id="geo-quote-fields"${quoteDraft.product === 'geofoam' ? '' : ' hidden'}><h3>${t('Geofoam fill estimate (editable)','تقدير ردم الجيوفوم (قابل للتعديل)')}</h3><p class="note">${t('Standard block 2500 × 700 × 400 mm = 0.70 m³. Enter the fill dimensions in metres; SPF confirms quantities, grade availability and suitability.','القطعة القياسية 2500 × 700 × 400 مم = 0.70 م³. أدخل أبعاد الردم بالمتر؛ يؤكد المصنع الكميات وتوفر الفئة والملاءمة.')}</p><div class="geo-fields-grid"><label>${t('Length (m)','الطول (م)')}<input id="geo-length" name="geoLength" type="number" inputmode="decimal" min="0.001" max="10000" step="0.001" value="${escape(quoteDraft.geoLength || '')}"><p class="field-error" id="request-geoLength-error" hidden></p></label><label>${t('Width (m)','العرض (م)')}<input id="geo-width" name="geoWidth" type="number" inputmode="decimal" min="0.001" max="10000" step="0.001" value="${escape(quoteDraft.geoWidth || '')}"><p class="field-error" id="request-geoWidth-error" hidden></p></label><label>${t('Depth (m)','العمق (م)')}<input id="geo-depth" name="geoDepth" type="number" inputmode="decimal" min="0.001" max="10000" step="0.001" value="${escape(quoteDraft.geoDepth || '')}"><p class="field-error" id="request-geoDepth-error" hidden></p></label><label>${t('Cutting allowance (%)','هدر القص (%)')}<input id="geo-allowance" name="geoAllowance" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="${escape(quoteDraft.geoAllowance || '0')}"><p class="field-error" id="request-geoAllowance-error" hidden></p></label><label class="wide">${t('Grade for review','الفئة للمراجعة')}<select id="geo-grade" name="geoGrade"><option value="">${t('To be advised','حسب التوصية')}</option>${geoGrades.filter(g => !g.proposed).map(g => `<option value="${g.id}"${g.id === quoteDraft.geoGrade ? ' selected' : ''}>${geoGradeLabel(g.id)}</option>`).join('')}</select><p class="note">${t('Proposed grades are excluded from order options; SPF confirms availability.','تُستبعد الفئات المقترحة من خيارات الطلب؛ يؤكد المصنع التوفر.')}</p></label></div><output id="geo-quote-result" aria-live="polite"></output></div>
     <div><label class="field-label" for="request-city">${t('City', 'المدينة')}</label><input id="request-city" name="city" list="saudi-cities" maxlength="80" autocomplete="address-level2" value="${escape(quoteDraft.city)}" aria-describedby="request-city-error"><datalist id="saudi-cities">${saudiCities.map(c => `<option value="${escape(t(c[0], c[1]))}"></option>`).join('')}</datalist><p class="field-error" id="request-city-error" hidden></p></div>
     <div><label class="field-label" for="request-quantity">${t('Quantity', 'الكمية')}</label><input id="request-quantity" name="quantity" maxlength="80" placeholder="${t('e.g. 5000 m² or 200 boards', 'مثال: 5000 م² أو 200 لوح')}" value="${escape(quoteDraft.quantity)}" aria-describedby="request-quantity-hint request-quantity-error"><small id="request-quantity-hint" class="quantity-hint" ${cart.length && quoteDraft.product !== 'block-insert' ? '' : 'hidden'}>${t('Your basket quantities are included automatically.','تُدرج كميات السلة تلقائيًا في الطلب.')}</small><p class="field-error" id="request-quantity-error" hidden></p></div>
     <div class="wide"><label class="field-label" for="request-message">${t('Project / inquiry details', 'تفاصيل المشروع / الاستفسار')}</label><textarea id="request-message" name="message" maxlength="2000" placeholder="${t('Application, location, quantity and required documents…', 'التطبيق والموقع والكمية والوثائق المطلوبة…')}" aria-describedby="request-message-error">${escape(quoteDraft.message)}</textarea><p class="field-error" id="request-message-error" hidden></p></div>
@@ -1591,6 +2421,29 @@ document.addEventListener('click', event => {
   renderResources();
   search.focus();
 });
+function meetingForm(standalone=false) {
+  const types = [['plant', t('Plant visit','زيارة المصنع')], ['video', t('Video call','مكالمة مرئية')], ['phone', t('Phone call','مكالمة هاتفية')]];
+  const times = [['', t('Select a time window','اختر الفترة الزمنية')], ['09:00–11:00', t('09:00–11:00','09:00–11:00')], ['11:00–13:00', t('11:00–13:00','11:00–13:00')], ['13:00–15:00', t('13:00–15:00','13:00–15:00')], ['15:00–17:00', t('15:00–17:00','15:00–17:00')]];
+  return `<section class="meeting-section" id="meeting" aria-label="${meetingTitle()}">
+    ${standalone ? '' : `<h2 id="meeting-title">${meetingTitle()}</h2>`}
+    <p>${t('Choose a plant visit, video call or phone call and share your preferred date and time. Hours are shown in Saudi time (UTC+3). SPF confirms availability by reply; a request is not a confirmed booking.','اختر زيارة للمصنع أو مكالمة مرئية أو هاتفية وحدّد التاريخ والوقت المفضلين. الأوقات بتوقيت السعودية (UTC+3). يؤكد المصنع التوفر بالرد؛ الطلب ليس حجزًا مؤكدًا.')}</p>
+    <form id="meeting-form" novalidate><div class="meeting-fields">
+      <div><label class="field-label" for="meeting-type">${t('Meeting type','نوع الاجتماع')} *</label><select id="meeting-type" name="meetingType" required>${types.map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select></div>
+      <div><label class="field-label" for="meeting-date">${t('Preferred date','التاريخ المفضل')} *</label><input id="meeting-date" name="meetingDate" type="date" required></div>
+      <div><label class="field-label" for="meeting-time">${t('Preferred time window (Saudi time, UTC+3)','الفترة الزمنية المفضلة (بتوقيت السعودية UTC+3)')} *</label><select id="meeting-time" name="meetingTime" required>${times.map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select></div>
+      <div><label class="field-label" for="meeting-name">${t('Name','الاسم')} *</label><input id="meeting-name" name="name" required minlength="2" maxlength="100" autocomplete="name"></div>
+      <div><label class="field-label" for="meeting-company">${t('Company','الشركة')}</label><input id="meeting-company" name="company" maxlength="120" autocomplete="organization"></div>
+      <div><label class="field-label" for="meeting-email">${t('Email','البريد الإلكتروني')} *</label><input id="meeting-email" name="email" type="email" required maxlength="180" autocomplete="email" dir="ltr"></div>
+      <div><label class="field-label" for="meeting-phone">${t('Phone','الهاتف')}</label><input id="meeting-phone" name="phone" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" dir="ltr"></div>
+      <div class="wide"><label class="field-label" for="meeting-purpose">${t('Purpose of the meeting','الغرض من الاجتماع')} *</label><textarea id="meeting-purpose" name="purpose" required minlength="10" maxlength="1200" placeholder="${t('Project stage, application, quantities and the topics you want to review…','مرحلة المشروع والتطبيق والكميات والمواضيع التي ترغب بمراجعتها…')}"></textarea></div>
+    </div>
+    <p class="meeting-note">${t('SPF confirms the date and time you request. Preparing a draft does not send or book anything.','يؤكد المصنع التاريخ والوقت المطلوبين. تجهيز المسودة لا يرسل أو يحجز أي شيء.')}</p>
+    <button class="btn btn-primary" type="submit">${t('Prepare meeting draft','جهّز مسودة الاجتماع')}${icon()}</button>
+    <p class="form-status" id="meeting-status" role="status" tabindex="-1"></p>
+    <textarea class="request-output" id="meeting-output" readonly aria-label="${t('Prepared meeting request text','نص طلب الاجتماع المُجهّز')}"></textarea>
+    <div class="actions" id="meeting-actions"></div>
+    </form></section>`;
+}
 function contactForm() {
   return `<form id="request-form" data-kind="contact"><div class="form-grid">${formStep(1, t('Your inquiry','موضوع الاستفسار'))}<div class="wide"><label class="field-label" for="inquiry-type">${t('What is this about?', 'ما موضوع الاستفسار؟')}</label><select id="inquiry-type" name="topic">${inquiryTypes.map(([v, en, ar]) => `<option value="${v}">${t(en, ar)}</option>`).join('')}</select></div><div class="wide"><label class="field-label" for="inquiry-family">${t("Product family", "فئة المنتج")}</label><select id="inquiry-family" name="family">${libraryProducts.slice(1).map(([v,en,ar])=>`<option value="${v}"${(v === "block-insert") === insertRequest() ? " selected" : ""}>${t(en,ar)}</option>`).join("")}</select></div><div><label class="field-label" for="inquiry-application">${t('Application (optional)', 'التطبيق (اختياري)')}</label><select id="inquiry-application" name="application">${inquiryOptions(inquiryApplications, insertRequest())}</select></div><div><label class="field-label" for="inquiry-grade">${t('Product grade (optional)', 'فئة المنتج (اختياري)')}</label><select id="inquiry-grade" name="grade">${inquiryOptions(inquiryGrades, insertRequest())}</select></div>${formStep(2, t('Contact details','بيانات التواصل'))}<div><label class="field-label" for="request-name">${t('Name', 'الاسم')} *</label><input id="request-name" name="name" required maxlength="120" autocomplete="name"></div><div><label class="field-label" for="request-email">${t('Email', 'البريد الإلكتروني')} *</label><input id="request-email" type="email" name="email" required maxlength="180" autocomplete="email" dir="ltr"></div><div><label class="field-label" for="request-company">${t('Company', 'الشركة')}</label><input id="request-company" name="company" maxlength="180" autocomplete="organization"></div><div><label class="field-label" for="request-phone">${t('Phone', 'الهاتف')}</label><input id="request-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr"></div><div class="wide"><label class="field-label" for="request-message">${t('Project / inquiry details', 'تفاصيل المشروع / الاستفسار')} *</label><textarea id="request-message" name="message" required minlength="10" maxlength="5000" placeholder="${t('Application, location, quantity and required documents…', 'التطبيق والموقع والكمية والوثائق المطلوبة…')}"></textarea></div></div><p class="form-note">${t('Review the draft, then open it in your email app or download a copy.','راجع المسودة، ثم افتحها في تطبيق البريد أو نزّل نسخة منها.')}</p><button class="btn btn-primary" type="submit">${t('Prepare request', 'جهّز الطلب')}${icon()}</button><div class="form-status" id="form-status" role="status"></div><textarea class="request-output" id="request-output" readonly aria-label="${t('Prepared request text', 'نص الطلب المُجهّز')}"></textarea><div id="request-actions" class="actions"></div></form>`;
 }
@@ -1610,6 +2463,20 @@ function validateQuote(data) {
   if (String(data.city || '').length > 80) { errors.city = t('City must be 80 characters or fewer.', 'يجب ألا يتجاوز اسم المدينة 80 حرفًا.'); }
   if (String(data.quantity || '').length > 80) { errors.quantity = t('Quantity must be 80 characters or fewer.', 'يجب ألا تتجاوز الكمية 80 حرفًا.'); }
   if (String(data.message || '').length > 2000) { errors.message = t('Message must be 2000 characters or fewer.', 'يجب ألا تتجاوز الرسالة 2000 حرف.'); }
+  if (data.product === 'geofoam') {
+    for (const [key, label] of [['geoLength', t('length','الطول')], ['geoWidth', t('width','العرض')], ['geoDepth', t('depth','العمق')]]) {
+      const raw = data[key];
+      if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
+        const value = Number(raw);
+        if (!Number.isFinite(value) || value <= 0 || value > 10000) errors[key] = t('Enter a valid positive ' + label + ' in metres (up to 10000).', 'أدخل ' + label + ' صحيحًا موجبًا بالأمتار (حتى 10000).');
+      }
+    }
+    const allowance = data.geoAllowance;
+    if (allowance !== undefined && allowance !== null && String(allowance).trim() !== '') {
+      const value = Number(allowance);
+      if (!Number.isFinite(value) || value < 0 || value > 100) errors.geoAllowance = t('Enter an allowance between 0 and 100%.', 'أدخل نسبة هدر بين 0 و100%.');
+    }
+  }
   return errors;
 }
 function showQuoteErrors(form, errors, focus = true) {
@@ -1637,7 +2504,11 @@ function showQuoteErrors(form, errors, focus = true) {
     if (first) { first.focus(); }
   }
 }
+function geoRequestValues(request) {
+  return { length: request.geoLength, width: request.geoWidth, depth: request.geoDepth, allowance: request.geoAllowance || 0, grade: request.geoGrade || '', units: false, notes: '' };
+}
 function whatsAppText(request) {
+  const withoutBoards = request.product === 'block-insert' || request.product === 'geofoam';
   const lines = [
     t('New Quote Request — STAYROMAX XPS', 'طلب عرض سعر جديد — ستايروماكس XPS'),
     '',
@@ -1646,7 +2517,12 @@ function whatsAppText(request) {
     [t('Quantity', 'الكمية'), request.quantity],
     [t('Project details', 'تفاصيل المشروع'), request.message]
   ];
-  if (cart.length && request.product !== 'block-insert') {
+  if (request.product === 'geofoam' && geoResult(geoRequestValues(request))) {
+    lines.push('', t('Geofoam estimate (editable draft — not sent)', 'تقدير الجيوفوم (مسودة قابلة للتعديل — لم تُرسل)'));
+    geoSummaryLines(geoRequestValues(request)).forEach(row => lines.push(row.join(': ')));
+    lines.push(t('Standard block 2500 × 700 × 400 mm = 0.70 m³. Compressive values are at 1% strain and are not an allowable long-term design load. SPF confirms grade availability and suitability.', 'القطعة القياسية 2500 × 700 × 400 مم = 0.70 م³. قيم الانضغاط عند انفعال 1% وليست حمل تصميم مسموحًا به. يؤكد المصنع توفر الفئة وملاءمتها.'));
+  }
+  if (cart.length && !withoutBoards) {
     lines.push('', t('Board selection', 'الألواح المختارة'));
     cart.forEach((item, i) => lines.push(`${i + 1}. ${t('STAYROMAX XPS','ستايروماكس XPS')} — ${configLabel(item)} — ${item.quantity} ${t('boards', 'لوحًا')}`));
     const area = cart.reduce((sum,item) => sum + item.quantity, 0) * .75;
@@ -1671,6 +2547,12 @@ function handleRequestEdit(event) {
   const form = event.target.closest('#request-form');
   if (!form) return;
   if (form.dataset.kind === 'quote') {
+    if (event.type === 'input' || event.type === 'change') {
+      if (event.target.name) quoteDraft[event.target.name] = event.target.value;
+      refreshGeoQuote();
+      const geoBox = document.querySelector('#geo-quote-summary');
+      if (geoBox) geoBox.innerHTML = geoQuoteSummary();
+    }
     if (event.target.name === 'product' && event.type === 'change') refreshSelection();
     updatePreview();
     if (form.querySelector('[aria-invalid]')) {
@@ -1723,8 +2605,13 @@ function submitQuote(form, channel) {
     city: String(data.city || '').trim(),
     quantity: String(data.quantity || '').trim(),
     message: String(data.message || '').trim(),
+    geoLength: String(data.geoLength || '').trim(),
+    geoWidth: String(data.geoWidth || '').trim(),
+    geoDepth: String(data.geoDepth || '').trim(),
+    geoAllowance: String(data.geoAllowance || '').trim(),
+    geoGrade: String(data.geoGrade || '').trim(),
     lang,
-    selection: data.product === 'block-insert' ? [] : cart.map(item => ({ ...item.config, quantity: item.quantity })),
+    selection: ['block-insert', 'geofoam'].includes(data.product) ? [] : cart.map(item => ({ ...item.config, quantity: item.quantity })),
     timestamp: new Date().toISOString(),
   };
   const remember = form.querySelector('#save-request').checked;
@@ -1912,8 +2799,14 @@ function totalsFor(items) {
 function summaryLabels() {
   return [t('Boards','عدد الألواح'),t('Nominal coverage','التغطية الاسمية'),estimateText('volume')];
 }
+const boardTools = {
+  en: ['Share board selection','Copy link','Link copied','Board schedule','Print schedule','Reference documents','Check the revision and grade with SPF before submitting. This schedule is an estimate.'],
+  ar: ['مشاركة اختيار الألواح','نسخ الرابط','تم نسخ الرابط','جدول الألواح','طباعة الجدول','الوثائق المرجعية','تحقق من الإصدار والفئة مع المصنع قبل التقديم. هذا الجدول تقديري.'],
+  hi: ['बोर्ड चयन साझा करें','लिंक कॉपी करें','लिंक कॉपी हुआ','बोर्ड सूची','सूची प्रिंट करें','संदर्भ दस्तावेज़','जमा करने से पहले SPF से संस्करण और ग्रेड की पुष्टि करें। यह सूची अनुमानित है।'],
+  ur: ['بورڈ کا انتخاب شیئر کریں','لنک کاپی کریں','لنک کاپی ہو گیا','بورڈ کی فہرست','فہرست پرنٹ کریں','حوالہ جاتی دستاویزات','جمع کرانے سے پہلے SPF سے نسخے اور گریڈ کی تصدیق کریں۔ یہ فہرست تخمینی ہے۔']
+};
 function downloadButton(scope) {
-  return `<button type="button" class="text-link selection-download" data-pdf="${scope}">${estimateText('download')} ↓</button>`;
+  return `<button type="button" class="text-link selection-download" data-pdf="${scope}">${estimateText('download')} ↓</button> <button type="button" class="text-link" data-share-boards="${scope}">${boardTools[lang][scope === 'shared' ? 1 : 0]}</button>`;
 }
 function boardTotals(items=cart) {
   const labels=summaryLabels();
@@ -1940,9 +2833,17 @@ function sharedBoards() {
 function sharedPage() {
   const items=sharedBoards();
   if(!items.length)return intro(estimateText('bad'),'')+link('products');
-  return intro(estimateText('title'),estimateText('note'))+
-    items.map(c=>`<p class="selection-line"><bdi>STAYROMAX XPS × ${c.quantity}</bdi> · ${configLabel(c)}</p>`).join('')+
-    boardTotals(items)+`<div class="actions"><button class="btn btn-primary" data-import-boards>${t('Add to quote','أضف إلى طلب السعر')}</button>${downloadButton('shared')}</div>`;
+  const labels = boardTools[lang];
+  const headings = summaryLabels();
+  const rows = items.map(item => `<tr><th scope="row">${escape(configLabel(item))}</th>${totalsFor([item]).map(value => '<td><bdi>'+escape(value)+'</bdi></td>').join('')}</tr>`).join('');
+  return intro(labels[3],estimateText('note')) +
+    `<section class="board-schedule"><div tabindex="0" class="schedule-scroll" role="region" aria-label="${labels[3]}">
+    <table><thead><tr><th scope="col">STAYROMAX XPS</th>${headings.map(h=>'<th scope="col">'+escape(h)+'</th>').join('')}</tr></thead>
+    <tbody>${rows}</tbody></table></div>${boardTotals(items)}
+    <h2>${labels[5]}</h2><p>${labels[6]}</p>
+    <div class="actions"><a class="text-link" href="assets/docs/xps-technical-data.pdf">XPS · TDS (PDF)</a>
+    <a class="text-link" href="assets/docs/xps-msds.pdf">XPS · MSDS (PDF)</a>${link('resources')}</div>
+    <button type="button" class="text-link" data-print-schedule>${labels[4]}</button></section>` +`<div class="actions"><button class="btn btn-primary" data-import-boards>${t('Add to quote','أضف إلى طلب السعر')}</button>${downloadButton('shared')}</div>`;
 }
 document.addEventListener('click',async event=>{
   if(event.target.closest('[data-import-boards]')) {
@@ -1952,6 +2853,26 @@ document.addEventListener('click',async event=>{
     cart.push(...items);
     history.replaceState(null,'',location.pathname);
     persistCart();
+    return;
+  }
+  if (event.target.closest('[data-print-schedule]')) { window.print(); return; }
+  const share = event.target.closest('[data-share-boards]');
+  if (share) {
+    const scope = share.dataset.shareBoards;
+    if (scope === 'single' && document.querySelector('[data-config=quantity]')?.reportValidity() === false) return;
+    const items = scope === 'single' ? [cartItem(config)] : scope === 'shared' ? sharedBoards() : cart.map(cartItem);
+    if (!items.length || items.length > 100) return notify(estimateText('bad'));
+    const url = new URL(selectionLink(items));
+    if (/^https?:$/.test(location.protocol)) {
+      url.protocol = location.protocol;
+      url.host = location.host;
+    }
+    if (scope !== 'shared') {
+      window.open(url.href, '_blank', 'noopener,noreferrer');
+    } else {
+      try { await navigator.clipboard.writeText(url.href); notify(boardTools[lang][2]); }
+      catch { window.prompt(boardTools[lang][1], url.href); }
+    }
     return;
   }
   const button=event.target.closest('[data-pdf]');
@@ -1988,7 +2909,35 @@ document.addEventListener('click',async event=>{
   }
 });
 
+function quoteGeoValues() {
+  return { ...defaultGeo, length: quoteDraft.geoLength, width: quoteDraft.geoWidth, depth: quoteDraft.geoDepth, allowance: quoteDraft.geoAllowance || '0', grade: quoteDraft.geoGrade || '', units: false, notes: '' };
+}
+function geoQuoteSummary() {
+  const result = geoResult(quoteGeoValues());
+  if (!result) {
+    return `<p class="note">${t('Enter the fill length, width and depth in the quote form to estimate the volume and rounded number of standard 2500 × 700 × 400 mm blocks (0.70 m³ each).','أدخل طول الردم وعرضه وعمقه في نموذج الطلب لتقدير الحجم والعدد المقرّب من القطع القياسية 2500 × 700 × 400 مم (0.70 م³ لكل قطعة).')}</p>`;
+  }
+  return `<dl class="geo-summary">${geoSummaryLines(quoteGeoValues()).map(([label, value]) => `<div><dt>${escape(label)}</dt><dd><bdi dir="ltr">${escape(String(value))}</bdi></dd></div>`).join('')}</dl><p class="note">${t('Estimate only. Compressive values are at 1% strain and are not an allowable long-term design load. SPF confirms quantities, grade availability and suitability.','تقدير أولي فقط. قيم الانضغاط عند انفعال 1% وليست حمل تصميم مسموحًا به. يؤكد المصنع الكميات وتوفر الفئة والملاءمة.')}</p>`;
+}
+function refreshGeoQuote() {
+  const form = document.getElementById('request-form');
+  const box = document.getElementById('geo-quote-fields');
+  if (!form || !box) return;
+  const active = form.elements.product.value === 'geofoam';
+  box.hidden = !active;
+  const output = document.getElementById('geo-quote-result');
+  if (output && active) output.innerHTML = geoQuoteSummary();
+  const hint = document.getElementById('request-quantity-hint');
+  if (hint) hint.hidden = !cart.length || ['block-insert', 'geofoam'].includes(form.elements.product.value);
+}
 function selectionSummary(product = quoteDraft.product) {
+  if (product === 'geofoam') {
+    return `<section class="request-selection"><h2>${t('Geofoam estimate','تقدير الجيوفوم')}</h2>
+      <dl class="geo-summary"><div><dt>${t('Standard block','القطعة القياسية')}</dt><dd><bdi dir="ltr">${standardGeoBlock.join(' × ')} mm · 0.70 m³</bdi></dd></div></dl>
+      <div id="geo-quote-summary">${geoQuoteSummary()}</div>
+      <p>${t('Edit the dimensions, allowance or grade in the form. Saved insulation boards are excluded from a Geofoam request. Nothing is sent until you press Send in WhatsApp or your email app.','عدّل الأبعاد أو الهدر أو الفئة في النموذج. لا تشمل طلبات الجيوفوم ألواح العزل المحفوظة. لا يُرسل شيء حتى تضغط إرسال في واتساب أو تطبيق البريد.')}</p>
+      <a class="text-link" href="${familyPageHref('geofoam')}">${t('Open the Geofoam estimator','افتح حاسبة الجيوفوم')}${icon()}</a></section>`;
+  }
   if (product === 'block-insert') {
     return `<section class="request-selection"><h2>${productLabel(product)}</h2>
       <img src="assets/images/xps-block-insert.webp" alt="" style="width:100%;max-height:220px;object-fit:contain">
@@ -2020,6 +2969,11 @@ function factoryContact() {
     </div></section>`;
 }
 function formPage(quote=false) {
+  if (!quote && guide === 'meeting') {
+    return intro(meetingTitle()) + '<div class="request-layout"><div class="request-main">' +
+      meetingForm(true) +
+      '</div><aside>' + factoryContact() + '</aside></div>';
+  }
   const doc = !quote && requestedDocument();
   const review = quote && urlParams().has('grade') && requestContext();
   const heading = review ? t('Request a grade review', 'اطلب مراجعة الفئة') : quote ? t('Request a project quote','اطلب عرض سعر لمشروعك') :
@@ -2027,7 +2981,7 @@ function formPage(quote=false) {
   const description = review || (quote && urlParams().has('application') && requestContext()) || (quote ? t('Tell us about your project and request a quote by WhatsApp or email.', 'أدخل تفاصيل مشروعك واطلب عرض سعر عبر واتساب أو البريد الإلكتروني.') :
     doc ? t(doc[1], doc[2]) : t('Call the XPS team, start a WhatsApp chat or prepare an email inquiry.', 'اتصل بفريق XPS أو تواصل عبر واتساب أو جهّز استفسارك بالبريد الإلكتروني.'));
   return intro(heading,description) + `<div class="request-layout">
-    <div class="request-main"><p class="privacy-note">${t("SPF uses the details you send to respond. Opening a draft shares its contents with WhatsApp or your email app. Press Send to deliver it to SPF.", "نستخدم بياناتك للرد. فتح المسودة يشارك محتواها مع واتساب أو تطبيق البريد. اضغط إرسال لتصل إلى الشركة.")} <a href="privacy.html" target="_blank" rel="noopener">${n("privacy")}</a></p>${quote ? quoteForm() : contactForm()}</div>
+    <div class="request-main"><p class="privacy-note">${t("SPF uses the details you send to respond. Opening a draft shares its contents with WhatsApp or your email app. Press Send to deliver it to SPF.", "نستخدم بياناتك للرد. فتح المسودة يشارك محتواها مع واتساب أو تطبيق البريد. اضغط إرسال لتصل إلى الشركة.")} <a href="privacy.html" target="_blank" rel="noopener">${n("privacy")}</a></p>${quote ? quoteForm() : contactForm() + meetingForm()}</div>
     <aside>${quote ? `<div id="quote-items">${selectionSummary()}</div>` : factoryContact()}
       <div class="request-route">${quote ? `<div class="xps-direct"><a href="tel:+${SALES_WHATSAPP}" dir="ltr">${XPS_MOBILE}</a><a href="mailto:${XPS_EMAIL}" dir="ltr">${XPS_EMAIL}</a></div>` : ''}${quote ? link('contact', t('Contact the XPS team','تواصل مع فريق XPS') + icon(),'text-link') :
         link('quote',t('Request a project quote','اطلب عرض سعر لمشروعك') + icon(),'text-link')}</div>
@@ -2035,12 +2989,14 @@ function formPage(quote=false) {
 }
 function refreshSelection() {
   clearInquiryOutput();
+  refreshGeoQuote();
   const box = document.getElementById('quote-items');
   if (box) {
     const product = document.getElementById('request-product').value;
     box.innerHTML = selectionSummary(product);
     localizeLinks();
-    document.getElementById('request-quantity-hint').hidden = !cart.length || product === 'block-insert';
+    refreshGeoQuote();
+    document.getElementById('request-quantity-hint').hidden = !cart.length || ['block-insert', 'geofoam'].includes(product);
   }
   updatePreview();
 }
@@ -2082,9 +3038,9 @@ let previousPage;
 function render(){if(!document.getElementById('site-header')||!document.getElementById('main')||!document.getElementById('site-footer'))return;route=(location.hash.startsWith('#/')?location.hash.slice(2).split('?')[0]:'')||document.body.dataset.page||'home';if(!names[route])route='home';
   if (route === 'products' && previousPage !== route) config.thickness = 100;
   previousPage = route;
-  if(route==='quote'){const requested=urlParams().get('product');if(!quoteDraft.product)quoteDraft.product=validProduct(requested)?requested:(cart.length?'xps-board':'');}document.documentElement.lang=lang;document.documentElement.dir=isRtl(lang)?'rtl':'ltr';document.body.dir=document.documentElement.dir;document.body.dataset.route=route;updateMetadata();document.getElementById('cart-dialog')?.setAttribute('aria-label',t('Your selection','اختياراتك'));document.getElementById('site-header').innerHTML=header();const pages={terms:termsPage,privacy:privacyPage,products:productsPage,product:productPage,solutions:solutionsPage,applications:applicationsPage,manufacturing:manufacturingPage,quality:qualityPage,resources:resourcesPage,projects:projectsPage,about:aboutPage,careers:careersPage,contact:()=>formPage(false),quote:()=>formPage(true),cart:()=>urlParams().has('boards')?sharedPage():intro(n('cart'),t('Your saved product configurations.','مواصفات المنتجات المحفوظة.'))+cartContent()};document.getElementById('main').innerHTML=route==='home'?home():`<section class="route-page"><div class="wrap">${pages[route]()}</div></section>`;if(route==='projects')filterProjects();if(route==='solutions'){document.getElementById('selector-application').value=application;updateSelector();}if(route==='home')setupDocumentStack();if(route==='resources')renderResources();if(route==='contact')prepareDocumentRequest();document.getElementById('site-footer').innerHTML=footer();floatingControls();document.getElementById('skip-link').textContent=t('Skip to content','انتقل إلى المحتوى');localizeLinks();dispatch('config',config);dispatch('route',route);}
+  if(route==='quote'){const requested=urlParams().get('product');if(!quoteDraft.product)quoteDraft.product=validProduct(requested)?requested:(cart.length?'xps-board':'');const params=urlParams();for(const [key,param] of [['geoLength','length'],['geoWidth','width'],['geoDepth','depth'],['geoAllowance','allowance'],['geoGrade','grade']]){if(!quoteDraft[key]&&params.has(param))quoteDraft[key]=params.get(param);}if(quoteDraft.product==='geofoam'&&!quoteDraft.message)quoteDraft.message=requestContext();}if(route==='applications'){const p=urlParams();if(applicationKeys.includes(p.get('application')))application=p.get('application');roofSystem=p.get('system')==='conventional'?'conventional':'inverted';}document.documentElement.lang=lang;document.documentElement.dir=isRtl(lang)?'rtl':'ltr';document.body.dir=document.documentElement.dir;document.body.dataset.route=route;updateMetadata();document.getElementById('cart-dialog')?.setAttribute('aria-label',t('Your selection','اختياراتك'));document.getElementById('site-header').innerHTML=header();const pages={terms:termsPage,privacy:privacyPage,products:productsPage,product:productPage,solutions:solutionsPage,applications:applicationsPage,manufacturing:manufacturingPage,quality:qualityPage,resources:resourcesPage,projects:projectsPage,about:aboutPage,careers:careersPage,contact:()=>formPage(false),quote:()=>formPage(true),cart:()=>urlParams().has('boards')?sharedPage():intro(n('cart'),t('Your saved product configurations.','مواصفات المنتجات المحفوظة.'))+cartContent()};document.getElementById('main').innerHTML=route==='home'?home():`<section class="route-page"><div class="wrap">${pages[route]()}</div></section>`;if(route==='projects')filterProjects();if(route==='solutions'){document.getElementById('selector-application').value=application;updateSelector();}if(route==='home')setupDocumentStack();if(route==='resources')renderResources();if(route==='contact')prepareDocumentRequest();if(route==='quote')refreshSelection();if(route==='products')syncInsert();document.getElementById('site-footer').innerHTML=footer();floatingControls();document.getElementById('skip-link').textContent=t('Skip to content','انتقل إلى المحتوى');localizeLinks();dispatch('config',config);dispatch('route',route);}
 function dispatch(name,detail){document.dispatchEvent(new CustomEvent('stayromax:'+name,{detail}))}
-function sync(){config=clean(config);document.querySelectorAll('[data-volume]').forEach(el=>el.textContent=totalsFor([{config,quantity:config.quantity}])[2]);refreshChoices();save(CONFIG_KEY,config);dispatch('config',config);document.querySelectorAll('[data-edge]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.edge===config.edge));document.querySelectorAll('[data-coverage]').forEach(e=>e.textContent=(config.quantity*.75).toLocaleString(lang,{maximumFractionDigits:2})+' '+t('m² nominal','م² اسميًا'));document.querySelectorAll('.spec-table:not(.grade-table)').forEach(e=>e.outerHTML=table());}
+function sync(){config=clean(config);document.querySelectorAll('[data-volume]').forEach(el=>el.textContent=totalsFor([{config,quantity:config.quantity}])[2]);document.querySelectorAll('[data-rvalue]').forEach(el=>{el.innerHTML=`<strong dir="auto">${rValueText()}</strong><small>${t('Material value at λ = 0.030 W/m·K. Not whole-assembly U-value; confirm the current datasheet.','قيمة للمادة عند λ = 0.030 واط/م·كلفن. ليست أداء التركيب الكامل؛ أكّد ورقة البيانات الحالية.')}</small>`});refreshChoices();save(CONFIG_KEY,config);dispatch('config',config);document.querySelectorAll('[data-edge]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.edge===config.edge));document.querySelectorAll('[data-coverage]').forEach(e=>e.textContent=(config.quantity*.75).toLocaleString(lang,{maximumFractionDigits:2})+' '+t('m² nominal','م² اسميًا'));document.querySelectorAll('.spec-table:not(.grade-table)').forEach(e=>e.outerHTML=table());}
 function notify(message) {
   clearTimeout(toastTimer);
   const toast = document.getElementById('toast');
@@ -2149,17 +3105,59 @@ if(b.matches('[data-sample]')){
   if(showInsert)url.searchParams.set('sample','insert');else url.searchParams.delete('sample');
   history.replaceState(null,'',url);
   localizeLinks();
+  syncInsert();
 }
-if(b.matches('[data-application]')){application=b.dataset.application;const selector=document.getElementById('selector-application');if(selector){selector.value=application;updateSelector()}document.getElementById('application-copy').innerHTML=applicationContent();if(route==='applications'){const url=new URL(location.href);url.searchParams.set('application',application);history.replaceState(null,'',url);}const discuss=document.querySelector('[data-discuss]');if(discuss)discuss.href=applicationQuoteLink();if(['roof','wall','floor','foundation','specialized'].includes(application))dispatch('application',application)}if(b.matches('[data-configure-use]')){config.use=application;sync()}if(b.matches('[data-grade]')){config.grade=b.dataset.grade;sync()}if(b.matches('[data-add]')){const q=document.querySelector('[data-config=quantity]');if(q&&!q.reportValidity())return;sync();const variant=variantKey(config);const match=cart.find(c=>c.variantId===variant);if(!match && cart.length>=100)return notify(estimateText('full'));if(match && match.quantity+config.quantity>9999)return notify(estimateText('limit'));if(match){match.quantity=Math.min(9999,match.quantity+config.quantity);match.config.quantity=match.quantity;}else cart.push(cartItem({config:{...config}}));persistCart();showCart()}if(b.matches('[data-open-cart]'))showCart();if(b.matches('[data-close-cart]'))document.getElementById('cart-dialog').close();if(b.matches('[data-remove]')){cart=cart.filter(c=>c.id!==b.dataset.remove);persistCart()}if(b.matches('[data-quote-remove]'))removeSavedQuote(Number(b.dataset.quoteRemove));if(b.matches('[data-quote-clear]'))clearSavedQuotes();if(b.matches('button[data-inspect],[data-macro]'))setInspect(!inspect,b);if(b.id==='motion-control'){paused=!paused;dispatch('pause',paused);updateMotionControl();if(window.stayromaxLenis){paused?window.stayromaxLenis.stop():window.stayromaxLenis.start();}}if(b.matches('a[href^="#/"]')){document.getElementById('cart-dialog').close();setInspect(false);if(location.hash===b.getAttribute('href'))scrollTo({top:0,behavior:paused?'instant':'smooth'});} });
+if(b.matches('[data-application]')){application=b.dataset.application;const selector=document.getElementById('selector-application');if(selector){selector.value=application;updateSelector()}document.getElementById('application-copy').innerHTML=applicationContent();syncApplicationUrl();const discuss=document.querySelector('[data-discuss]');if(discuss)discuss.href=applicationQuoteLink();if(['roof','wall','floor','foundation','specialized'].includes(application))dispatch('application',application)}if(b.matches('[data-configure-use]')){config.use=application;sync()}if(b.matches('[data-grade]')){config.grade=b.dataset.grade;sync()}if(b.matches('[data-add]')){const q=document.querySelector('[data-config=quantity]');if(q&&!q.reportValidity())return;sync();const variant=variantKey(config);const match=cart.find(c=>c.variantId===variant);if(!match && cart.length>=100)return notify(estimateText('full'));if(match && match.quantity+config.quantity>9999)return notify(estimateText('limit'));if(match){match.quantity=Math.min(9999,match.quantity+config.quantity);match.config.quantity=match.quantity;}else cart.push(cartItem({config:{...config}}));persistCart();showCart()}if(b.matches('[data-open-cart]'))showCart();if(b.matches('[data-close-cart]'))document.getElementById('cart-dialog').close();if(b.matches('[data-remove]')){cart=cart.filter(c=>c.id!==b.dataset.remove);persistCart()}if(b.matches('[data-quote-remove]'))removeSavedQuote(Number(b.dataset.quoteRemove));if(b.matches('[data-quote-clear]'))clearSavedQuotes();if(b.matches('button[data-inspect],[data-macro]'))setInspect(!inspect,b);if(b.id==='motion-control'){paused=!paused;dispatch('pause',paused);updateMotionControl();if(window.stayromaxLenis){paused?window.stayromaxLenis.stop():window.stayromaxLenis.start();}}if(b.matches('a[href^="#/"]')){document.getElementById('cart-dialog').close();setInspect(false);if(location.hash===b.getAttribute('href'))scrollTo({top:0,behavior:paused?'instant':'smooth'});} });
 
 document.addEventListener('change',e=>{if(e.target.closest('#request-form[data-kind=quote]')&&e.target.name)quoteDraft[e.target.name]=e.target.value;if(e.target.matches('[data-config]')){if(!e.target.reportValidity())return;config[e.target.dataset.config]=e.target.value;sync()}if(e.target.matches('[data-cart-quantity]')){const item=cart.find(c=>c.id===e.target.dataset.cartQuantity);if(!e.target.reportValidity()){if(item)e.target.value=item.quantity;return;}if(item){item.quantity=clean({quantity:e.target.value}).quantity;item.config.quantity=item.quantity;}persistCart(true)}if(e.target.id==='selector-application')document.getElementById('selector-load').value='';if(e.target.id==='selector-load'||e.target.id==='selector-application'){updateSelector()}if(e.target.id==='resource-type'||e.target.id==='resource-product'){renderResources()}});
 document.addEventListener('input',e=>{if(e.target.closest('#request-form[data-kind=quote]')&&e.target.name)quoteDraft[e.target.name]=e.target.value;if(e.target.id==='resource-search'){renderResources()}});
 document.addEventListener('submit',e=>{if(e.target.id!=='request-form')return;e.preventDefault();if(e.target.dataset.kind==='quote'){submitQuote(e.target,e.submitter?.value);return;}if(!e.target.reportValidity())return;const d=new FormData(e.target);const text=[t('STAYROMAX — Request draft (not sent)','ستايروماكس — مسودة طلب (لم تُرسل)'),`${t('Name','الاسم')}: ${d.get('name')}`,`${t('Email','البريد')}: ${d.get('email')}`,`${t('Company','الشركة')}: ${d.get('company')}`,`${t('Phone','الهاتف')}: ${d.get('phone')}`,`${t('Inquiry type','نوع الاستفسار')}: ${labelOf(inquiryTypes,d.get('topic'))}`,`${t("Product family", "فئة المنتج")}: ${labelOf(libraryProducts,d.get('family'))}`,`${t('Application','التطبيق')}: ${labelOf(inquiryApplications,d.get('application'))}`,`${t('Product grade','فئة المنتج')}: ${labelOf(inquiryGrades,d.get('grade'))}`,'',...(d.get('family') === 'block-insert' ? [] : cart).map((c,i)=>`${i+1}. ${t('STAYROMAX XPS','ستايروماكس XPS')} — ${configLabel(c)} — ${c.quantity} ${t('boards','لوحًا')} — ${(c.quantity*.75).toFixed(2)} m²`),'',String(d.get('message')),'',nominalNote()].join('\n');const output=document.getElementById('request-output');output.value=text;output.classList.add('visible');document.getElementById('form-status').textContent=t('Draft ready. Review it before sending from your email app.','المسودة جاهزة. راجعها قبل الإرسال من تطبيق البريد.');document.getElementById('request-actions').innerHTML=`<a id="email-request" class="btn btn-primary">${t('Open email draft','افتح مسودة البريد')}${icon()}</a><button type="button" class="btn btn-light" id="download-request">${t('Download request (.txt)','تنزيل الطلب (.txt)')}${icon('download')}</button>`;document.getElementById('email-request').href='mailto:'+XPS_EMAIL+'?subject='+encodeURIComponent(labelOf(inquiryTypes,d.get('topic'))+' · STAYROMAX')+'&body='+encodeURIComponent(text);document.getElementById('download-request').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='STAYROMAX-request.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='meeting-form')return;
+  e.preventDefault();
+  const form=e.target;
+  if(!form.reportValidity())return;
+  const d=new FormData(form);
+  const typeLabels={plant:t('Plant visit','زيارة المصنع'),video:t('Video call','مكالمة مرئية'),phone:t('Phone call','مكالمة هاتفية')};
+  const text=[
+    t('STAYROMAX — Meeting request draft (not sent)','ستايروماكس — مسودة طلب اجتماع (لم تُرسل)'),
+    `${t('Meeting type','نوع الاجتماع')}: ${typeLabels[d.get('meetingType')]||d.get('meetingType')}`,
+    `${t('Preferred date','التاريخ المفضل')}: ${d.get('meetingDate')}`,
+    `${t('Preferred time window (Saudi time, UTC+3)','الفترة الزمنية المفضلة (بتوقيت السعودية UTC+3)')}: ${d.get('meetingTime')}`,
+    `${t('Name','الاسم')}: ${d.get('name')}`,
+    `${t('Company','الشركة')}: ${d.get('company')}`,
+    `${t('Email','البريد الإلكتروني')}: ${d.get('email')}`,
+    `${t('Phone','الهاتف')}: ${d.get('phone')}`,
+    `${t('Purpose of the meeting','الغرض من الاجتماع')}: ${d.get('purpose')}`,
+    '',
+    t('SPF confirms availability of the requested date and time. This draft has not been sent and is not a confirmed booking.','يؤكد المصنع توفر التاريخ والوقت المطلوبين. لم تُرسل هذه المسودة وليست حجزًا مؤكدًا.')
+  ].join('\n');
+  const output=document.getElementById('meeting-output');
+  output.value=text;output.classList.add('visible');
+  document.getElementById('meeting-status').textContent=t('Draft ready (not sent). Review it, then open WhatsApp or email to send it yourself.','المسودة جاهزة (لم تُرسل). راجعها ثم افتح واتساب أو البريد لإرسالها بنفسك.');
+  const subject=encodeURIComponent(t('Meeting request','طلب اجتماع')+' · STAYROMAX XPS');
+  const emailHref='mailto:'+XPS_EMAIL+'?subject='+subject+'&body='+encodeURIComponent(text);
+  const chatHref='https://wa.me/'+SALES_WHATSAPP+'?text='+encodeURIComponent(text);
+  document.getElementById('meeting-actions').innerHTML=`<a class="btn btn-primary" href="${chatHref}" target="_blank" rel="noopener noreferrer">${t('Open WhatsApp draft (not sent)','افتح مسودة واتساب (لم تُرسل)')}${icon()}</a><a class="btn btn-light" href="${emailHref}">${t('Open email draft (not sent)','افتح مسودة البريد (لم تُرسل)')}</a><button type="button" class="btn btn-light" id="meeting-download">${t('Download request (.txt)','تنزيل الطلب (.txt)')}${icon('download')}</button>`;
+  document.getElementById('meeting-download').onclick=()=>{const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='STAYROMAX-meeting-request.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  document.getElementById('meeting-status').focus();
+});
+document.addEventListener('click', event => {
+  const switchButton = event.target.closest?.('[data-roof-system]');
+  if (!switchButton) return;
+  roofSystem = switchButton.dataset.roofSystem === 'conventional' ? 'conventional' : 'inverted';
+  document.getElementById('application-copy').innerHTML = applicationContent();
+  syncApplicationUrl();
+  const discuss = document.querySelector('[data-discuss]');
+  if (discuss) discuss.href = applicationQuoteLink();
+  dispatch('application', 'roof');
+});
 window.addEventListener('hashchange',()=>{if(location.hash==='#compare-title' && route==='solutions')document.getElementById('compare-title').open=true;if(!location.hash.startsWith('#/'))return;setInspect(false);render();scrollTo({top:0,behavior:'instant'});document.getElementById('main')?.focus({preventScroll:true})});
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{paused=e.matches;dispatch('pause',paused);if(window.stayromaxLenis){paused?window.stayromaxLenis.stop():window.stayromaxLenis.start()}updateMotionControl()});
 readQuotes();
 quoteDraft.message = requestContext();
 styleOnce('quote-form-styles',quoteCss);
+styleOnce('revision-styles',revisionCss);
 render();
 window.StayromaxApp={getConfig:()=>({...config}),getLanguage:()=>lang,getQuotes:readQuotes};
 })();

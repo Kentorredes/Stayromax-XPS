@@ -34,7 +34,7 @@ const form = () => doc.getElementById('request-form');
 check('quote form rendered', Boolean(form()));
 check('product prefilled from ?product=', doc.getElementById('request-product').value === 'xps-board');
 check('insert quote specifies Type 13 and rough finish', doc.querySelector('#request-product option[value=block-insert]').textContent.includes('Type 13 · Rough finish'));
-check('XPS options only', [...doc.querySelectorAll('#request-product option')].map(o=>o.value).join(',')===',block-insert,xps-board,shapes,assistance');
+check('XPS options only', [...doc.querySelectorAll('#request-product option')].map(o=>o.value).join(',')===',block-insert,xps-board,shapes,assistance,geofoam');
 check('style injection present', Boolean(doc.getElementById('quote-form-styles')));
 check('reduced-motion guard present', doc.getElementById('quote-form-styles').textContent.includes('prefers-reduced-motion'));
 check('storage key is spec name', typeof window.StayromaxApp.getQuotes === 'function');
