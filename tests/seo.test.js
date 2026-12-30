@@ -78,13 +78,24 @@ test('search and social previews work without JavaScript in all languages', () =
     const png = readFileSync(join(root, image.pathname.slice(1)));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
   }
+  for (const section of ['knowledge','export','faq','articles','news','installation-guides','energy-conservation']) {
+    for (const locale of ['index','ar','hi','ur']) {
+      const doc = new JSDOM(read(section+'/'+locale+'.html')).window.document;
+      assert.ok(pending.delete(doc.querySelector('link[rel=canonical]').href),section+'/'+locale);
+    }
+  }
   assert.equal(pending.size, 0);
 });
 
-test('public build contains only XPS profile and project PDFs and no internal handoff files', () => {
+test('public build contains only registered public PDFs and no internal handoff files', () => {
   const files = readdirSync(root, {recursive:true}).map(file => file.split('\\').join('/'));
   assert.deepEqual(files.filter(file => /\.pdf$/i.test(file)).sort(), [
-    'Projects/Completed Projects List.pdf', 'assets/stayromax-xps-profile.pdf'
+    'Projects/Completed Projects List.pdf',
+    'assets/docs/xps-block-insert-technical-data.pdf',
+    'assets/docs/xps-company-profile.pdf',
+    'assets/docs/xps-msds.pdf',
+    'assets/docs/xps-technical-data.pdf',
+    'assets/stayromax-xps-profile.pdf'
   ]);
   assert.deepEqual(files.filter(file => /\.md$|scroll-preview/i.test(file)), []);
 });

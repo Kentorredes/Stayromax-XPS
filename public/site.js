@@ -476,7 +476,15 @@ function profileSection(compact=false){
   </section>`;
 }
 const basketLabel = total => t('Open quotation basket','افتح سلة طلب السعر') + ' · ' + total;
-function header(){return `<div class="header-inner"><a class="brand" href="index.html"><img src="${assets.logo}" alt="STAYROMAX" width="151" height="43"><span>${t('XPS','XPS')}<br>${t('INSULATION','عزل حراري')}</span></a><nav class="nav" aria-label="${t('Main navigation','التنقل الرئيسي')}">${link('products')}${link('solutions')}${link('applications')}<details class="nav-details"><summary>${t('Company','الشركة')}</summary><div class="nav-pop">${['about','manufacturing','quality','projects','careers','contact'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</div></details>${link('resources')}${link('quote',t('Request a quote','طلب عرض سعر'),'nav-quote')}</nav><div class="header-tools">${languageMenu()}<button class="basket-button" data-open-cart aria-label="${basketLabel(cart.reduce((s,c)=>s+c.quantity,0))}">${icon('cart')}<span class="count" data-count>${cart.reduce((s,c)=>s+c.quantity,0)}</span></button><button class="menu-button" data-menu aria-controls="mobile-navigation" aria-label="${t('Open navigation menu','افتح قائمة التنقل')}" aria-expanded="false">${icon('menu')}</button></div></div><nav class="mobile-panel" id="mobile-navigation" aria-label="${t('Mobile navigation','قائمة الجوال')}">${Object.keys(names).filter(k=>!['product','cart','home','terms','privacy'].includes(k)).map(k=>link(k)+(k==='about'?profileLink():'')).join('')}</nav>`}
+function portalLink(page) {
+  const labels = {
+    knowledge: {en:'Knowledge Centre',ar:'مركز المعرفة',hi:'ज्ञान केंद्र',ur:'معلوماتی مرکز'},
+    export: {en:'Export & delivery',ar:'التصدير والتوصيل',hi:'निर्यात और वितरण',ur:'برآمد اور ترسیل'},
+    faq: {en:'FAQ',ar:'الأسئلة الشائعة',hi:'सामान्य प्रश्न',ur:'عام سوالات'}
+  };
+  return `<a href="${page}/${lang === 'en' ? 'index' : lang}.html">${labels[page][lang]}</a>`;
+}
+function header(){return `<div class="header-inner"><a class="brand" href="index.html"><img src="${assets.logo}" alt="STAYROMAX" width="151" height="43"><span>${t('XPS','XPS')}<br>${t('INSULATION','عزل حراري')}</span></a><nav class="nav" aria-label="${t('Main navigation','التنقل الرئيسي')}">${link('products')}${link('solutions')}${link('applications')}<details class="nav-details"><summary>${t('Company','الشركة')}</summary><div class="nav-pop">${['about','manufacturing','quality','projects','careers','contact'].map(k=>link(k)+(k==='about'?profileLink():'')).join('')}${portalLink('export')}</div></details><details class="nav-details"><summary>${t(...names.resources)}</summary><div class="nav-pop">${link('resources')}${portalLink('knowledge')}${portalLink('faq')}</div></details>${link('quote',t('Request a quote','طلب عرض سعر'),'nav-quote')}</nav><div class="header-tools">${languageMenu()}<button class="basket-button" data-open-cart aria-label="${basketLabel(cart.reduce((s,c)=>s+c.quantity,0))}">${icon('cart')}<span class="count" data-count>${cart.reduce((s,c)=>s+c.quantity,0)}</span></button><button class="menu-button" data-menu aria-controls="mobile-navigation" aria-label="${t('Open navigation menu','افتح قائمة التنقل')}" aria-expanded="false">${icon('menu')}</button></div></div><nav class="mobile-panel" id="mobile-navigation" aria-label="${t('Mobile navigation','قائمة الجوال')}">${Object.keys(names).filter(k=>!['product','cart','home','terms','privacy'].includes(k)).map(k=>link(k)+(k==='about'?profileLink():'')).join('')}${portalLink('knowledge')}${portalLink('faq')}${portalLink('export')}</nav>`}
 const factoryMap = 'https://www.google.com/maps/search/?api=1&query=' +
   encodeURIComponent('Second Industrial City, Dammam, Saudi Arabia');
 function factoryAddress() {
@@ -485,7 +493,7 @@ function factoryAddress() {
 }
 function footer() {
   const column = (title, pages) => `<nav class="spf-links" aria-label="${title}">
-    <h2>${title}</h2>${pages.map(page => link(page)).join('')}
+    <h2>${title}</h2>${pages.map(page => names[page] ? link(page) : portalLink(page)).join('')}
   </nav>`;
   return `<div class="wrap">
     <div class="spf-columns">
@@ -494,8 +502,8 @@ function footer() {
         <p>${t('STAYROMAX is a product brand of SPF Company Limited, a member of Yousef M. Al-Dossary & Sons Holding Group Co.','ستايروماكس علامة تجارية لمنتجات SPF Company Limited، إحدى شركات مجموعة يوسف محمد الدوسري وأولاده القابضة.')}</p>
         <a class="spf-profile" href="${profilePdf}" download>${icon('download')}<span>${t('Company Profile','الملف التعريفي')} <bdi dir="ltr">PDF · 13.3 MB</bdi></span></a>
       </div>
-      ${column(t('Explore','استكشف'), ['products','solutions','applications','resources','quote'])}
-      ${column(t('Company','الشركة'), ['about','manufacturing','quality','projects','careers'])}
+      ${column(t('Explore','استكشف'), ['products','solutions','applications','resources','knowledge','faq','quote'])}
+      ${column(t('Company','الشركة'), ['about','manufacturing','quality','projects','careers','export'])}
       <section class="spf-contact">
         <h2>${link('contact',t('Contact the XPS team','تواصل مع فريق XPS'))}</h2>
         <div class="spf-channels"><a href="tel:+${SALES_WHATSAPP}"><bdi dir="ltr">${XPS_MOBILE}</bdi></a>
@@ -1723,8 +1731,8 @@ function documentRegister() {
       <div class="register-actions"><button type="button" class="btn btn-primary" data-download-datasheet="board">${t('Download data sheet','تنزيل ورقة البيانات')}${icon('download')}</button><button type="button" class="btn btn-light" data-print-datasheet="board">${t('Print / save PDF','طباعة / حفظ PDF')}</button></div>
     </div>
     <dl class="register-meta">${meta(t('Language','اللغة'), languageList)}${meta(t('Format & size','الصيغة والحجم'), t('HTML · printable A4','HTML · قابل للطباعة A4'))}${meta(t('Revision','الإصدار'), revision)}${meta(t('Scope','النطاق'), t('Smooth insulation boards · Types IV, VI, VII, V · 1250 × 600 mm','ألواح العزل الملساء · الأنواع IV وVI وVII وV · 1250 × 600 مم'))}${meta(t('Owner','المالك'), owner)}</dl>
-    <details class="register-preview" open><summary>${t('Preview board data by grade','معاينة بيانات اللوحات حسب الفئة')}</summary>${gradeTable()}<p class="note">${specNote()}</p><p class="note">${rValueNote(config.thickness)}</p></details>
-    <p class="note">${t('The issued PDF datasheet is not hosted on this build. Request the current approved revision from SPF; direct download will be enabled when the approved file is registered.','لا تتوفر نسخة PDF الصادرة على هذا الإصدار. اطلب أحدث نسخة معتمدة من المصنع؛ سيُفعّل التنزيل المباشر عند اعتماد الملف.')} ${documentLink('tds', t('Request issued datasheet','اطلب ورقة البيانات الصادرة'))}</p>
+    <details class="register-preview" open><summary>${t('Preview board data by grade','معاينة بيانات اللوحات حسب الفئة')}</summary>${gradeTable().replace('aria-labelledby="compare-title"','aria-labelledby="datasheet-title"')}<p class="note">${specNote()}</p><p class="note">${rValueNote(config.thickness)}</p></details>
+    <p class="note">${({en:'Confirm the latest revision with SPF before specification.',ar:'تأكد من أحدث إصدار مع المصنع قبل اعتماد المواصفات.',hi:'विनिर्देश तय करने से पहले SPF से नवीनतम संस्करण की पुष्टि करें।',ur:'تفصیلات طے کرنے سے پہلے SPF سے تازہ ترین نسخے کی تصدیق کریں۔'})[lang]} ${documentLink('tds', t('Request issued datasheet','اطلب ورقة البيانات الصادرة'))}</p>
   </section>
   <section class="document-register" id="insert-datasheet" aria-labelledby="insert-datasheet-title">
     <div class="register-head"><div><span class="resource-meta">${t('Direct preview & download','معاينة وتنزيل مباشر')}</span><h2 id="insert-datasheet-title">${t('Block insert technical data','البيانات الفنية لحشوات البلوك')}</h2><p>${t('Type 13 rough-finish inserts: four densities, properties and the nine verified dimensioned designs.','حشوات النوع 13 ذات السطح الخشن: أربع كثافات وخصائص وتسعة تصاميم معتمدة بالأبعاد.')}</p></div>
@@ -1732,7 +1740,7 @@ function documentRegister() {
     </div>
     <dl class="register-meta">${meta(t('Language','اللغة'), languageList)}${meta(t('Format & size','الصيغة والحجم'), t('HTML · printable A4','HTML · قابل للطباعة A4'))}${meta(t('Revision','الإصدار'), revision)}${meta(t('Scope','النطاق'), t('Type 13 rough finish only · insert 39.6 × 40 × 20 cm · densities 30–45 kg/m³','النوع 13 بسطح خشن فقط · الحشوة 39.6 × 40 × 20 سم · كثافات 30–45 كغ/م³'))}${meta(t('Owner','المالك'), owner)}</dl>
     <details class="register-preview"><summary>${t('Preview insert properties and designs','معاينة خصائص الحشوة والتصاميم')}</summary><div class="table-scroll" role="region" aria-label="${t('Insert properties','خصائص الحشوة')}" tabindex="0"><table class="spec-table"><thead><tr><th scope="col">${t('Property','الخاصية')}</th><th scope="col">${t('Unit','الوحدة')}</th>${insertDensities.map(d=>`<th scope="col"><bdi dir="ltr">${d.density} kg/m³</bdi></th>`).join('')}</tr></thead><tbody><tr><th scope="row">${t('Compressive resistance at 10% deformation','مقاومة الانضغاط عند تشوه 10%')}<small class="test-ref">ASTM D1621</small></th><td>kPa</td>${insertDensities.map(d=>`<td><bdi dir="ltr">${d.compressive}</bdi></td>`).join('')}</tr><tr><th scope="row">${t('Thermal conductivity, max. k','أقصى توصيل حراري k')}<small class="test-ref">DIN 52612 / ASTM C518</small></th><td>W/m·K</td><td colspan="4"><bdi dir="ltr">≤0.029</bdi></td></tr><tr><th scope="row">${t('Water absorption','امتصاص الماء')}<small class="test-ref">ASTM D2842</small></th><td>% vol</td><td colspan="4"><bdi dir="ltr">≤1</bdi></td></tr></tbody></table></div><p class="note">${t('Rough finish: the smooth skin is removed to improve adhesion with cement. Confirm density and design availability with SPF.','السطح الخشن: تُزال القشرة الملساء لتحسين الالتصاق مع الأسمنت. أكّد الكثافة وتوفر التصميم مع المصنع.')}</p></details>
-    <p class="note">${t('The issued insert PDF datasheet is not hosted on this build. Request the current approved revision from SPF.','لا تتوفر نسخة PDF الصادرة لحشوة البلوك على هذا الإصدار. اطلب أحدث نسخة معتمدة من المصنع.')} ${documentLink('tds', t('Request insert datasheet','اطلب ورقة بيانات الحشوة'))}</p>
+    <p class="note">${({en:'Confirm the latest revision with SPF before specification.',ar:'تأكد من أحدث إصدار مع المصنع قبل اعتماد المواصفات.',hi:'विनिर्देश तय करने से पहले SPF से नवीनतम संस्करण की पुष्टि करें।',ur:'تفصیلات طے کرنے سے پہلے SPF سے تازہ ترین نسخے کی تصدیق کریں۔'})[lang]} ${documentLink('tds', t('Request insert datasheet','اطلب ورقة بيانات الحشوة'))}</p>
   </section>
   <section class="document-register compact" id="safety-datasheet" aria-labelledby="safety-title">
     <div class="register-head"><div><span class="resource-meta">${t('Safety','السلامة')}</span><h2 id="safety-title">${t('Safety data sheet (MSDS)','صحيفة بيانات السلامة (MSDS)')}</h2><p>${t('Handling, storage and fire safety information for XPS. The approved safety PDF is pending registration on this build; request the current revision from SPF.','معلومات المناولة والتخزين والسلامة من الحريق لألواح XPS. ملف السلامة المعتمد بانتظار الاعتماد على هذا الإصدار؛ اطلب أحدث نسخة من المصنع.')}</p></div><div class="register-actions">${link('contact', t('Request current MSDS','اطلب صحيفة السلامة الحالية'),'btn btn-light')}</div></div>
@@ -1960,12 +1968,12 @@ function resourcesPage(){
   styleOnce('revision-styles', revisionCss);
   return intro(t('STAYROMAX XPS documents','وثائق ستايروماكس XPS'),t('Download the company profile or select a product to request technical documents from SPF.', 'حمّل الملف التعريفي للشركة أو اختر منتجًا لطلب وثائقه الفنية من المصنع.'))
     + documentRegister()
-    + `<h2 class="resource-title">${t('Request issued documents','اطلب الوثائق الصادرة')}</h2>
+    + `<div id="document-library"><h2 class="resource-title">${t('Request issued documents','اطلب الوثائق الصادرة')}</h2>
     <div class="resource-tools"><div><label class="field-label" for="resource-search">${t('Search documents and standards','ابحث في الوثائق والمعايير')}</label><input id="resource-search" type="search" placeholder="${t('XPS TDS, test reports, ISO 9001…','تقارير الاختبار، XPS، ISO 9001…')}"></div>
     <div><label class="field-label" for="resource-product">${t('Product','المنتج')}</label><select id="resource-product">${libraryProducts.map(([v,en,ar])=>option(v,t(en,ar),'all')).join('')}</select></div>
     <div><label class="field-label" for="resource-type">${t('Filter documents','تصفية الوثائق')}</label><select id="resource-type">${resourceFilters.map(([v,en,ar])=>option(v,t(en,ar),'all')).join('')}</select></div></div>
     <div class="library-info"><span role="status" id="resource-count"></span><button type="button" data-reset-library>${t('Clear filters','مسح عوامل التصفية')}</button></div>
-    ${profileSection(true)}<div class="resource-grid" id="resource-list"></div>`;
+    ${profileSection(true)}<div class="resource-grid" id="resource-list"></div></div>`;
 }
 const sectors = {
   parks: ['Parks & landscaping','الحدائق وتنسيق المواقع'],

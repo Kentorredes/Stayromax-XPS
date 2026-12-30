@@ -243,9 +243,25 @@ test('board and insert datasheets are real HTML summaries with pending issued-PD
   const pending = [...doc.querySelectorAll('a[href*="document=tds"]')];
   assert.ok(pending.length >= 2);
   assert.ok(pending.every(link => /contact\.html#\/contact\?document=tds/.test(link.getAttribute('href') || '')));
-  const pdfs = fs.readdirSync('public', {recursive: true})
-    .map(file => String(file).replaceAll('\\', '/'))
-    .filter(file => /\.pdf$/i.test(file))
-    .sort();
-  assert.deepEqual(pdfs, ['Projects/Completed Projects List.pdf', 'assets/stayromax-xps-profile.pdf']);
+});
+
+
+test('localized library preserves both printable summaries and anchored links', () => {
+  for (const prefix of locales) {
+    const file = prefix+'resources.html';
+    const w = boot(file,'https://example.org/'+file+'#board-datasheet');
+    const d = w.document;
+    w.eval(read('assets/xps-content.js'));
+    d.dispatchEvent(new w.Event('DOMContentLoaded'));
+    assert.equal(d.querySelectorAll('main h1').length,1);
+    assert.equal(d.querySelectorAll('#board-datasheet,#insert-datasheet').length,2);
+    assert.equal(d.querySelectorAll('[data-print-datasheet]').length,2);
+    assert.ok(d.querySelectorAll('[data-xps-preview]').length >= 4);
+    const search=d.querySelector('#xps-resource-search');
+    search.value='zzzzzzz';
+    search.dispatchEvent(new w.Event('input',{bubbles:true}));
+    assert.equal(d.querySelectorAll('[data-xps-preview]').length,0);
+    assert.ok(d.getElementById('board-datasheet'));
+    w.close();
+  }
 });

@@ -87,6 +87,13 @@ for (const name of [...files,...familyPages.map(key=>key+'.html')]) {
     window.close();
   }
 }
+for (const dir of fs.readdirSync('public', {withFileTypes:true})) {
+  if (!dir.isDirectory() || !fs.existsSync('public/'+dir.name+'/index.html')) continue;
+  for (const locale of ['index','ar','hi','ur']) {
+    const page = new JSDOM(read(dir.name+'/'+locale+'.html')).window.document;
+    urls.add(page.querySelector('link[rel=canonical]').href);
+  }
+}
 write('sitemap.xml', ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...[...urls].sort().map(url => '  <url><loc>' + url + '</loc></url>'), '</urlset>', ''].join('\n'));
 write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/sitemap.xml\n');
